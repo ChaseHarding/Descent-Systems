@@ -430,6 +430,46 @@ kbd {
 .ppbtn:active { transform: translate(-50%, -50%) rotate(-4deg) scale(.94); }
 .roomshake { animation: roomshake .35s; } @keyframes roomshake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .roomshake { animation: none; } }
+.mrep { position: fixed; inset: 0; z-index: 70; background: radial-gradient(ellipse at 50% -10%, rgba(255,181,71,0.26), transparent 55%), #070a16; overflow-y: auto; opacity: 0; transform: translateY(24px); transition: opacity .25s, transform .25s; }
+.mrep.show { opacity: 1; transform: none; }
+.mr-in { max-width: 420px; margin: 0 auto; box-sizing: border-box; padding: max(16px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; min-height: 100%; }
+.mr-top { display: flex; justify-content: space-between; align-items: flex-end; }
+.mr-eb { display: block; font: 10px var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--signal); }
+.mr-day { display: block; font: 900 40px/0.95 var(--f-display); color: #fff; text-shadow: 0 0 24px rgba(255,181,71,0.5); letter-spacing: .02em; }
+.mr-sun { display: block; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #ff6b5e, #ffb547, #ffe58a); margin-top: 2px; }
+.mr-date { font: 10px/1.5 var(--f-mono); color: #8a93ab; text-align: right; }
+.mr-who { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; background: #0d1224; border: 1px solid #232a44; border-radius: 10px; padding: 6px 8px; }
+.mr-who canvas, .mr-who img { width: 34px; height: 34px; }
+.mr-who p { margin: 0; font: 11.5px/1.4 var(--f-mono); color: #e8ebf2; } .mr-who p span { color: #8a93ab; }
+.mr-sec { font: 700 10px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: #5a6278; display: flex; align-items: center; gap: 8px; }
+.mr-sec::after { content: ''; flex: 1; height: 1px; background: #1a2036; }
+.mr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mr-st { background: #0d1224; border: 1px solid #1a2036; border-radius: 9px; padding: 5px 4px; text-align: center; }
+.mr-st b { display: block; font: 800 18px var(--f-display); color: #fff; } .mr-st span { font: 9px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: #8a93ab; }
+.mr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mr-tile { background: #0d1224; border: 1px solid #232a44; border-radius: 12px; padding: 7px 10px; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; text-align: left; color: inherit; font: inherit; min-width: 0; }
+button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.98); }
+.mr-tile.w { grid-column: span 2; }
+.mr-h { font: 700 9.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.mr-tile small { font: 10.5px/1.35 var(--f-mono); color: #aab2c6; } .mr-tile small b { color: #fff; }
+.mr-go { position: absolute; top: 8px; right: 10px; font: 800 10px var(--f-display); color: var(--signal); letter-spacing: .08em; }
+.mr-av { display: flex; } .mr-av canvas { width: 30px; height: 30px; border: 2px solid #0d1224; border-radius: 6px; margin-right: -8px; }
+.mr-pips { display: flex; gap: 4px; } .mr-pips i { width: 22px; height: 8px; border-radius: 2px; background: #232a44; } .mr-pips i.on { background: #ff6b5e; box-shadow: 0 0 8px #ff6b5e; }
+.mr-stamp { position: absolute; right: -6px; bottom: 6px; transform: rotate(-14deg); border: 2px solid #ff6b5e; color: #ff6b5e; font: 900 12px var(--f-display); letter-spacing: .1em; padding: 1px 6px; border-radius: 4px; opacity: .85; }
+.mr-big { display: flex; align-items: baseline; gap: 6px; } .mr-big > span { font: 900 28px/1 var(--f-display); }
+.mr-crops { display: flex; gap: 3px; font-size: 15px; }
+.mr-ask { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; } .mr-ask canvas { width: 28px; height: 28px; border-radius: 6px; }
+.mr-cd { display: flex; align-items: center; gap: 10px; } .mr-cd .n { font: 900 24px var(--f-display); color: #7fd6ff; min-width: 32px; text-align: center; border: 1px solid #2a4a6a; border-radius: 8px; padding: 1px 4px; background: #0a1a2a; }
+.mr-bar { height: 6px; border-radius: 3px; background: #232a44; overflow: hidden; } .mr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #58e0a0, #ffe58a); }
+.mr-hearts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .mr-hearts > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 10px var(--f-display); } .mr-hearts canvas { width: 26px; height: 26px; border-radius: 6px; }
+.mr-hearts .up { color: #58e0a0; } .mr-hearts .dn { color: #ff6b5e; } .mr-hearts small { flex: 1; min-width: 110px; }
+.mr-quiet { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 0; border: 1px dashed #232a44; border-radius: 12px; color: #8a93ab; font: 11px var(--f-mono); } .mr-quiet b { font: 900 22px var(--f-display); color: #58e0a0; letter-spacing: .08em; }
+.mr-gos { margin-top: auto; background: linear-gradient(135deg, rgba(255,143,184,0.14), #0d1224 60%); border: 1px solid #ff8fb8; border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.mr-fx { display: flex; align-items: center; gap: 3px; } .mr-fx canvas { width: 30px; height: 30px; border-radius: 6px; } .mr-fx i { font: 900 12px var(--f-display); color: #ff8fb8; font-style: normal; }
+.mr-gos .mr-h { color: #ff8fb8; } .mr-gos q { display: block; font: 11.5px/1.35 var(--f-mono); color: #f2e8f0; }
+.mr-via { display: flex; align-items: center; gap: 4px; font: 9.5px var(--f-mono); color: #a88aa0; margin-top: 2px; } .mr-via canvas { width: 14px; height: 14px; border-radius: 3px; }
+.mr-btns { display: flex; gap: 8px; margin-top: auto; } .mr-btns .btn { flex: 1; margin: 0; } .mr-btns .btn:first-child { flex: 1.4; }
+.mr-gos + .mr-btns, .mr-quiet + .mr-btns { margin-top: 0; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -5348,6 +5388,7 @@ details.act > .limits { margin: 0 0 8px; }
     credits += pay + extra + local;
     const styleRes = styleBankMission();
     if (d.smuggle) { try { addHeat(1, 'Sprocket’s cargo got through. Somewhere, an Apex drone got a notification.'); crewOpinion(d.id === 'smuggle-vault' ? 'vault' : 'smuggle'); } catch (e) {} }
+    if (d.race != null) store.set('ds-dayRaces', String((+store.get('ds-dayRaces', '0') || 0) + 1));
     if (d.id === 'smuggle-vault' && store.get('ds-floor99Key', '') !== '1') { store.set('ds-floor99Key', '1'); setTimeout(() => celebrate('Sprocket’s big job', 'An Apex keycard', 'The case was empty except for one white keycard stamped FLOOR 99. Sprocket says you never saw it. It’s on your Pad.', null, null, { n: 50 }), 600); }
     saveCosmetics();
     lastRun = { frames: recording, result: 'landed' };
@@ -7021,6 +7062,7 @@ details.act > .limits { margin: 0 0 8px; }
           ${row('setZoom', 'Auto-zoom', 'The camera eases in for the final approach', autoZoom)}
           ${row('setSpin', 'Full 360° rotation', 'Spin all the way around. Off limits tilt to 90° each way', fullSpin)}
           ${row('setChaos', 'Mars mischief', 'Pickpockets and Apex security drones on Mars', marsChaos())}
+          ${row('setMorning', 'Morning report', 'A recap of yesterday and today when you wake up', morningOn())}
           ${row('setGhost', 'Ghosts', 'Race your last attempt, or your rival in hot-seat', showGhost)}
         </div>
         <h2 class="sect">Controls</h2>
@@ -7068,6 +7110,7 @@ details.act > .limits { margin: 0 0 8px; }
     $('setZoom').addEventListener('click', () => { autoZoom = !autoZoom; store.set('ds-zoom', autoZoom ? '1' : '0'); renderSettings('setZoom'); });
     $('setSpin').addEventListener('click', () => { fullSpin = !fullSpin; store.set('ds-spin', fullSpin ? '1' : '0'); renderSettings('setSpin'); });
     $('setChaos').addEventListener('click', () => { store.set('ds-chaos', marsChaos() ? '0' : '1'); renderSettings('setChaos'); });
+    $('setMorning').addEventListener('click', () => { store.set('ds-morning', morningOn() ? '0' : '1'); renderSettings('setMorning'); });
     $('setQTrack').addEventListener('click', () => { store.set('ds-qtrack', store.get('ds-qtrack', '1') === '1' ? '0' : '1'); renderSettings('setQTrack'); });
     $('setStory').addEventListener('click', () => { storyOn = !storyOn; store.set('ds-storyOn', storyOn ? '1' : '0'); renderSettings('setStory'); });
     $('setRomance').addEventListener('click', () => {
@@ -12750,6 +12793,7 @@ details.act > .limits { margin: 0 0 8px; }
       eventHello();
       try { dramaOvernight(); admirerOvernight(); couplesOvernight(); } catch (e) {}
       try { textsOvernight(); } catch (e) {}
+      setTimeout(() => { try { openMorning(); } catch (e) { console.error(e); } }, reduceMotion ? 300 : 1500);
     };
     setTimeout(wake, reduceMotion ? 50 : 1300);
     setTimeout(() => fade.remove(), reduceMotion ? 1600 : 3000);
@@ -22179,7 +22223,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function crewOpinion(key) {
     const done = (() => { try { return JSON.parse(store.get('ds-opinions', '[]')); } catch (e) { return []; } })();
-    if (done.includes(key)) return; done.push(key); store.set('ds-opinions', JSON.stringify(done));
+    if (done.includes(key)) return; done.push(key); store.set('ds-opinions', JSON.stringify(done)); store.set('ds-opWhyKey', key);
     if (OPINIONS[key]) crewReact(OPINIONS[key]);
   }
 
@@ -22467,6 +22511,108 @@ details.act > .limits { margin: 0 0 8px; }
     if (deck.oh) { const o = deck.oh, w = o.l[o.i] && o.l[o.i][0], n = w && (o.A.who === w ? o.A : o.B.who === w ? o.B : null); if (n) ohBubble(c, n, o.l[o.i][1], t, (performance.now() - o.t0) / 1000); }
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
+  // ==== The Morning Report: a full-screen recap when you wake up ====
+  const morningOn = () => store.get('ds-morning', '1') === '1';
+  const MR_WHO = ['F', 'G', 'W', 'R', 'J', 'Z', 'O', 'V', 'Y', 'N', 'S', 'C', 'H', 'D', 'T', 'X', 'E', 'Q'];
+  // a snapshot of the day as it starts, so tomorrow's report can say what happened
+  function mrSnap() {
+    const h = {}; for (const w of MR_WHO) if (SPEAKERS[w]) h[w] = heartsOf(w);
+    store.set('ds-daySnap', JSON.stringify({ day: shipDay, f: flightsDone(), cr: credits, cx: crashCount, ld: stats.landings, h }));
+    store.set('ds-dayRaces', '0');
+  }
+  function mrYesterday() {
+    let s = null; try { s = JSON.parse(store.get('ds-daySnap', 'null')); } catch (e) {}
+    if (!s) return null;
+    const hd = {}; for (const w of Object.keys(s.h || {})) { const d = heartsOf(w) - s.h[w]; if (d) hd[w] = d; }
+    return { flights: Math.max(0, flightsDone() - s.f), cred: credits - s.cr, crash: Math.max(0, crashCount - s.cx), land: Math.max(0, stats.landings - s.ld), races: +store.get('ds-dayRaces', '0') || 0, hd };
+  }
+  const OP_WHY = { smuggle: 'the smuggling', wanted: 'the WANTED poster', vault: 'The Big One', bighat: 'The Hat', whitesuit: 'the white suit', marta: 'your Marta paint job', gpwin: 'the Grand Prix' };
+  const mrMet = w => (w === 'F' || w === 'G' || textWho().includes(w)) && !isLost(w) && SPEAKERS[w];
+  const mrPick = A => A[Math.floor(Math.random() * A.length)];
+  // gossip: who it's about, what happened, who told you
+  const GOSSIP = [
+    { about: ['R', 'J'], when: () => (missionStars['smuggle-crate'] || 0) > 0, via: 'W', t: 'Rex and Juno still aren’t speaking. Something about smuggling. Juno’s winning.' },
+    { about: ['G'], via: 'H', t: 'Gus fixed the coffee machine. It sounds like a sad whale now. The coffee is the same.' },
+    { about: ['R'], via: 'W', t: 'Rex has been rehearsing on the Bridge at 3am. Nobody knows what for. He won’t say. He does say it’s “a passion project”.' },
+    { about: ['F'], via: 'G', t: 'Dottie fell asleep on the payroll again. Gus put a blanket on her. She pretended not to notice. She noticed.' },
+    { about: ['W'], via: 'D', t: 'Wren skipped her check-up. Again. Marisol has started leaving notes in Wren’s crossword.' },
+    { about: ['C'], via: 'H', t: 'Kit did forty push-ups yesterday. He says fifty. Bao counted. It was forty.' },
+    { about: ['H'], via: 'C', t: 'Bao has been secretly buying real food for the galley. Everyone knows. Nobody says. It’s the nicest conspiracy on the ship.' },
+    { about: ['G', 'F'], via: 'W', t: 'Gus put “vibes” on the budget again. Eight hundred credits. Dottie circled it in red. Twice.' },
+    { about: ['T'], via: 'G', t: 'Tamsin has named every plant in the garden. The fern is called Keith. Do not insult Keith.' },
+    { about: ['Z'], via: 'C', t: 'Zib glowed so bright last night the corridor sensors thought it was a fire. Zib says it was a “happy thought”.' },
+    { about: ['X', 'Q'], via: 'R', t: 'Dash and Kestrel raced from the hangar to the galley. Twice. Both claim they won. Neither did; Apogee got there first.' },
+    { about: ['R'], when: () => wardOwned.has('bighat'), via: 'G', t: 'Rex tried on The Hat when you weren’t looking. He looked “devastating”. His words. He took it off when Dottie walked in.' },
+    { about: ['G'], when: () => crashCount >= 5, via: 'F', t: 'Gus is keeping a spare set of landing legs under his bunk now. “Just in case.” He looked at you when he said it.' },
+    { about: ['W'], when: () => store.get('ds-ellis', '') === '1', via: 'F', t: 'Wren hummed on approach yesterday. The same old song. Dottie says she hasn’t done that in years.' },
+    { about: ['J'], when: () => marsHeat() >= 2, via: 'E', t: 'Apex drones scanned Juno’s whole dock again. She charged them a “scanning fee”. They paid it. She’s framed the receipt.' }
+  ];
+  function mrGossip() {
+    const ok = GOSSIP.filter(g => g.about.every(mrMet) && mrMet(g.via) && (!g.when || g.when()));
+    if (!ok.length) return null;
+    const special = ok.filter(g => g.when), pool = special.length && Math.random() < 0.6 ? special : ok;
+    let last = store.get('ds-gossipLast', ''); let g = mrPick(pool); if (g.t === last && pool.length > 1) g = pool.find(x => x !== g);
+    store.set('ds-gossipLast', g.t); return g;
+  }
+  function mrTopLine(y, hot) {
+    const p = (bond.partners || []).find(w => mrMet(w));
+    const DOT_BAD = ['Coffee’s terrible, fuel’s up, nobody’s dead. Here’s where we are.', 'Long day yesterday. Longer one today, probably. Here’s the list.', 'I’ve had three coffees and read everything twice. Here’s the damage.'];
+    const DOT_OK = ['Morning. Here’s the day. Try to enjoy some of it.', 'Good morning, pilot. Numbers are… fine. Here’s where we are.', 'We’re all still here. That’s my favourite kind of morning.'];
+    const DOT_QUIET = ['Nothing’s on fire. Enjoy it. Don’t get used to it.', 'Quiet morning. I don’t trust it. Enjoy it anyway.'];
+    const PART = { R: 'Morning, darling. I read Dottie’s list so you don’t have to. It’s a lot. I brought coffee.', G: 'Morning! I made coffee. It’s bad. I’m proud of it. Here’s the day!', W: 'Good morning, dear. Kettle’s on. Here’s what the day has for us.', J: 'Morning. Docks are open, coffee’s strong. Here’s the day.', F: 'Morning. I put your report on top of mine. That’s how you know it’s love.', Z: 'Zib woke first! Zib glowed the whole report at you. Here it is in boring letters.', O: 'Good morning, little pilot. The stars say hello. So do I. Here is today.', V: 'Good morning. I’ve drafted a summary of today. Lyra says it is too long. Lyra is wrong.' };
+    if (p) return [p, PART[p] || `Morning. I brought coffee. Here’s the day.`];
+    return ['F', hot ? mrPick(DOT_BAD) : y && y.flights === 0 ? mrPick(DOT_QUIET) : mrPick(DOT_OK)];
+  }
+  const shipWhere = () => { const w = store.get('ds-shipAt', 'earth') || 'earth'; return w.toUpperCase() + ' ORBIT'; };
+  function openMorning() {
+    if (!morningOn()) { mrSnap(); return; }
+    const y = mrYesterday(); mrSnap();
+    const now = performance.now(), F = (w, t = '') => faceTag(w, t);
+    const pend = Object.keys(bond.texts || {}).filter(w => pendingText(w)), nTx = textsUnread(), deepFrom = pend.find(w => pendingText(w) && pendingText(w).deep);
+    const heat = marsHeat(), lc = lastCrashDay(), days = lc == null ? null : Math.max(0, shipDay - lc), emerg = emergActive();
+    const beds = (garden.beds || []).filter(Boolean), ready = beds.filter(b => bedReady(b)), thirsty = beds.filter(b => !bedReady(b) && b.wd !== shipDayKey());
+    const asks = (() => { try { return reqToday().items.filter(i => !i.done).slice(0, 2); } catch (e) { return []; } })();
+    let ev = null; for (let d = shipDay; d <= shipDay + EVENT_EVERY; d++) { const e = eventFor(d); if (e) { ev = { e, n: d - shipDay }; break; } }
+    const race = (() => { const L = ALL.filter(d => d.race != null && d.rival); let best = null;
+      for (const d of L) { let g = null; try { g = JSON.parse(store.get('ds-raceGhost-' + d.id, 'null')); } catch (e) {} if (!g) continue;
+        const gap = g.t - d.rival.time; if ((missionStars[d.id] || 0) >= 3) continue; if (!best || Math.abs(gap) < Math.abs(best.gap)) best = { d, gap, t: g.t }; } return best; })();
+    const hd = y ? Object.entries(y.hd).filter(([w]) => mrMet(w)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4) : [];
+    const hot = heat >= 2 || (y && y.crash > 0) || emerg;
+    const [tw, tl] = mrTopLine(y, hot);
+    const gos = mrGossip();
+    const stat = (v, l, col) => `<div class="mr-st"><b${col ? ` style="color:${col}"` : ''}>${v}</b><span>${l}</span></div>`;
+    const yStats = y ? [stat(y.flights, y.flights === 1 ? 'flight' : 'flights'), stat(`${y.cred >= 0 ? '+' : '−'}${fmt(Math.abs(y.cred))}`, 'credits', y.cred >= 0 ? '#ffd27a' : '#ff6b5e'),
+      y.races ? stat(y.races, y.races === 1 ? 'race' : 'races') : stat(y.land, 'landings'), stat(y.crash, y.crash === 1 ? 'crash' : 'crashes', y.crash ? '#ff6b5e' : '#58e0a0')].join('') : '';
+    const tiles = [];
+    if (nTx) tiles.push(`<button class="mr-tile" data-mr="texts"><span class="mr-go">READ ›</span><span class="mr-h" style="color:#c8a2ff">Overnight</span><div class="mr-av">${pend.slice(0, 3).map(w => F(w)).join('')}</div><small><b>${nTx} ${nTx === 1 ? 'text' : 'texts'}</b>${deepFrom ? ` · one from ${esc(SIGN[deepFrom])} that matters` : ''}</small></button>`);
+    if (heat > 0) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ff6b5e">Mars heat</span><div class="mr-pips">${[1, 2, 3].map(k => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</div><small>${heat >= 3 ? 'Agent Pell is on Main Street today' : heat === 2 ? 'Apex drones are watching the docks' : 'Apex has your face on file. Lie low.'}</small>${heat >= 3 ? '<span class="mr-stamp">WANTED</span>' : ''}</div>`);
+    if (emerg || (days != null && crashCount)) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#58e0a0">Ship</span>${emerg ? '<small><b style="color:#ff6b5e">Emergency</b> · fix it on a spacewalk in the hangar before you fly</small>' : `<div class="mr-big"><span style="color:${days === 0 ? '#ff6b5e' : '#58e0a0'}">${days}</span><small>days since<br>incident</small></div><small>${days === 0 ? 'Gus says it’s “fine”.' : days >= 5 ? 'Gus is baking a cake about it.' : 'Gus is cautiously optimistic.'}</small>`}</div>`);
+    if (ready.length || thirsty.length) tiles.push(`<button class="mr-tile" data-mr="garden"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#9fe0b8">Garden</span><div class="mr-crops">${ready.slice(0, 4).map(b => `<span>${seedOf(b).icon}</span>`).join('')}${thirsty.length ? '<span class="mr-drop">💧</span>' : ''}</div><small>${ready.length ? `${ready.length} ready` : ''}${ready.length && thirsty.length ? ' · ' : ''}${thirsty.length ? `${thirsty.length} thirsty` : ''}</small></button>`);
+    if (asks.length) tiles.push(`<div class="mr-tile w"><span class="mr-h" style="color:#ffd27a">Crew asks</span>${asks.map(it => { const w = reqWho(it); return `<div class="mr-ask">${F(w)}<small><b>${esc(SIGN[w])}</b> ${esc(reqText(it))}</small></div>`; }).join('')}</div>`);
+    if (ev) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#7fd6ff">Next event</span><div class="mr-cd"><span class="n">${ev.n === 0 ? '!' : ev.n}</span><small><b>${esc(ev.e.name)}</b><br>${ev.n === 0 ? 'today' : ev.n === 1 ? 'tomorrow' : `in ${ev.n} days`}</small></div></div>`);
+    if (race) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ffb547">Speedway</span><small><b>${esc(race.d.name)}</b> · ${race.gap > 0 ? `${race.gap.toFixed(1)} s behind ${esc(race.d.rival.name[0] + race.d.rival.name.slice(1).toLowerCase())}` : `best ${race.t.toFixed(1)} s · go for 3 stars`}</small><div class="mr-bar"><i style="width:${Math.max(8, Math.min(100, race.gap > 0 ? 100 - race.gap * 8 : 92))}%"></i></div></div>`);
+    if (hd.length) { const sour = hd.find(([, d]) => d < 0), why = OP_WHY[store.get('ds-opWhyKey', '')];
+      tiles.push(`<div class="mr-tile w"><span class="mr-h" style="color:#ff8fb8">Hearts yesterday</span><div class="mr-hearts">${hd.map(([w, d]) => `<div>${F(w)}<span class="${d > 0 ? 'up' : 'dn'}">♥ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div>`).join('')}<small>${sour ? `${esc(SIGN[sour[0]])} ${why ? `didn’t love ${why}` : 'is a bit cooler with you'}.` : 'A good day with the crew.'}</small></div></div>`); }
+    const quiet = !nTx && !asks.length && !(heat > 0) && !emerg;
+    const el = document.createElement('div'); el.id = 'morningRep'; el.className = 'mrep'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Morning report, day ${shipDay}`);
+    el.innerHTML = `<div class="mr-in">
+      <div class="mr-top"><div><span class="mr-eb">Morning report</span><b class="mr-day">DAY ${shipDay}</b><i class="mr-sun"></i></div><span class="mr-date">SHIP TIME 07:00<br>${esc(shipWhere())}</span></div>
+      <div class="mr-who">${F(tw, tl)}<p>${esc(tl)} <span>— ${esc(SIGN[tw])}</span></p></div>
+      ${y ? `<span class="mr-sec">Yesterday</span><div class="mr-stats">${yStats}</div>` : ''}
+      <span class="mr-sec">Today</span>
+      ${tiles.length ? `<div class="mr-grid">${tiles.join('')}</div>` : ''}
+      ${quiet ? '<div class="mr-quiet"><b>ALL QUIET</b><span>No texts · no requests · no fires</span></div>' : ''}
+      ${gos ? `<div class="mr-gos"><div class="mr-fx">${gos.about.map(w => F(w)).join('<i>×</i>')}</div><div><span class="mr-h">💬 Gossip</span><q>${esc(gos.t)}</q><span class="mr-via">${F(gos.via)}heard from ${esc(SIGN[gos.via])}</span></div></div>` : ''}
+      <div class="mr-btns"><button class="btn" id="mrGo">Start the day</button>${nTx ? `<button class="btn ghost" id="mrTx">Texts (${nTx})</button>` : ''}</div></div>`;
+    document.body.appendChild(el); paintFaces(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    const close = then => { sfx.click(); el.classList.remove('show'); setTimeout(() => el.remove(), reduceMotion ? 0 : 260); if (then) setTimeout(then, reduceMotion ? 0 : 280); };
+    $('mrGo').addEventListener('click', () => close()); $('mrGo').focus({ preventScroll: true });
+    const tx = $('mrTx'); if (tx) tx.addEventListener('click', () => close(() => openPhone()));
+    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } }); }));
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+  if (!store.get('ds-daySnap', '')) setTimeout(() => { try { mrSnap(); } catch (e) {} }, 0);
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
