@@ -6306,7 +6306,7 @@ details.act > .limits { margin: 0 0 8px; }
       if ((footHit || hullHit) && vx > safeVx()) reasons.push(`drifting at ${vx.toFixed(1)} m/s${rel} (limit ${safeVx()})`);
       if ((footHit || hullHit) && angDeg > safeAng()) reasons.push(`tilted ${angDeg.toFixed(0)}° (limit ${safeAng()}°)`);
       if (!reasons.length) reasons.push('hit the ground at a bad angle');
-      crashCount++; store.set('ds-crashes', String(crashCount)); store.set('ds-lastCrash', String(Date.now()));
+      crashCount++; store.set('ds-crashes', String(crashCount)); store.set('ds-lastCrashDay', String(shipDay)); store.set('ds-lastCrash', String(Date.now()));
       if (!tut) logRepair({ world: world.name, pad: !hullHit && pad, roof: roofHit, lava: lavaHit, vy, vx, ang: angDeg, fuel: L.fuel });
       explode();
       addShake(14);
@@ -11292,6 +11292,7 @@ details.act > .limits { margin: 0 0 8px; }
     deck.npcs = buildNpcs(kind);
     { const rsc = roomSceneFor(kind) || (NIGHT[kind] && nightScene(kind) ? null : ambientFor(kind)); if (rsc) setTimeout(() => { if (deck && deck.kind === kind && !deck.scene) startRoomScene(rsc); }, 700); }
     deck.night = null; if (NIGHT[kind]) try { nightPlace(kind); } catch (e) {}
+    deck.oh = null; deck.ohNext = 0; try { livingAssign(kind); } catch (e) {}
     { const now = performance.now(); deck.npcs.forEach((n, i) => { if (n.night) return; n.emote = { k: 'wave', t0: now + 450 + i * 350, until: now + 2300 + i * 350 }; n.notice = now + 2300 + i * 350; }); }
     deck.cat = hall && !catHiding() && Math.random() < 0.25 ? { x: Math.max(30, Math.min(HALL_W - 30, deck.me.x + 36)), y: deck.me.y + 26, follow: 7, sleep: false, moving: false } : null;
     deck.from = from;
@@ -11326,7 +11327,7 @@ details.act > .limits { margin: 0 0 8px; }
       deck.last = t;
       shipStep(dt);
       if (!deck || deck.cv !== cv) return;
-      draw(t); if (MARS_STREETS.includes(kind) || kind === 'mdiner') marsCrimeDraw(t); if (!SHORE_KINDS.includes(kind)) eventDecor(deck.c, () => camT(deck.c, deck.view), deck.W, 160, t, kind, deck.view.cy);
+      draw(t); try { livingOverlay(t); } catch (e) {} if (MARS_STREETS.includes(kind) || kind === 'mdiner') marsCrimeDraw(t); if (!SHORE_KINDS.includes(kind)) eventDecor(deck.c, () => camT(deck.c, deck.view), deck.W, 160, t, kind, deck.view.cy);
       deck.bar = (deck.bar || 0) + ((deck.scene ? 1 : 0) - (deck.bar || 0)) * Math.min(1, dt * 7);
       if (deck.bar > 0.01) { const c = deck.c, h = Math.round(deck.cv.height * 0.12 * deck.bar); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#05070f'; c.fillRect(0, 0, deck.cv.width, h); c.fillRect(0, deck.cv.height - h, deck.cv.width, h);
         if (deck.scene && deck.scene.ready && !reduceMotion) { c.fillStyle = `rgba(255,181,71,${0.5 + 0.5 * Math.sin(t / 220)})`; const bx = deck.cv.width - 26, by = deck.cv.height - h / 2; c.beginPath(); c.moveTo(bx, by - 7); c.lineTo(bx + 12, by); c.lineTo(bx, by + 7); c.fill(); } }
@@ -11470,6 +11471,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function shipStep(dt) {
     npcStep(dt);
+    try { livingStep(dt); } catch (e) {}
     if (MARS_STREETS.includes(deck.kind) || deck.kind === 'mdiner') marsCrimeStep(dt);
     if (deck.kind === 'gany') { gStep(dt); return; }
     if (deck.kind === 'gpool') { poolStep(dt); return; }
@@ -12086,6 +12088,8 @@ details.act > .limits { margin: 0 0 8px; }
       else if (deck.kind === 'garden' && r < 0.5) line = pick(GARDEN_SAYS);
     }
     if (w === 'C' && n.follow && Math.random() < 0.6) line = KIT_TAG[deck.kind] || line;
+    if (!line && n.act && Math.random() < 0.65) line = livingLine(n);
+    if (!line && Math.random() < 0.3) line = memLine(w);
     shipSay(w, line || chatLine(w));
   }
   function npcStep(dt) {
@@ -12140,7 +12144,8 @@ details.act > .limits { margin: 0 0 8px; }
         if (n.script && deck.scene && deck.scene.speaker === 'K') drawEmote(c, 'dots', n.x + 2, n.y - 32, t, null);
         return;
       }
-      drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, n.moving ? Math.floor(t / 150) % 4 : 0, t);
+      if (!(n.act && livingDraw(c, n, t))) drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, n.moving ? Math.floor(t / 150) % 4 : 0, t);
+      if (n.act) livingProp(c, n, t);
       if (n.emote && t >= n.emote.t0 && t < n.emote.until) drawEmote(c, n.emote.k, n.x, n.y - 28, t, n.emote.t0);
       else if (!n.script && questCrewWaiting(n.who)) drawQuestMark(c, n.x, n.y - 27, t);
       else if (!n.script && ROM_WHO.includes(n.who) && bond.talk[n.who] !== shipDayKey()) drawEmote(c, 'bang', n.x, n.y - 28, t, null);
@@ -22103,7 +22108,7 @@ details.act > .limits { margin: 0 0 8px; }
       paintFaces(el); el.hidden = false;
       const nx = $('ngNext'); if (nx) nx.addEventListener('click', () => { i++; sfx.click(); show(); });
       el.querySelectorAll('[data-ng]').forEach(b => b.addEventListener('click', () => {
-        const c = s.ch[+b.dataset.ng]; picked = c; lines = c.out; i = 0; sfx.click();
+        const c = s.ch[+b.dataset.ng]; picked = c; lines = c.out; i = 0; sfx.click(); store.set('ds-night-' + kind, b.dataset.ng);
         bond.nightSeen = bond.nightSeen || []; bond.nightSeen.push(kind); store.set('ds-nightDay', shipDayKey());
         if (c.pts > 0) addHearts(s.who, c.pts); else if (c.pts < 0) hearts[s.who] = Math.max(0, (hearts[s.who] || 0) + c.pts);
         if (c.flag) store.set(c.flag, '1');
@@ -22135,7 +22140,7 @@ details.act > .limits { margin: 0 0 8px; }
   function deepReply(w, m, i) {
     const d = DEEP.find(x => x.id === m.deep), c = d && d.ch[i]; if (!c) return;
     if (c.cost && credits < c.cost) { showToast(`You need ${c.cost} cr for that`); return; }
-    m.picked = i; thread(w).push({ from: 'P', text: c.r, day: shipDay });
+    m.picked = i; thread(w).push({ from: 'P', text: c.r, day: shipDay }); store.set('ds-deep-' + d.id, String(i));
     if (c.cost) { credits -= c.cost; saveCosmetics(); }
     if (c.pts > 0) addHearts(w, c.pts); else if (c.pts < 0) hearts[w] = Math.max(0, (hearts[w] || 0) + c.pts);
     if (c.others) crewReact(c.others);
@@ -22204,6 +22209,264 @@ details.act > .limits { margin: 0 0 8px; }
     ['ev-payroll', [['F', 'Agenda item one: I may have been… optimistic… about the budget. For a few months.'], ['G', 'how optimistic'], ['F', 'Quite.'], ['H', 'I KNEW the oatmeal was a sign.'], ['W', 'Well. We’ve flown on fumes before. Count me in for half pay till spring.'], ['G', 'me too. and i’m keeping my tools. dottie don’t you dare']],
       [['We’re all in this together.', [['F', '…Thank you. All of you. I’ve put it in the minutes. I’m not crying. It’s the coffee. It’s terrible coffee.']]], ['I’ll fly extra contracts.', [['F', 'Good. Not too many. A tired pilot is an expensive pilot.'], ['W', 'She means she’ll worry. That’s how she says it.']]]]]
   );
+  // ==== The living ship: crew doing things, conversations you overhear, and a ship that remembers ====
+  // Everyone is drawn with their real sprite; activities only pose it or add a small prop.
+  const lvHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  const lvHand = (n, dx = 0) => { const s = n.dir === 1 ? -1 : n.dir === 2 ? 1 : 0; return [n.x + s * 5 + dx, n.y - 12]; };
+  const LV_PROP = {
+    mug: (c, n, t) => { if (n.dir === 3) return; const [x, y] = lvHand(n); px(c, x - 1, y - 1, 3, 3, '#f4f4f8'); px(c, x + 2, y, 1, 2, '#f4f4f8'); if (Math.floor(t / 900) % 3 === 0) { c.fillStyle = 'rgba(230,235,245,0.5)'; c.fillRect(x, y - 3 - (t / 300) % 2, 1, 1); } },
+    clip: (c, n) => { if (n.dir === 3) return; const [x, y] = lvHand(n); px(c, x - 2, y - 3, 5, 6, '#c8a070'); px(c, x - 1, y - 2, 3, 4, '#f4f1e8'); px(c, x - 1, y - 4, 3, 1, '#8a93ab'); },
+    tab: (c, n, t) => { if (n.dir === 3) return; const [x, y] = lvHand(n); px(c, x - 2, y - 2, 5, 4, '#2a2e38'); px(c, x - 1, y - 1, 3, 2, Math.floor(t / 700) % 2 ? '#7fe8ff' : '#58e0a0'); },
+    paper: (c, n) => { px(c, n.x - 7, n.y - 25, 14, 10, '#e8e4d8'); px(c, n.x - 7, n.y - 25, 14, 1, '#c9c4b4'); for (let k = 0; k < 3; k++) px(c, n.x - 5, n.y - 22 + k * 2.5, k === 0 ? 10 : 7, 1, '#8a8478'); px(c, n.x, n.y - 25, 1, 10, '#c9c4b4'); },
+    medal: (c, n, t) => { if (n.dir === 3) return; const [x, y] = lvHand(n); px(c, x - 1, y - 3, 3, 2, '#c0392b'); px(c, x - 1, y - 1, 3, 3, '#ffd27a'); if (Math.floor(t / 400) % 4 === 0) px(c, x, y, 1, 1, '#fff'); },
+    script: (c, n) => { if (n.dir === 3) { px(c, n.x - 7, n.y - 14, 3, 4, '#f4f1e8'); return; } const [x, y] = lvHand(n); px(c, x - 2, y - 3, 4, 5, '#f4f1e8'); px(c, x - 1, y - 2, 2, 1, '#8a8478'); },
+    ladle: (c, n, t) => { if (n.dir === 3) return; const [x, y] = lvHand(n); const w = Math.sin(t / 200) * 1.5; px(c, x, y - 6 + w, 1, 7, '#c9cfdc'); px(c, x - 1, y - 7 + w, 3, 2, '#c9cfdc'); },
+    can: (c, n) => { const [x, y] = lvHand(n, n.dir === 3 ? 0 : 0); px(c, x - 2, y - 1, 4, 3, '#58b060'); px(c, x + 2, y - 2, 2, 1, '#58b060'); },
+    watch: (c, n, t) => { if (n.dir === 3) return; const [x, y] = lvHand(n); px(c, x - 1, y - 1, 3, 3, '#c9cfdc'); px(c, x, y, 1, 1, Math.floor(t / 500) % 2 ? '#1a1424' : '#ff3b3b'); },
+    salute: (c, n) => { if (n.dir === 3) return; px(c, n.x + (n.dir === 1 ? -5 : 3), n.y - 21, 3, 2, '#e8b896'); },
+    glow: (c, n, t) => { const hue = (t / 30) % 360; c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(n.x, n.y - 12, 2, n.x, n.y - 12, 16); g.addColorStop(0, `hsla(${hue},80%,60%,0.35)`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(n.x - 16, n.y - 28, 32, 32); c.restore(); }
+  };
+  // id -> how it looks, where it happens, and what they say if you tap them
+  const LV_ACTS = {
+    G: [{ id: 'panel', rooms: ['engine'], spot: [196, 104], draw: (c, n, t) => {
+          c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(190, 100, 10, 3, 0, 0, Math.PI * 2); c.fill();
+          c.save(); c.translate(207, 88); c.rotate(Math.PI / 2); drawPerson(c, 'G', 0, 0, 0, 0, t); c.restore();
+          px(c, 192, 80, 26, 24, '#1a2030'); px(c, 192, 80, 26, 2, '#3a4458'); px(c, 195, 84, 20, 16, '#0a0e18'); px(c, 196, 100, 18, 4, '#2a3448');
+          if (!reduceMotion && Math.sin(t / 130) > 0.6) for (const [x, y] of [[198, 82], [204, 78], [210, 84]]) { px(c, x + Math.sin(t / 50) * 2, y - (t / 40) % 4, 1, 1, '#ffe58a'); }
+          return true; },
+        lines: ['Hold this. No, the other end. No— okay, you’re fired.', 'If you hear swearing, that’s the panel. Not me. Mostly the panel.', 'Can you see my wrench? It’s the one I’m lying on. Never mind.', 'Don’t touch the red one. Or the blue one. Actually, just don’t touch.'] },
+      { id: 'mug', rooms: '*', prop: 'mug', lines: ['I made this coffee myself. It tastes like a decision.', 'Third cup. Dottie says that’s a lot. Dottie is on her fifth.', 'It’s not burnt. It’s “roasted with confidence”.'] }],
+    F: [{ id: 'clip', rooms: ['hall', 'bridge', 'galley', 'engine'], prop: 'clip', pace: 26, lines: ['Walk with me. I think better moving. I think worst in meetings.', 'Four-twelve, carry the Rex… sorry. Hello. Numbers.', 'Don’t mind me. I’m just working out how we survive the month. Normal Tuesday.'] },
+      { id: 'tab', rooms: '*', prop: 'tab', lines: ['Fuel prices. Again. I check them like other people check the weather.', 'I’m reading Apex’s quarterly report. For fun. Mostly to see who they’re squashing next.'] }],
+    W: [{ id: 'paper', rooms: '*', prop: 'paper', dir: 0, zzz: true, lines: ['I’m not asleep, dear. I’m reading with my eyes closed. It’s a pilot technique.', 'The crossword wants a nine-letter word for “regret”. I have several.', 'Mm? Oh. Sorry. Was I snoring? I was pretending to snore. Keeps Rex away.'] },
+      { id: 'medal', rooms: '*', prop: 'medal', lines: ['Distinguished Flying Cross. Mostly distinguished for not dying. Low bar. I cleared it.', 'I polish it once a week. Not out of pride. It’s the only thing I own that stays shiny.'] }],
+    R: [{ id: 'script', rooms: ['bridge', 'dome', 'hall'], prop: 'script', spot: { bridge: [150, 116], dome: [150, 120] }, dir: 3, lines: ['To fly… is to… no. To FLY. Is to— Pilot! How long have you been standing there?', 'I’m rehearsing for nothing. There’s no film. I just like the sound of myself. Margaret says that’s my problem.', 'Run lines with me? You be the villain. Just be yourself, but meaner.'] },
+      { id: 'jaw', rooms: '*', dir: 2, lines: ['I’m not looking at my reflection. I’m checking the window for scratches. With my face.', 'Do I look tired? Don’t answer. I’ll know.'] }],
+    H: [{ id: 'stove', rooms: ['galley'], spot: [96, 92], dir: 3, steam: true, lines: ['Stand back. Garlic’s about to happen.', 'Nobody on this ship eats properly. I’m fixing that. One dumpling at a time.', 'Taste this. No. Wait. It needs something. It needs you to say it’s good.'] },
+      { id: 'ladle', rooms: '*', prop: 'ladle', lines: ['Have you eaten? Don’t lie. I can tell. Your face is hungry.', 'I’m looking for Kit. He skipped breakfast. He will not skip lunch.'] }],
+    C: [{ id: 'pushups', rooms: ['hall', 'engine', 'bridge', 'garden'], draw: (c, n, t) => {
+          const bob = reduceMotion ? 0 : Math.max(0, Math.sin(t / 260)) * 2;
+          c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(n.x, n.y + 1, 12, 2.5, 0, 0, Math.PI * 2); c.fill();
+          c.save(); c.translate(n.x - 12, n.y - 7 - bob); c.rotate(-Math.PI / 2); drawPerson(c, 'C', -16, 0, 3, 0, t); c.restore(); return true; },
+        lines: ['Forty-one… forty… I lost count. Fifty! That was fifty.', 'Dottie said cadets should keep fit. She didn’t say how fit. I’m keeping a little bit fit.', 'Don’t watch. I’m better when nobody watches. I’m not better.'] },
+      { id: 'salute', rooms: ['bridge', 'hall'], prop: 'salute', dir: 0, lines: ['Practising my salute. Is it too much? It feels like too much.', 'Captain on deck! …Oh. It’s you. Still counts.'] }],
+    T: [{ id: 'can', rooms: ['garden', 'hall'], prop: 'can', dir: 3, lines: ['Shh. I’m talking to the ferns. They’re going through something.', 'Plants listen better than people. They don’t interrupt. They just grow at you.'] }],
+    J: [{ id: 'tab', rooms: '*', prop: 'tab', lines: ['Dock fees. Apex owes us eleven thousand credits. I’m making a spreadsheet called “Patience”.', 'Don’t mind me. I’m doing sums. The sums are losing.'] }],
+    Z: [{ id: 'glow', rooms: '*', prop: 'glow', bob: true, lines: ['Zib is glowing in the colour for “thinking about soup”. It is a complicated colour.', 'Zib is practising moods. This one is “pretending to be calm”. Is it working? It is not working.'] }],
+    X: [{ id: 'stretch', rooms: ['hall', 'garden', 'bridge'], squash: true, lines: ['Hamstrings. Couriers have the hamstrings of champions and the knees of grandparents.', 'Race me to the lift. No? Coward. Respectfully.'] }],
+    D: [{ id: 'tab', rooms: '*', prop: 'tab', lines: ['Reading charts. Yours, actually. You should sleep more. Everyone should sleep more. Especially Gus.', 'Medical journal. Fascinating. Terrifying. Mostly terrifying.'] },
+      { id: 'mug', rooms: '*', prop: 'mug', lines: ['Tea. Actual tea. Not whatever Gus brews. That’s a solvent.'] }],
+    O: [{ id: 'stars', rooms: ['bridge', 'dome'], dir: 3, lines: ['Shh, little pilot. I am talking to the stars. Quietly. They are very old friends and hard of hearing.'] }],
+    Q: [{ id: 'watch', rooms: '*', prop: 'watch', lines: ['Timing how long it takes Rex to mention his films. Current record: forty seconds.', 'Lap time, lift to galley: nineteen seconds. I can get it to sixteen. Don’t tell Dash.'] }],
+    E: [{ id: 'mug', rooms: '*', prop: 'mug', lines: ['Dock coffee. Brought my own. The ship coffee is a war crime, ace.'] }]
+  };
+  const actOf = n => n.act && (LV_ACTS[n.who] || []).find(a => a.id === n.act);
+  function livingAssign(kind) {
+    if (!deck || !SHIP_ROOMS.includes(kind) || !deck.npcs) return;
+    const slot = crewCache ? crewCache.key : '';
+    for (const n of deck.npcs) {
+      if (n.script || n.follow || n.rider || n.night || n.leaving) continue;
+      const list = (LV_ACTS[n.who] || []).filter(a => a.rooms === '*' || a.rooms.includes(kind));
+      if (!list.length || lvHash(n.who + kind + slot + shipDay) > 0.75) continue;
+      const a = list[Math.floor(lvHash(slot + n.who + 'pick' + shipDay + kind) * list.length)];
+      if (a.spot && !Array.isArray(a.spot) && !a.spot[kind] && list.length > 1) continue;
+      n.act = a.id;
+      const sp = Array.isArray(a.spot) ? a.spot : a.spot && a.spot[kind];
+      if (sp) { n.x = sp[0]; n.y = sp[1]; }
+      if (a.dir != null) n.baseDir = n.dir = a.dir;
+      n.wander = false; n.pause = 1e9; n.goal = null;
+      if (a.pace) n.pace = { x0: n.x - a.pace, x1: n.x + a.pace, d: 1 };
+    }
+  }
+  function livingStep(dt) {
+    if (!deck || !SHIP_ROOMS.includes(deck.kind) || !deck.npcs) return;
+    const now = performance.now();
+    for (const n of deck.npcs) {
+      if (!n.act || n.script) continue;
+      const a = actOf(n); if (!a) continue;
+      if (deck.oh && (deck.oh.A === n || deck.oh.B === n)) continue;
+      if (a.dir != null && !(n.notice > now)) n.dir = a.dir;
+      if (n.pace && !(n.notice > now)) {
+        n.x += n.pace.d * 14 * dt; n.moving = true; n.dir = n.pace.d < 0 ? 1 : 2;
+        if (n.x < n.pace.x0) n.pace.d = 1; if (n.x > n.pace.x1) n.pace.d = -1;
+        n.x = Math.max(deck.B[0] + 8, Math.min(deck.B[2] - 8, n.x));
+      }
+    }
+    overheardStep(now);
+  }
+  // returns true when the activity drew the person itself
+  function livingDraw(c, n, t) {
+    const a = actOf(n); if (!a) return false;
+    if (a.draw) return a.draw(c, n, t);
+    if (a.bob || a.squash) {
+      c.save(); const k = reduceMotion ? 0 : Math.sin(t / 380);
+      if (a.bob) c.translate(0, -2 - k * 1.5);
+      if (a.squash) { c.translate(n.x, n.y); c.scale(1 - k * 0.06, 1 + k * 0.08); c.translate(-n.x, -n.y); }
+      if (a.prop === 'glow') LV_PROP.glow(c, n, t);
+      drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, 0, t); c.restore(); return true;
+    }
+    return false;
+  }
+  function livingProp(c, n, t) {
+    const a = actOf(n); if (!a) return;
+    if (a.prop && a.prop !== 'glow' && LV_PROP[a.prop]) LV_PROP[a.prop](c, n, t);
+    if (a.zzz && !reduceMotion && !(n.notice > performance.now())) { const k = (t / 1400) % 1; c.fillStyle = `rgba(232,240,255,${1 - k})`; c.font = '700 4px monospace'; c.textAlign = 'left'; c.fillText('z', n.x + 6 + k * 3, n.y - 26 - k * 6); }
+    if (a.steam) for (let k = 0; k < 4; k++) { const ph = ((t / 900) + k / 4) % 1; c.fillStyle = `rgba(230,235,245,${0.35 * (1 - ph)})`; c.beginPath(); c.arc(n.x + 6 + Math.sin(ph * 6 + k) * 2, n.y - 34 - ph * 14, 2 + ph * 3, 0, Math.PI * 2); c.fill(); }
+  }
+  const livingLine = n => { const a = actOf(n); return a && a.lines ? a.lines[Math.floor(Math.random() * a.lines.length)] : null; };
+
+  // ---- conversations you overhear: two crew in the same room just talk ----
+  const crewIs = w => w === 'F' || w === 'G' || textWho().includes(w);
+  const OVERHEARD = [
+    { p: 'GC', l: [['G', 'Light, Kit. On the PANEL. Not on my face.'], ['C', 'Sorry! Sorry. Is this the right wire?'], ['G', 'That’s my sleeve.']] },
+    { p: 'GC', l: [['C', 'Gus, what does this button do?'], ['G', 'Nothing. It’s decorative.'], ['C', 'Then why is it labelled DO NOT PRESS?'], ['G', 'Because it’s MY decorative button, Kit.']] },
+    { p: 'HC', l: [['H', 'Eat.'], ['C', 'I already ate.'], ['H', 'You ate oatmeal. That’s not eating. That’s surviving.']] },
+    { p: 'HG', l: [['H', 'Gus. When did you last eat something that wasn’t coffee?'], ['G', 'Coffee has beans. Beans are a vegetable.'], ['H', 'Sit down. I’m making soup. You’re having soup.']] },
+    { p: 'WR', l: [['W', 'Your film’s on the late channel. The one where you cry at a horse.'], ['R', 'That horse was a GENIUS.'], ['W', 'It was the better actor, dear.'], ['R', 'It had a stunt double! I did my own crying!']] },
+    { p: 'WR', l: [['R', 'Wren, darling, have you ever thought about writing your memoirs?'], ['W', 'Every day. Then I remember who’d read them.'], ['R', 'I would!'], ['W', 'That’s the problem.']] },
+    { p: 'FG', l: [['F', 'Gus, why is there a line on the budget that says “vibes”?'], ['G', 'That’s the engine fund.'], ['F', 'It’s eight hundred credits.'], ['G', 'Good vibes aren’t cheap, Dottie.']] },
+    { p: 'FG', l: [['G', 'The coolant pump’s on its last legs.'], ['F', 'How many legs does it have left?'], ['G', 'One. And it’s limping.'], ['F', '…Put it on the list.']] },
+    { p: 'FW', l: [['W', 'You look tired, kid.'], ['F', 'I’m fifty-three, Wren.'], ['W', 'You look tired for fifty-three.'], ['F', 'Thank you. I hate it here.']] },
+    { p: 'FR', l: [['R', 'Dottie, I’ve had an idea for a sponsorship deal.'], ['F', 'No.'], ['R', 'You haven’t heard it.'], ['F', 'I’ve heard your face.']] },
+    { p: 'JE', l: [['J', 'Apex tried to dock without paying the fee again.'], ['E', 'What did you do?'], ['J', 'Charged them twice. Called it a “convenience fee”.'], ['E', 'That’s beautiful, boss.']] },
+    { p: 'JR', l: [['J', 'Saw your old Apex advert on a billboard, Rex.'], ['R', 'Which one?'], ['J', 'The one where you say “Apex: we’ve got you.”'], ['R', '…I’d like to unsay that.']] },
+    { p: 'GW', l: [['G', 'Wren, how did you fix engines in the old days?'], ['W', 'Hit them. Firmly. With love.'], ['G', 'That’s… actually my method.'], ['W', 'Great minds, dear.']] },
+    { p: 'DW', l: [['D', 'Wren. Check-up. Thursday.'], ['W', 'I’m busy Thursday.'], ['D', 'Doing what?'], ['W', 'Avoiding my check-up.']] },
+    { p: 'DG', l: [['D', 'How many hours did you sleep last night, Gus?'], ['G', 'Like… a normal number.'], ['D', 'Say the number.'], ['G', '…Two-ish.']] },
+    { p: 'TH', l: [['T', 'Bao, if you need herbs, just ask. Don’t take them.'], ['H', 'I asked the basil. It said yes.'], ['T', 'The basil doesn’t get a vote.']] },
+    { p: 'XQ', l: [['X', 'I’ll race you to the hangar.'], ['Q', 'You lost last time.'], ['X', 'I let you win.'], ['Q', 'I have it on video, Dash.']] },
+    { p: 'ZC', l: [['Z', 'Kit! Zib has learned a human joke. Why did the comet cross the sky?'], ['C', 'Why?'], ['Z', 'Gravity.'], ['C', '…That’s just true.'], ['Z', 'Zib knows. That is the joke.']] },
+    { p: 'RC', l: [['C', 'Rex, is it true you did your own stunts?'], ['R', 'Every one, darling.'], ['C', 'Even the one on the train?'], ['R', 'Especially the train. Never ask about the train.']] },
+    { p: 'OW', l: [['O', 'Captain Wren. The stars are quiet tonight.'], ['W', 'They’re always quiet, Ollo. That’s what I like about them.']] },
+    // about you
+    { p: 'RJ', when: () => (missionStars['smuggle-crate'] || 0) > 0, l: [['R', 'Did you hear? Our pilot ran a crate for Sprocket.'], ['J', 'I heard. My whole dock heard. Apex scanned us for six hours.'], ['R', 'Thrilling!'], ['J', 'For you.']] },
+    { p: 'FG', when: () => wardOwned.has('bighat'), l: [['F', 'Gus, did you know about the hat?'], ['G', 'I helped get them out of the galley door.'], ['F', 'With what?'], ['G', 'Butter.']] },
+    { p: 'GW', when: () => crashCount >= 5, l: [['G', 'Five crashes. I’ve started keeping spare landing legs in my room.'], ['W', 'I crashed nine times my first year.'], ['G', 'That’s… somehow not reassuring.'], ['W', 'It wasn’t meant to be, dear.']] },
+    { p: 'RF', when: () => (missionStars['race-gp'] || 0) > 0, l: [['R', 'Dottie, the Grand Prix cup needs a bigger shelf.'], ['F', 'It needs a smaller Rex standing next to it all day.'], ['R', 'I’m GUARDING it.']] },
+    { p: 'GH', when: () => store.get('ds-wantedSeen', '') === '1', l: [['H', 'Gus, why is the pilot’s WANTED poster on your door?'], ['G', 'It’s a good likeness.'], ['H', 'It’s a terrible likeness.'], ['G', 'It’s a good likeness of the vibe.']] },
+    { p: 'WF', when: () => store.get('ds-ellis', '') === '1', l: [['F', 'Wren, someone left flowers by your door.'], ['W', 'I know.'], ['F', 'Do you know who?'], ['W', 'I know.']] },
+    // anyone with anyone
+    { p: '**', l: [['A', 'Have you seen Apogee?'], ['B', 'She’s in the vents again.'], ['A', 'How does she keep getting in the vents?'], ['B', 'She doesn’t tell us things. She’s a cat.']] },
+    { p: '**', l: [['A', 'Did you take my mug?'], ['B', 'Which mug?'], ['A', 'The one that says “Don’t take my mug”.'], ['B', '…No.']] },
+    { p: '**', l: [['A', 'Is it just me or is the ship colder today?'], ['B', 'Gus turned the heating down to save money.'], ['A', 'Dottie made him?'], ['B', 'Dottie made him.']] },
+    { p: '**', l: [['A', 'Who keeps leaving the airlock light on?'], ['B', 'Crumb.'], ['A', 'Crumb doesn’t have hands.'], ['B', 'Crumb has determination.']] },
+    { p: '**', l: [['A', 'Payday’s Friday, right?'], ['B', 'Payday is “soon”, according to Dottie.'], ['A', 'That’s not a day.'], ['B', 'It is on this ship.']] },
+    { p: '**', l: [['A', 'Rex is singing in the shower again.'], ['B', 'Which song?'], ['A', 'His own theme tune.'], ['B', 'Of course it is.']] },
+    { p: '**', l: [['A', 'I think the pilot’s getting better at landing.'], ['B', 'I think the pilot’s getting better at crashing gently.'], ['A', 'That counts.']] },
+    { p: '**', l: [['A', 'Do you ever miss being on a planet?'], ['B', 'Sometimes. Then I remember weather.'], ['A', 'Oh, weather.'], ['B', 'Weather.']] }
+  ];
+  const ohSeen = () => { try { const o = JSON.parse(store.get('ds-ohSeen', '{}')); return o.day === shipDay ? o : { day: shipDay, ids: [] }; } catch (e) { return { day: shipDay, ids: [] }; } };
+  function overheardStep(now) {
+    const me = deck.me;
+    if (deck.oh) {
+      const o = deck.oh, line = o.l[o.i];
+      const dur = 1700 + line[1].length * 48;
+      if (now - o.t0 > dur) { o.i++; o.t0 = now; if (o.i >= o.l.length) { [o.A, o.B].forEach(n => { if (n) { n.pause = n.act ? 1e9 : 2 + Math.random() * 3; } }); deck.oh = null; deck.ohNext = now + 25000 + Math.random() * 25000; } }
+      return;
+    }
+    if (deck.scene || (deck.ohNext && now < deck.ohNext)) return;
+    if (!deck.ohNext) { deck.ohNext = now + 3500 + Math.random() * 4000; return; }
+    const ok = deck.npcs.filter(n => !n.script && !n.rider && !n.night && !n.leaving && crewIs(n.who) && SIGN[n.who] && n.who.length === 1);
+    if (ok.length < 2) { deck.ohNext = now + 8000; return; }
+    const seen = ohSeen(), pairs = [];
+    for (let i = 0; i < ok.length; i++) for (let j = i + 1; j < ok.length; j++) {
+      const A = ok[i], B = ok[j], mid = (A.x + B.x) / 2;
+      if (Math.abs(A.x - B.x) > 150 || Math.abs(me.x - mid) > 140) continue;
+      OVERHEARD.forEach((e, k) => {
+        if (seen.ids.includes(k) || (e.when && !e.when())) return;
+        if (e.p === '**') pairs.push({ k, A, B, gen: true });
+        else if ((e.p[0] === A.who && e.p[1] === B.who)) pairs.push({ k, A, B });
+        else if (e.p[0] === B.who && e.p[1] === A.who) pairs.push({ k, A: B, B: A });
+      });
+    }
+    if (!pairs.length) { deck.ohNext = now + 10000; return; }
+    const specific = pairs.filter(p => !p.gen), pickFrom = specific.length && Math.random() < 0.8 ? specific : pairs;
+    const pk = pickFrom[Math.floor(Math.random() * pickFrom.length)], e = OVERHEARD[pk.k];
+    seen.ids.push(pk.k); store.set('ds-ohSeen', JSON.stringify(seen));
+    const map = pk.gen ? { A: pk.A.who, B: pk.B.who } : null;
+    deck.oh = { l: e.l.map(([w, t]) => [map ? map[w] : w, t]), i: 0, t0: now, A: pk.A, B: pk.B };
+    pk.A.pause = pk.B.pause = 1e9; pk.A.goal = pk.B.goal = null; pk.A.dir = faceToward(pk.A, pk.B); pk.B.dir = faceToward(pk.B, pk.A);
+    if (pk.A.pace) pk.A.moving = false; if (pk.B.pace) pk.B.moving = false;
+  }
+  function ohBubble(c, n, text, t, k) {
+    c.font = '600 5px system-ui, sans-serif';
+    const words = text.split(' '), lines = []; let cur = '';
+    for (const w of words) { const tryL = cur ? cur + ' ' + w : w; if (c.measureText(tryL).width > 78 && cur) { lines.push(cur); cur = w; } else cur = tryL; }
+    if (cur) lines.push(cur);
+    const tw = Math.max(...lines.map(l => c.measureText(l).width)), bw = Math.ceil(tw + 8), bh = lines.length * 6 + 5;
+    const top = n.act === 'panel' ? n.y - 32 : n.y - 37;
+    let bx = Math.round(n.x - bw / 2); bx = Math.max(deck.view.cx + 2, Math.min(deck.view.cx + deck.view.vw - bw - 2, bx));
+    const by = Math.round(top - bh - 3), a = Math.min(1, k * 4);
+    c.save(); c.globalAlpha = a;
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.roundRect(bx + 1, by + 1, bw, bh, 3); c.fill();
+    c.fillStyle = '#f4f1e8'; c.beginPath(); c.roundRect(bx, by, bw, bh, 3); c.fill();
+    c.beginPath(); c.moveTo(n.x - 2, by + bh); c.lineTo(n.x + 2, by + bh); c.lineTo(n.x, by + bh + 3); c.fill();
+    c.fillStyle = SPEAKERS[n.who] ? SPEAKERS[n.who].color : '#8a93ab'; c.fillRect(bx, by, 2, bh);
+    c.fillStyle = '#1a1424'; c.textAlign = 'left'; c.textBaseline = 'top';
+    lines.forEach((l, i) => c.fillText(l, bx + 5, by + 3 + i * 6));
+    c.restore();
+  }
+
+  // ---- the ship remembers: marks that stay where they happened ----
+  const lastCrashDay = () => { const v = store.get('ds-lastCrashDay', ''); return v === '' ? null : +v; };
+  function poster(c, x, y, w, h, label) {
+    px(c, x, y, w, h, '#e8dcb8'); c.font = `900 ${Math.max(2.4, w / 5)}px monospace`; c.fillStyle = '#8a1e14'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('WANTED', x + w / 2, y + h * 0.24);
+    px(c, x + w * 0.2, y + h * 0.3, w * 0.6, h * 0.42, '#c98a62'); px(c, x + w * 0.28, y + h * 0.26, w * 0.44, h * 0.14, '#5a3a24'); px(c, x + w * 0.32, y + h * 0.48, 1, 1, '#1a1424'); px(c, x + w * 0.62, y + h * 0.48, 1, 1, '#1a1424');
+    if (label) { c.font = '700 2px monospace'; c.fillText(label, x + w / 2, y + h - 1.2); }
+    px(c, x - 1, y - 1, 3, 1.5, '#ffe06699'); px(c, x + w - 2, y - 1, 3, 1.5, '#ffe06699'); c.textAlign = 'left';
+  }
+  function livingMarks(c, t) {
+    const k = deck.kind;
+    if (k === 'bridge') {
+      const races = ALL.filter(d => d.race != null && (missionStars[d.id] || 0) > 0 && d.id !== 'race-gp');
+      const gp = (missionStars['race-gp'] || 0) > 0;
+      if (races.length || gp) {
+        px(c, 20, 60, 56, 2, '#8a6a46');
+        races.slice(0, 4).forEach((d, i) => { const x = 24 + i * 9, h = 6 + (i % 2); px(c, x, 60 - h, 5, h - 2, i < 2 ? '#c9cfdc' : '#d8a848'); px(c, x + 1, 58, 3, 2, '#5a4030'); px(c, x - 1, 60 - h, 7, 1, i < 2 ? '#c9cfdc' : '#d8a848'); });
+        if (gp) { px(c, 62, 46, 10, 10, '#ffd27a'); px(c, 60, 47, 2, 4, '#ffd27a'); px(c, 72, 47, 2, 4, '#ffd27a'); px(c, 65, 56, 4, 3, '#d8a848'); px(c, 63, 59, 8, 1, '#8a6a46'); if (Math.floor(t / 1500) % 3 === 0) { c.save(); c.shadowColor = '#ffe58a'; c.shadowBlur = 6; px(c, 66, 47, 2, 2, '#fff'); c.restore(); } c.font = '700 2.4px monospace'; c.fillStyle = '#ffe58a'; c.fillText('APEX GP · BEAT VANTA', 22, 65.5); }
+      }
+    }
+    if (k === 'engine') {
+      const lc = lastCrashDay(), days = lc == null ? (crashCount ? '?' : '∞') : String(Math.max(0, shipDay - lc));
+      px(c, 74, 44, 30, 13, '#f4f1e8'); px(c, 74, 44, 30, 2, '#c0392b'); c.font = '700 2.8px monospace'; c.fillStyle = '#1a1424'; c.textBaseline = 'alphabetic'; c.fillText('DAYS SINCE', 76, 50); c.fillText('INCIDENT:', 76, 53.5);
+      c.font = '900 6px monospace'; c.fillStyle = days === '0' ? '#c0392b' : '#2a8a5a'; c.textAlign = 'center'; c.fillText(days, 98, 55.5); c.textAlign = 'left';
+      if (owned.has('hull:marta')) { const h = findItem('hull', 'marta'); px(c, 58, 22, 7, 9, '#f4f1e8'); px(c, 59, 23, 5, 2, h.fill); px(c, 59, 25, 5, 2, h.stroke); px(c, 59, 27, 5, 2, h.legs); px(c, 60, 21, 3, 1, '#c0392b'); }
+      if (store.get('ds-deep-g-dad', '') === '0') { px(c, 34, 54, 8, 7, '#8a6a46'); px(c, 35, 55, 6, 5, '#7fa8c8'); px(c, 37, 57, 2, 3, '#3a2a22'); px(c, 38, 56, 1, 1, '#c98a62'); }
+    }
+    if (k === 'galley' && store.get('ds-deep-h-food', '') === '0') { px(c, 206, 30, 9, 9, '#ffe58a'); c.font = '700 1.9px monospace'; c.fillStyle = '#5a4030'; c.fillText('THANK', 207, 33.5); c.fillText('YOU ♥', 207, 36); c.fillText('- B', 209, 38.4); }
+    if (k === 'hall' && hallDeck === 2) {
+      if (store.get('ds-wantedSeen', '') === '1') poster(c, 206, 8, 16, 20, '5 CR');
+      const n = Math.min(8, stats.worlds.length);
+      for (let i = 0; i < n; i++) { const x = 144 + (i % 4) * 7, y = 8 + Math.floor(i / 4) * 7 + (i % 2); px(c, x, y, 6, 5, '#f4f1e8'); px(c, x + 1, y + 1, 4, 2, ['#7fd6ff', '#ffb547', '#ff8fb8', '#58e0a0', '#c8a2ff', '#ff6b5e', '#ffe58a', '#9fe0b8'][i]); }
+      if (wardOwned.has('bighat') && lic.hat !== 'bighat') { px(c, 230, 20, 2, 3, '#8a93ab'); c.fillStyle = '#6a2a4a'; c.beginPath(); c.ellipse(231, 26, 11, 2, 0, 0, Math.PI * 2); c.fill(); c.beginPath(); c.roundRect(226, 18, 10, 8, [4, 4, 0, 0]); c.fill(); px(c, 226, 24, 10, 1, '#ffd27a'); px(c, 235, 13, 1, 7, '#ff8fd8'); }
+    }
+    if (k === 'quarters') {
+      if (store.get('ds-wantedSeen', '') === '1') poster(c, 112, 16, 12, 15, '“OURS”');
+      if (store.get('ds-night-dome', '') === '2' || store.get('ds-review', '') === '1') { px(c, 193, 30, 18, 9, '#f4f4f8'); c.font = '700 2.2px monospace'; c.fillStyle = '#c0392b'; c.fillText('★★☆☆☆', 194, 33.5); c.fillStyle = '#2a2238'; c.fillText('“HANDSOME MAN', 194, 36); c.fillText('DOING AN IMPRESSION”', 193.5, 38.4); }
+      if (store.get('ds-ellis', '') === '1') { px(c, 172, 50, 6, 6, '#3a6a4a'); px(c, 173, 47, 2, 3, '#ff8fb8'); px(c, 175, 46, 2, 3, '#ffd27a'); px(c, 171, 48, 2, 2, '#c8a2ff'); px(c, 171, 55, 8, 2, '#8a6a46'); }
+    }
+  }
+  // the crew talk about the marks now and then
+  const MEM_LINES = [
+    ['G', () => store.get('ds-wantedSeen', '') === '1', 'Your poster’s on my door. It says OURS. I’ve had two offers for it. Not selling.'],
+    ['R', () => store.get('ds-night-dome', '') === '2' || store.get('ds-review', '') === '1', 'Someone taped my worst review to my door. I’ve decided it’s a shrine. To growth.'],
+    ['W', () => store.get('ds-ellis', '') === '1', 'Someone left flowers by my door. Don’t tell me who. I like not knowing. I know.'],
+    ['F', () => (missionStars['race-gp'] || 0) > 0, 'Rex dusts your trophies every morning. With his own sleeve. It’s the most work I’ve ever seen him do.'],
+    ['G', () => lastCrashDay() != null && shipDay - lastCrashDay() === 0, 'I reset the incident sign. Again. I’ve started using a pencil.'],
+    ['G', () => lastCrashDay() != null && shipDay - lastCrashDay() >= 5, 'Five days on the incident sign! I’m making a cake. Don’t crash. The cake depends on you.'],
+    ['H', () => store.get('ds-deep-h-food', '') === '0', 'The note on the fridge stays. It’s load-bearing.'],
+    ['G', () => store.get('ds-deep-g-dad', '') === '0', 'Dad sent a photo. Ceres, 2071. He’s holding me up to an engine. I’m crying in it. He’s not. Classic us. It’s on my bench now.'],
+    ['G', () => owned.has('hull:marta'), 'I pinned your Marta paint chip on the tool board. For reference. And because it’s beautiful. Mostly reference.'],
+    ['F', () => wardOwned.has('bighat') && lic.hat !== 'bighat', 'The hat is on the hook by the lift. It has its own hook now. I’ve given up.']
+  ];
+  const memLine = w => { const L = MEM_LINES.filter(([x, f]) => x === w && f()); return L.length ? L[Math.floor(Math.random() * L.length)][2] : null; };
+  function livingOverlay(t) {
+    if (!deck || !SHIP_ROOMS.includes(deck.kind)) return;
+    const c = deck.c; camT(c, deck.view); c.imageSmoothingEnabled = false;
+    try { livingMarks(c, t); } catch (e) {}
+    if (deck.oh) { const o = deck.oh, w = o.l[o.i] && o.l[o.i][0], n = w && (o.A.who === w ? o.A : o.B.who === w ? o.B : null); if (n) ohBubble(c, n, o.l[o.i][1], t, (performance.now() - o.t0) / 1000); }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
@@ -22362,7 +22625,7 @@ details.act > .limits { margin: 0 0 8px; }
       store.set('ds-kitMet', String(shipDay));
       setTimeout(() => {
         if (mode !== m || !deck) return;
-        deck.npcs = buildNpcs(m); if (NIGHT[m] && deck.night) try { nightPlace(m); } catch (e) {} shipSay('C', KIT_HELLO); sfx.pop();
+        deck.npcs = buildNpcs(m); if (NIGHT[m] && deck.night) try { nightPlace(m); } catch (e) {} try { livingAssign(m); } catch (e) {} shipSay('C', KIT_HELLO); sfx.pop();
         setTimeout(() => { if (!baoMet()) crewToast('C', 'Oh! Also, there’s a new cook in the galley on deck two. Bao. He’s fed me three times already. Go say hi!', 'Tip'); }, 20000);
       }, 700);
       return;
