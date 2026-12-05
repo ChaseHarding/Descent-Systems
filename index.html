@@ -16588,11 +16588,12 @@ details.act > .limits { margin: 0 0 8px; }
   };
   // ---- Your phone: every crew message, radio call and intercom announcement, saved so you can read it later ----
   // Messages still pop up as before; the phone on the right edge keeps them (the newest 120).
-  let phoneLog = []; try { phoneLog = JSON.parse(store.get('ds-phone', '[]')) || []; } catch (e) { phoneLog = []; }
+  // Only intercom announcements are kept: mission radio and crew pop-ups were too much, and muddled with texts.
+  let phoneLog = []; try { phoneLog = (JSON.parse(store.get('ds-phone', '[]')) || []).filter(p => p.tag === 'Intercom'); } catch (e) { phoneLog = []; }
   let phoneSeen = +store.get('ds-phoneSeen', '0') || 0, phoneOpen = false;
   const phoneSave = () => { if (phoneLog.length > 120) phoneLog = phoneLog.slice(-120); store.set('ds-phone', JSON.stringify(phoneLog)); };
   function phoneAdd(who, text, tag) {
-    if (!text) return;
+    if (!text || tag !== 'Intercom') return;
     const last = phoneLog[phoneLog.length - 1];
     if (last && last.text === text && last.who === who && Date.now() - last.at < 4000) return;   // the same line twice in a row
     phoneLog.push({ who: who || null, text: String(text), tag: tag || '', day: shipDay, at: Date.now() });
@@ -16662,9 +16663,9 @@ details.act > .limits { margin: 0 0 8px; }
       lastDay = m.day;
       const name = sp ? sp.name : 'Ship';
       return `${head}<li class="ph-msg${m.at > phoneSeen ? ' new' : ''}">${m.who ? faceTag(m.who, '') : '<span class="ph-sys" aria-hidden="true">✦</span>'}
-        <div><span class="ph-who"><b style="color:${sp ? sp.color : 'var(--flame)'}">${esc(name)}</b>${m.tag && !name.toLowerCase().includes(String(m.tag).toLowerCase()) ? `<em>${esc(m.tag)}</em>` : ''}</span><p>${esc(m.text)}</p></div></li>`;
+        <div><span class="ph-who"><b style="color:${sp ? sp.color : 'var(--flame)'}">${esc(name)}</b>${m.tag && m.tag !== 'Intercom' && !name.toLowerCase().includes(String(m.tag).toLowerCase()) ? `<em>${esc(m.tag)}</em>` : ''}</span><p>${esc(m.text)}</p></div></li>`;
     }).join('');
-    return `<ul class="ph-list">${rows || '<li class="ph-empty">No messages yet. Crew messages, radio calls and intercom announcements will be saved here.</li>'}</ul>
+    return `<ul class="ph-list">${rows || '<li class="ph-empty">No announcements yet. Every intercom announcement on the ship is saved here, so you never miss one.</li>'}</ul>
       ${phoneLog.length ? '<div class="ph-foot"><button class="link" id="phoneClear">Clear all</button></div>' : ''}`;
   }
   // ---- Real photos in texts: each 📷 line is painted as a little pixel-art photo, using the crew's own faces ----
@@ -17010,8 +17011,8 @@ details.act > .limits { margin: 0 0 8px; }
       });
     }
     const v = phoneView, tw = v.startsWith('thread:') ? v.slice(7) : null;
-    const apps = [['texts', '💬', 'Texts', textsUnread()], ['inbox', '📥', 'Inbox', inboxUnread()], ['map', '🗺️', 'Ship map', 0], ['today', '✅', 'Today', 0], ['quests', '⭐', 'Quests', questNewCount()], ['cal', '📅', 'Calendar', bdayWho().length]];
-    const title = tw ? SIGN[tw] : { home: `Day ${shipDay}`, texts: 'Texts', contacts: 'New text', group: 'Second Wind crew 🚀', inbox: 'Inbox', map: 'Ship map', today: 'Today', quests: 'Crew quests', cal: 'Calendar' }[v];
+    const apps = [['texts', '💬', 'Texts', textsUnread()], ['inbox', '📢', 'Intercom', inboxUnread()], ['map', '🗺️', 'Ship map', 0], ['today', '✅', 'Today', 0], ['quests', '⭐', 'Quests', questNewCount()], ['cal', '📅', 'Calendar', bdayWho().length]];
+    const title = tw ? SIGN[tw] : { home: `Day ${shipDay}`, texts: 'Texts', contacts: 'New text', group: 'Second Wind crew 🚀', inbox: 'Intercom', map: 'Ship map', today: 'Today', quests: 'Crew quests', cal: 'Calendar' }[v];
     const body = v === 'home' ? `<div class="ph-home"><p class="ph-clock">${eveLevel() > 0 ? eveName() : 'Ship time'} · Day ${shipDay}</p><div class="ph-apps">${apps.map(([id, ic, name, n]) => `<button class="ph-app" data-app="${id}"><span class="ph-ic ${id}" aria-hidden="true">${ic}</span><b>${name}</b>${n ? `<i class="ph-badge2">${n}</i>` : ''}</button>`).join('')}</div><p class="ph-tip">Reply to texts to grow closer. Map and Today are here, not in the Menu.</p></div>`
       : v === 'texts' ? textsHtml() : v === 'contacts' ? contactsHtml() : v === 'inbox' ? inboxHtml() : v === 'map' ? `<div class="ph-scroll">${driftHtml()}${shipMapHtml()}<p class="limits">Walk through doors and take the lift to get around.</p></div>` : v === 'today' ? `<div class="ph-scroll">${todayHtml()}</div>` : v === 'quests' ? questsHtml() : v === 'group' ? groupHtml() : v === 'cal' ? `<div class="ph-scroll">${calHtml()}</div>` : threadHtml(tw);
     p.innerHTML = `<div class="ph-frame"><div class="ph-notch" aria-hidden="true"></div>
