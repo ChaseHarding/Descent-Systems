@@ -596,6 +596,11 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .gcoach-task { display: block; margin-top: 6px; font: 700 10.5px var(--f-mono); color: #ffb547; letter-spacing: .04em; }
 .gcoach-bub.down::before, .gcoach-bub.up::after { content: ''; position: absolute; left: 50%; margin-left: -7px; border: 7px solid transparent; }
 .gcoach-bub.down::before { top: -14px; border-bottom-color: #ffb547; } .gcoach-bub.up::after { bottom: -14px; border-top-color: #ffb547; }
+.runwrap { position: relative; width: 100%; }
+.runbtn { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border-radius: 999px; border: 1px solid rgba(201,207,220,.35); background: rgba(10,14,28,.72); color: #c9cfdc; font: 800 9.5px var(--f-mono); letter-spacing: .1em; cursor: pointer; line-height: 1; }
+.runbtn span { min-width: 30px; text-align: left; }
+.runbtn.on { border-color: #ffb547; color: #ffb547; background: rgba(40,26,8,.82); box-shadow: 0 0 10px rgba(255,181,71,.35); }
+.shiproom.scene .runbtn { display: none; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -8966,7 +8971,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (walk.cat) { const [cx, cy] = walk.catPos(); if (lounge.cat.id !== 'crumb') things.push([cy + 8, () => drawCatSprite(c, cx, cy, performance.now() < lounge.catAwake, t)]); }
     if (blipHome() && walk.blip) { const [bx, by] = walk.blipPos(); things.push([walk.blip.id === 'floor' ? by : 0, () => blipPx(c, bx, by, t, walk.blip.id === 'mug')]); }
     // people and rovers on the floor, back to front
-    const me = walk.me, frame = me.moving ? Math.floor(t / 130) % 4 : 0;
+    const me = walk.me, frame = me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0;
     things.push([me.y, () => drawSprite(c, pilotLook(), me.x - 8, me.y - 24, me.dir, frame, false)]);
     for (const n of walk.npcs) if (n.state !== 'sit') things.push([n.y, () => drawSprite(c, LOOKS[n.who], n.x - 8, n.y - 24, n.dir, n.path.length ? Math.floor(t / 150) % 4 : 0, false)]);
     if (walk.crumb) things.push([walk.crumb.y + 10, () => { drawCrumbSprite(c, walk.crumb.x, walk.crumb.y, walk.crumb.dir, t, walk.crumb.moving, crumbMood(Object.assign(crumbNear(walk.crumb, walk.me, t), { catOn: lounge.cat.id === 'crumb' }), t)); if (lounge.cat.id === 'crumb') drawCatSprite(c, walk.crumb.x, walk.crumb.y - 8, performance.now() < lounge.catAwake, t); }]);
@@ -10633,7 +10638,7 @@ details.act > .limits { margin: 0 0 8px; }
     th.act();
   }
   function garStep(dt) {
-    const me = gar.me, SPEED = 56;
+    const me = gar.me, SPEED = runOn ? 118 : 56; me.running = runOn;
     const kx = (gar.keys.ArrowRight ? 1 : 0) - (gar.keys.ArrowLeft ? 1 : 0), ky = (gar.keys.ArrowDown ? 1 : 0) - (gar.keys.ArrowUp ? 1 : 0);
     me.moving = false;
     if (kx || ky) {
@@ -10691,7 +10696,7 @@ details.act > .limits { margin: 0 0 8px; }
     const things = [];
     for (const sl of garageSlots()) things.push([sl.y, () => drawParked(c, sl, t)]);
     const me = gar.me;
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     if (gar.tap && t - gar.tap.t < 500) { const k = (t - gar.tap.t) / 500; c.strokeStyle = `rgba(255,181,71,${1 - k})`; c.lineWidth = 1; c.beginPath(); c.ellipse(gar.tap.x, gar.tap.y, 3 + k * 4, 1.5 + k * 2, 0, 0, Math.PI * 2); c.stroke(); }
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -11426,7 +11431,7 @@ details.act > .limits { margin: 0 0 8px; }
     }[kind];
     card.innerHTML = `<div class="lounge shiproom">
       <h1 class="good">${T[0]}</h1>
-      <canvas class="room walkroom" id="shipCv" width="512" height="320" tabindex="0" role="application" aria-label="${T[1]}"></canvas>
+      <div class="runwrap"><canvas class="room walkroom" id="shipCv" width="512" height="320" tabindex="0" role="application" aria-label="${T[1]}"></canvas><button class="runbtn${runOn ? ' on' : ''}" id="runBtn" aria-pressed="${runOn}" aria-label="Run"><span>${runOn ? 'RUN' : 'WALK'}</span></button></div>
       <div class="radio quote" id="shipSay" aria-live="polite"></div>
       <button class="btn ghost scene-skip" id="sceneSkip" hidden>Skip scene ⏭</button>
       ${kind === 'ggrotto' || kind === 'gpool' ? '<div class="gpanel" id="glowPanel" aria-live="polite" hidden></div>' : ''}
@@ -11445,6 +11450,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const sa = $('shipAshore'); if (sa) sa.addEventListener('click', () => { sfx.click(); openShore(mapShore(shipAt())); }); }
     { const gm = $('ganyMapBtn'); if (gm) gm.addEventListener('click', () => { sfx.click(); openGanyMap(); }); }
     { const sm = $('shipMap'); if (sm) sm.addEventListener('click', () => { sfx.click(); mapSel = null; setMode('sysmap'); }); }
+    { const rb = $('runBtn'); if (rb) rb.addEventListener('click', e => { e.stopPropagation(); runOn = !runOn; store.set('ds-run', runOn ? '1' : ''); sfx.click(); rb.classList.toggle('on', runOn); rb.setAttribute('aria-pressed', String(runOn)); rb.querySelector('span').textContent = runOn ? 'RUN' : 'WALK'; const cv2 = $('shipCv'); if (cv2) cv2.focus({ preventScroll: true }); }); }
     { const sc = $('shipCargo'); if (sc) sc.addEventListener('click', () => { sfx.click(); openCargoBoard(); }); }
     { const sa2 = $('shipApex'); if (sa2) sa2.addEventListener('click', () => { sfx.click(); openApexFile(); }); }
     const smb = $('shipMissions'); if (smb) smb.addEventListener('click', () => { sfx.click(); flightsFrom = 'bridge'; setMode('flights'); });
@@ -11500,6 +11506,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (deck.sit) { dinerStand(); return; }
       if (deck.kind === 'gpool') { const [px2, py2] = toWorld(e); poolTap(px2, py2); return; }
       const [x, y] = toWorld(e), me = deck.me, B = deck.B;
+      { const now = performance.now(), lt = deck.lastTap; me.run = !!lt && now - lt.t < 380 && Math.hypot(x - lt.x, y - lt.y) < 48; deck.lastTap = { t: now, x, y }; }
       const hit = shipThings().find(t2 => x >= t2.rect[0] && x <= t2.rect[0] + t2.rect[2] && y >= t2.rect[1] && y <= t2.rect[1] + t2.rect[3]);
       deck.target = hit || null; me.sit = false;
       if (hit && hit.npc) { hit.npc.pause = 6; hit.npc.goal = null; }
@@ -11666,7 +11673,8 @@ details.act > .limits { margin: 0 0 8px; }
     if (deck.kind === 'gpool') { poolStep(dt); return; }
     if (deck.kind === 'ggrotto') grottoStep(dt);
     if (deck.kind === 'gice') giceStep(dt);
-    const me = deck.me, B = deck.B, SPEED = 56;
+    const me = deck.me, B = deck.B, running = !deck.scene && (runOn || me.run || !!deck.keys.Shift), SPEED = running ? 118 : 56;
+    me.running = running;
     const lock = !!deck.scene, kx = lock ? 0 : (deck.keys.ArrowRight ? 1 : 0) - (deck.keys.ArrowLeft ? 1 : 0), ky = lock ? 0 : (deck.keys.ArrowDown ? 1 : 0) - (deck.keys.ArrowUp ? 1 : 0);
     if (lock) { me.goal = null; const sp = deck.npcs.find(n => n.who === deck.scene.speaker); if (sp) me.dir = faceToward(me, sp); }
     me.moving = false;
@@ -11677,7 +11685,7 @@ details.act > .limits { margin: 0 0 8px; }
       me.dir = Math.abs(kx) > Math.abs(ky) ? (kx < 0 ? 1 : 2) : (ky < 0 ? 3 : 0); me.moving = true;
     } else if (me.goal) {
       const dx = me.goal[0] - me.x, dy = me.goal[1] - me.y, d = Math.hypot(dx, dy);
-      if (d < 1.2) { me.goal = null; shipArrive(); return; }
+      if (d < 1.2) { me.goal = null; me.run = false; shipArrive(); return; }
       const st = Math.min(d, SPEED * dt); me.x += dx / d * st; me.y += dy / d * st;
       me.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); me.moving = true;
     }
@@ -11824,7 +11832,7 @@ details.act > .limits { margin: 0 0 8px; }
     px(c, 104 - 2, 150, 4 + Math.round(24 * shut), 10, '#8a93ab'); px(c, 152 - 2 - Math.round(24 * shut), 150, 4 + Math.round(24 * shut), 10, '#8a93ab');
     if (!r) doorPlate(c, 128, 150, `DECK ${hallDeck}`, true);
     const things = shipFloorThings(c, t), me = deck.me;
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12064,7 +12072,7 @@ details.act > .limits { margin: 0 0 8px; }
       c.fillStyle = 'rgba(255,233,184,0.12)'; c.beginPath(); c.arc(321, 108, 16, 0, Math.PI * 2); c.fill();
     }]);
     if (S === 'eng') things.push([128, () => { px(c, 270, 112, 16, 14, '#4a5266'); px(c, 270, 112, 16, 2, '#6a7390'); px(c, 272, 117, 12, 1, '#c9a24a'); px(c, 64, 120, 10, 12, '#a8652a'); px(c, 64, 120, 10, 2, '#c97a3a'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12131,7 +12139,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (me.sit) { things.push([126, () => { drawPerson(c, 'P', 120, 97, 3, 0, t); chair(); }]); }
     else {
       things.push([126, chair]);
-      things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+      things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     }
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
@@ -12142,13 +12150,14 @@ details.act > .limits { margin: 0 0 8px; }
     if (deck.scene) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); if (deck.scene.ready) roomSceneNext(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endRoomScene(); } else if (e.key.startsWith('Arrow')) e.preventDefault(); return; }
     if (document.activeElement !== deck.cv) return;
     if (e.key.startsWith('Arrow')) { deck.keys[e.key] = true; e.preventDefault(); }
+    if (e.key === 'Shift') deck.keys.Shift = true;
     if (e.key === 'Enter' || e.key === ' ' || ((e.key === 'e' || e.key === 'E') && SHORE_KINDS.includes(deck.kind))) {
       e.preventDefault();
       const me = deck.me, near = shipThings().filter(t2 => t2.id !== 'window').map(t2 => { const g = t2.go(); return [Math.hypot(g[0] - me.x, g[1] - me.y), t2]; }).sort((a, b) => a[0] - b[0]);
       if (near.length && near[0][0] < 26) { deck.target = near[0][1]; shipArrive(); }
     }
   });
-  window.addEventListener('keyup', e => { if (deck && e.key.startsWith('Arrow')) deck.keys[e.key] = false; });
+  window.addEventListener('keyup', e => { if (deck && (e.key.startsWith('Arrow') || e.key === 'Shift')) deck.keys[e.key] = false; });
 
   // ---- The crew's day: where everyone is, in 15-minute slots of real time ----
   // Dottie, Gus and Wren mostly sit in the break room, Rex and Ollo hang about the bridge, and the guests
@@ -12520,7 +12529,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (let x = 6; x < W; x += 18) px(c, x, 109, 6, 3, '#7a3a4a');
     for (let y = 74; y < SHIP_H; y += 16) if (y < 98 || y > 124) px(c, 0, y, W, 1, '#27213a');
     const things = shipFloorThings(c, t), me = deck.me;
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12619,7 +12628,7 @@ details.act > .limits { margin: 0 0 8px; }
     // props, people and you, back to front
     const things = shipFloorThings(c, t), me = deck.me;
     for (const p of R.props) { const [x, y, , h] = propRect(p); const wall = p[0] === 'A' || p[0] === 'B'; things.push([wall ? 0 : y + h, () => drawProp(c, p[1], x, y, p[2], t)]); }
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12735,7 +12744,7 @@ details.act > .limits { margin: 0 0 8px; }
       c.save(); c.translate(185, 72); c.rotate(-0.55); px(c, -4, -3, 26, 7, '#c9cfdc'); px(c, 18, -4, 5, 9, '#8a93ab'); px(c, -6, -2, 3, 5, '#3a4668'); c.restore();
     }]);
     for (const [px0, py0] of [[14, 84], [228, 86]]) things.push([py0 + 24, () => { px(c, px0 + 3, py0 + 16, 10, 8, '#8a5a3a'); for (const [a, b] of [[2, 6], [6, 2], [10, 7], [4, 10], [9, 11]]) px(c, px0 + a, py0 + b, 3, 6, '#3f8a58'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12754,6 +12763,7 @@ details.act > .limits { margin: 0 0 8px; }
   let garden = (() => { let g = {}; try { g = JSON.parse(store.get('ds-garden', '{}')) || {}; } catch (e) {} return { beds: [null, null, null, null, null, null], basket: {}, ...g }; })();
   const saveGarden = () => store.set('ds-garden', JSON.stringify(garden));
   let gardenSel = null;
+  let runOn = store.get('ds-run', '') === '1';
   const seedOf = bed => bed && SEEDS.find(s => s.id === bed.seed);
   const bedGrowth = bed => bed ? Math.max(0, stats.landings - bed.at) + (bed.w || 0) : 0;
   const bedReady = bed => !!bed && bedGrowth(bed) >= seedOf(bed).grow;
@@ -12901,7 +12911,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (sel) { c.strokeStyle = '#ffb547'; c.lineWidth = 1; c.strokeRect(bx - 1.5, by - 13.5, 47, 31); }
     }]));
     drawExtraBeds(c, t, things);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -13724,7 +13734,7 @@ details.act > .limits { margin: 0 0 8px; }
     const big = (wx, wy, ox, oy, fn) => { c.save(); c.setTransform(PS * 1.5, 0, 0, PS * 1.5, Math.round(PS * wx - ox * PS * 1.5) + camPx, Math.round(PS * wy - oy * PS * 1.5)); fn(); c.restore(); };
     const things = [], me = pw.me;
     if (lng && spareOpen()) things.push([119, () => srDrawCouch(c, look, t)]);
-    things.push([me.y, () => big(me.x, me.y, 8, 24, () => drawPerson(c, 'P', 0, 0, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t))]);
+    things.push([me.y, () => big(me.x, me.y, 8, 24, () => drawPerson(c, 'P', 0, 0, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t))]);
     const g = pw.guest;
     if (g) { const bob = denUI.talking === g.who && Math.floor(t / 90) % 2 ? -1 : 0; things.push([g.y, () => big(g.x, g.y, 8, 24 - bob, () => drawPerson(c, g.who, 0, 0, g.dir, g.goal ? Math.floor(t / 150) % 4 : 0, t))]); }
     if (pw.crumb && !inBalc()) things.push([pw.crumb.y + 12, () => big(pw.crumb.x, pw.crumb.y + 12, 0, 10, () => drawCrumbSprite(c, 0, 0, pw.crumb.dir, t, pw.crumb.moving, crumbMood(crumbNear(pw.crumb, pw.me, t), t)))]);
@@ -15576,7 +15586,7 @@ details.act > .limits { margin: 0 0 8px; }
     px(c, 106, 152, 44, 8, '#26304f'); doorPlate(c, 128, 150, 'HALL', true);
     const things = shipFloorThings(c, t), me = deck.me;
     things.push([132, () => { c.fillStyle = '#7a5c44'; c.beginPath(); c.ellipse(196, 118, 22, 7, 0, 0, Math.PI * 2); c.fill(); px(c, 194, 120, 4, 12, '#5a4636'); px(c, 186, 112, 6, 4, '#f4f1e8'); px(c, 200, 113, 5, 4, '#ffb547'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -15817,7 +15827,7 @@ details.act > .limits { margin: 0 0 8px; }
     // a toolbox and a crate on the floor
     things.push([126, () => { px(c, 214, 116, 20, 10, '#c94236'); px(c, 214, 116, 20, 2, '#e05a4a'); px(c, 221, 113, 6, 3, '#8a93ab'); }]);
     things.push([140, () => { px(c, 22, 124, 22, 16, '#6a5236'); px(c, 22, 124, 22, 2, '#8a6a46'); px(c, 22, 131, 22, 1, '#4a3a26'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -18755,7 +18765,7 @@ details.act > .limits { margin: 0 0 8px; }
       for (const wx of [386, 400, 414, 428]) { c.fillStyle = '#2a2a33'; c.beginPath(); c.arc(wx, 96, 5, 0, Math.PI * 2); c.fill(); px(c, wx - 1, 95, 2, 2, '#8a93ab'); }
       px(c, 400, 86, 12, 5, '#ffe58a'); px(c, 401, 87, 10, 1, '#2a2a33'); px(c, 401, 89, 7, 1, '#2a2a33');
     }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -18823,7 +18833,7 @@ details.act > .limits { margin: 0 0 8px; }
     // a little table and two stools
     things.push([128, () => { c.fillStyle = '#f4e6cc'; c.beginPath(); c.ellipse(55, 112, 18, 6, 0, 0, Math.PI * 2); c.fill(); px(c, 54, 116, 3, 12, '#8a5a3a'); px(c, 48, 106, 4, 6, '#7fd6ff'); px(c, 49, 103, 1, 3, '#3f8a58'); px(c, 48, 102, 3, 2, '#ff9ad5'); }]);
     for (const sx of [32, 78]) things.push([130, () => { px(c, sx - 5, 120, 10, 3, '#ff9ab0'); px(c, sx - 1, 123, 2, 8, '#8a5a3a'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -19152,7 +19162,7 @@ details.act > .limits { margin: 0 0 8px; }
     }
     for (const [x, col] of [[196, '#ff8a5a'], [330, '#7fd6ff'], [506, '#ff8a5a']]) things.push([94, () => mPylon(c, x, col)]);
     marsCrowd(things, c, W, t, busy ? 7 : 3);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     marsDrones(c, W, t + 5000, 1, true);
     shipTapRing(c, t);
@@ -19233,7 +19243,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (const [x, col] of [[204, '#ff8fb8'], [344, '#ffb547'], [438, '#7fd6ff'], [570, '#9fe0b8']]) things.push([94, () => mPylon(c, x, col)]);
     things.push([90, () => { c.fillStyle = '#2a3348'; c.beginPath(); c.roundRect(286, 84, 36, 5, 2); c.fill(); mGlow(c, '#ff8a5a', 4, () => px(c, 288, 89, 32, 1, '#ff8a5a')); }]);
     marsCrowd(things, c, W, t, 10);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     marsDrones(c, W, t + 8000, 1, true);
     shipTapRing(c, t);
@@ -19338,7 +19348,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (const sx of [148, 172, 196, 220]) things.push([100, () => { c.fillStyle = '#ff6b9a'; c.beginPath(); c.ellipse(sx, 92, 6, 2, 0, 0, Math.PI * 2); c.fill(); px(c, sx - 1, 93, 2, 8, '#8a93ab'); px(c, sx - 4, 100, 8, 1, '#8a93ab'); }]);
     // a booth
     things.push([118, () => { c.fillStyle = '#ff6b9a'; c.beginPath(); c.roundRect(8, 78, 14, 40, 3); c.fill(); c.beginPath(); c.roundRect(62, 78, 14, 40, 3); c.fill(); px(c, 24, 92, 36, 4, '#c9cfdc'); px(c, 40, 96, 4, 18, '#8a93ab'); px(c, 30, 88, 6, 4, '#ffd27a'); px(c, 48, 88, 5, 4, '#ff8fb8'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -19381,7 +19391,7 @@ details.act > .limits { margin: 0 0 8px; }
     const things = shipFloorThings(c, t), me = deck.me;
     things.push([92, () => { px(c, 76, 66, 80, 6, '#7a5c44'); px(c, 78, 72, 4, 20, '#5a4636'); px(c, 150, 72, 4, 20, '#5a4636'); px(c, 96, 56, 22, 10, '#2a2a33'); px(c, 98, 58, 18, 6, '#1a3a2a'); mGlow(c, '#58e0a0', 4, () => { px(c, 100, 60, 10, 1, '#58e0a0'); px(c, 100, 62, 6, 1, '#58e0a0'); }); px(c, 130, 60, 8, 6, '#f4f1e8'); px(c, 138, 62, 3, 3, '#f4f1e8'); }]);
     things.push([104, () => { px(c, 106, 92, 14, 3, '#3a4668'); px(c, 112, 95, 2, 9, '#2a2a33'); px(c, 106, 84, 3, 8, '#3a4668'); }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -19562,7 +19572,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (const gx of [176, 244]) things.push([70, () => { const b = reduceMotion ? 0 : Math.round(Math.sin(t / 500 + gx)); c.fillStyle = '#e8e8f0'; c.beginPath(); c.roundRect(gx - 5, 52 + b, 10, 14, 4); c.fill(); px(c, gx - 4, 56 + b, 8, 2, '#1a1418'); mGlow(c, '#ff3b4e', 4, () => px(c, gx - 2 + (me.x > gx ? 2 : 0), 56 + b, 3, 2, '#ff3b4e')); c.fillStyle = 'rgba(255,59,78,0.25)'; c.beginPath(); c.ellipse(gx, 72, 5, 1.5, 0, 0, Math.PI * 2); c.fill(); }]);
     for (const [x, col] of [[90, '#ffd27a'], [336, '#ffd27a'], [438, '#ff3b4e'], [528, '#ffd27a']]) things.push([94, () => mPylon(c, x, col)]);
     apexCrowd(things, c, W, t, 8);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     apexSecDrones(c, W, t, me);
     shipTapRing(c, t);
@@ -19644,7 +19654,7 @@ details.act > .limits { margin: 0 0 8px; }
       for (let y = 46; y < 92; y += 2) px(c, 184, y, 24, 1, 'rgba(255,255,255,0.18)');
       px(c, 186, 92, 20, 3, '#2a2a33'); mGlow(c, '#ffd27a', 4, () => px(c, 186, 92, 20, 1, '#ffd27a'));
     }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -19751,7 +19761,7 @@ details.act > .limits { margin: 0 0 8px; }
       for (let k = 0; k < Math.min(5, w); k++) { const x = 179 + k * 5; px(c, x, 86, 4, 6, '#ffd27a'); px(c, x - 1, 84, 6, 2, '#ffd27a'); px(c, x + 1, 92, 2, 2, '#c9a24a'); } }]);
     for (const [x, col] of [[86, '#ffcf3a'], [202, '#58e0a0'], [396, '#7fd6ff'], [526, '#ff3b4e']]) things.push([94, () => mPylon(c, x, col)]);
     marsCrowd(things, c, W, t, 6);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     marsDrones(c, W, t + 3000, 1, true);
     shipTapRing(c, t);
@@ -20173,7 +20183,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (const [x, y, o] of GANY_FOLK) things.push([y + 24 * (o.s || 1), () => gFolk(c, x, y, o, t)]);
     for (const [x, y, pal, s, k, r] of GANY_DRIFT) { const dx = reduceMotion ? 0 : Math.sin(tt / 3000 + k) * r, dy = reduceMotion ? 0 : Math.cos(tt / 2600 + k) * r * 0.5; things.push([y + 30, () => gFolk(c, x + dx, y + dy, { pal, s, k, float: true, smile: true, glowing: s > 1 }, t)]); }
     for (const n of deck.npcs) things.push([n.y, () => drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, n.moving ? Math.floor(t / 130) % 4 : 0, t)]);
-    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     // the waterfall's spray stays in front of whoever is behind it
     if (me.floor === 'wf' || (deck.ride && deck.ride.c.id === 'water')) { c.fillStyle = 'rgba(200,240,255,0.25)'; c.fillRect(238, 206, 32, 124); }
@@ -20499,7 +20509,7 @@ details.act > .limits { margin: 0 0 8px; }
     // everyone, back to front
     const things = [[170, () => gFolk(c, 214, 132, { pal: 'elder', s: 1.6, acc: 'crown', sleepy: !st.song, smile: st.song, glowing: true, k: 2 }, t)]];
     for (const n of deck.npcs) things.push([n.y, () => drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, n.moving ? Math.floor(t / 130) % 4 : 0, t)]);
-    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     // gentle snowfall
     for (let i = 0; i < 50; i++) { const sp = 6 + (i % 5) * 3, x = ((i * 67) + (reduceMotion ? 0 : Math.sin(tt / 1500 + i) * 6)) % GR_W, y = ((i * 41) + (reduceMotion ? 0 : tt / 1000 * sp)) % GR_H; px(c, Math.round(x), Math.round(y), i % 7 ? 1 : 2, i % 7 ? 1 : 2, 'rgba(255,255,255,0.8)'); }
@@ -20698,7 +20708,7 @@ details.act > .limits { margin: 0 0 8px; }
     // everyone on the jetty
     const things = [];
     for (const n of deck.npcs) things.push([n.y, () => drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, 0, t)]);
-    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     c.strokeStyle = '#c8a070'; c.beginPath(); c.moveTo(hx, hy + 4); c.lineTo(tip[0], tip[1]); c.stroke();
     shipTapRing(c, t);
@@ -20803,7 +20813,7 @@ details.act > .limits { margin: 0 0 8px; }
       [[x - 30, 176], [x - 20, 182], [x - 10, 178]].forEach(([px2, py]) => { if (px2 > 30) gGlow(c, '#ff9ad5', 6, () => { c.fillStyle = 'rgba(255,154,213,0.8)'; c.beginPath(); c.arc(px2, py, 1.3, 0, 7); c.fill(); }); }); }
     if (st.quest === 'found') things.push([me.y + 1, () => gFolk(c, me.x + 10, me.y - 16, { pal: 'pink', s: 0.6, kid: true, smile: true, blush: true, k: 3 }, t)]);
     for (const n of deck.npcs) things.push([n.y, () => drawPerson(c, n.who, n.x - 8, n.y - 24, n.dir, n.moving ? Math.floor(t / 130) % 4 : 0, t)]);
-    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y + 0.5, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     if (!cut) shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -21615,7 +21625,7 @@ details.act > .limits { margin: 0 0 8px; }
     things.push([101, () => drawSprite(c, SPROCKET_LOOK, 180, 74, 0, 0, false)]);
     // the honking crate
     things.push([100, () => { const j = !reduceMotion && Math.floor(t / 1500) % 5 === 0 ? 1 : 0; px(c, 216 + j, 72, 30, 28, '#8a6a46'); px(c, 216 + j, 72, 30, 2, '#9a7a54'); for (let k = 0; k < 3; k++) px(c, 222 + k * 8 + j, 80, 2, 2, '#1a1418'); if (j) { c.fillStyle = '#ffffff'; c.font = '700 6px monospace'; c.fillText('HONK', 218, 68); } }]);
-    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
+    things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -21906,7 +21916,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (let k = 0; k < 6; k++) { c.save(); c.translate(190, 80); c.rotate(-0.9 + k * 0.22); px(c, 0, -12, 3, 12, SH_PAL[k]); c.restore(); }
     px(c, 196, 89, 46, 9, '#fff8d8'); c.font = '700 3px monospace'; c.fillStyle = '#2a2238'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('NOT AFFILIATED WITH APEX.', 198, 93); c.fillText('OBVIOUSLY.', 198, 96.5); px(c, 217, 88, 4, 2, '#ffe06688');
     const things = shipFloorThings(c, t);
-    things.push([me.y, () => { shShadow(c, me.x, me.y + 1, 6); drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t); }]);
+    things.push([me.y, () => { shShadow(c, me.x, me.y + 1, 6); drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t); }]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shVig(c, W, H, 0.5);
     shipTapRing(c, t);
@@ -21976,7 +21986,7 @@ details.act > .limits { margin: 0 0 8px; }
     bigHatDraw(c, t);
     const things = shipFloorThings(c, t);
     things.push([120, () => thimbleDraw(c, 76, 120, t)]);
-    things.push([me.y, () => { shShadow(c, me.x, me.y + 1, 6); drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t); }]);
+    things.push([me.y, () => { shShadow(c, me.x, me.y + 1, 6); drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / (me.running ? 66 : 130)) % 4 : 0, t); }]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shVig(c, W, H, 0.5);
     shipTapRing(c, t);
