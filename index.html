@@ -581,6 +581,21 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .pc-item b { font: 800 12.5px var(--f-display); color: #fff; letter-spacing: .03em; } .pc-item small { margin-left: 6px; font: 10px var(--f-mono); color: #7fd6ff; }
 .pc-item p { margin: 2px 0 0; font: 11px/1.4 var(--f-mono); color: #c9cfdc; }
 .pc-dot { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #7fd6ff; color: #0a0e1c; font: 800 9px var(--f-mono); letter-spacing: .08em; font-style: normal; vertical-align: 2px; }
+.gcoach { position: fixed; inset: 0; z-index: 120; }
+.gcoach.dim { background: rgba(4,6,14,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.gcoach-hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(4,6,14,.74), 0 0 0 3px #ffb547, 0 0 22px 4px rgba(255,181,71,.55); pointer-events: none; animation: gcoachpulse 1.4s ease-in-out infinite; }
+@keyframes gcoachpulse { 50% { box-shadow: 0 0 0 9999px rgba(4,6,14,.74), 0 0 0 3px #ffe58a, 0 0 30px 8px rgba(255,181,71,.7); } }
+@media (prefers-reduced-motion: reduce) { .gcoach-hole { animation: none; } }
+.gcoach-bub { position: fixed; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 28px)); box-sizing: border-box; background: #0d1224; border: 1px solid #ffb547; border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; box-shadow: 0 10px 30px rgba(0,0,0,.5); text-align: left; }
+.gcoach-bub.mid { position: relative; left: auto; transform: none; }
+.gcoach-bub canvas { width: 40px; height: 40px; border-radius: 6px; }
+.gcoach-bub p { margin: 0; font: 12px/1.5 var(--f-mono); color: #f2ead8; }
+.gcoach-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.gcoach-row .btn { padding: 7px 14px; font-size: 12px; margin: 0; }
+.gcoach-row small { font: 10px var(--f-mono); color: #ffb547; } .gcoach-row .gcoach-n { margin-left: auto; color: #6c7690; }
+.gcoach-task { display: block; margin-top: 6px; font: 700 10.5px var(--f-mono); color: #ffb547; letter-spacing: .04em; }
+.gcoach-bub.down::before, .gcoach-bub.up::after { content: ''; position: absolute; left: 50%; margin-left: -7px; border: 7px solid transparent; }
+.gcoach-bub.down::before { top: -14px; border-bottom-color: #ffb547; } .gcoach-bub.up::after { bottom: -14px; border-top-color: #ffb547; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -11145,6 +11160,7 @@ details.act > .limits { margin: 0 0 8px; }
   const rsSeen = () => { try { return JSON.parse(store.get('ds-rscenes', '[]')) || []; } catch (e) { return []; } };
   const rsHere = w => deck && SHORE_KINDS.includes(deck.kind) ? onShoreHere(w) : w === 'K' || (romMet[w] && romMet[w]() && !isLost(w));
   function roomSceneFor(kind) {
+    if (guidedForce) { const gs = ROOM_SCENES.find(x => x.id === guidedForce && x.room === kind); guidedForce = null; if (gs) return gs; }
     const seen = rsSeen();
     return ROOM_SCENES.find(s => s.room === kind && (!s.when || s.when()) && (s.quest ? questStep(s.quest[0]) === s.quest[1] : s.after === true || storyDone(s.after)) && !(s.until && storyDone(s.until)) && !seen.includes(s.id)
       && (!s.need || s.need.every(rsHere)) && s.cast.filter(([w]) => rsHere(w)).length >= (s.need ? 1 : Math.min(2, s.cast.length)));
@@ -11351,6 +11367,7 @@ details.act > .limits { margin: 0 0 8px; }
     const box = card.querySelector('.shiproom'); if (box) box.classList.remove('scene');
     const sk = $('sceneSkip'); if (sk) sk.hidden = true;
     const seen = rsSeen(); if (!seen.includes(S.s.id)) { seen.push(S.s.id); store.set('ds-rscenes', JSON.stringify(seen)); }
+    try { guidedAfterScene(S.s.id); } catch (e) { console.error(e); }
     for (const n of deck.npcs) { n.script = false; n.goal = null; n.pause = 3; }
     if (SHORE_KINDS.includes(deck.kind)) {
       const have = new Set(deck.npcs.map(n => n.who));
@@ -12931,6 +12948,7 @@ details.act > .limits { margin: 0 0 8px; }
       denSay(...nope[Math.floor(Math.random() * nope.length)]);
       return;
     }
+    { const gb = guidedBlock(); if (gb) { guidedBedtime(gb); return; } }
     sfx.click();
     const next = shipDay + 1;
     const fade = document.createElement('div');
@@ -12950,6 +12968,7 @@ details.act > .limits { margin: 0 0 8px; }
       try { foodOvernight(); } catch (e) { console.error(e); }
       try { textsOvernight(); } catch (e) {}
       if (!inBase()) setTimeout(() => { try { openMorning(); } catch (e) { console.error(e); } }, reduceMotion ? 300 : 1500);
+      if (!inBase() && !morningOn()) setTimeout(() => { try { guidedMorning(); } catch (e) {} }, reduceMotion ? 600 : 1900);
     };
     setTimeout(wake, reduceMotion ? 50 : 1300);
     setTimeout(() => fade.remove(), reduceMotion ? 1600 : 3000);
@@ -15100,7 +15119,7 @@ details.act > .limits { margin: 0 0 8px; }
     setMode('encounter');
     return true;
   }
-  function encGo() { const i = enc.i, d = ALL[i]; store.set('ds-lastWorld', d.world); enc = null; encSkip = i; openMission(i); }
+  function encGo() { if (!enc) return; const i = enc.i, d = ALL[i]; store.set('ds-lastWorld', d.world); enc = null; encSkip = i; openMission(i); }
   let encFuel = 0, encFuelFor = -1;   // a fuel change from an encounter applies only to the mission it happened on the way to
   function encApply(fx, notes) {
     if (fx.chance) { const [p, good, bad] = fx.chance, ok = Math.random() < p; return encApply(ok ? good : bad, notes), ok; }
@@ -22775,7 +22794,7 @@ details.act > .limits { margin: 0 0 8px; }
     document.body.appendChild(el); paintFaces(el);
     requestAnimationFrame(() => el.classList.add('show'));
     const close = then => { sfx.click(); el.classList.remove('show'); setTimeout(() => el.remove(), reduceMotion ? 0 : 260); if (then) setTimeout(then, reduceMotion ? 0 : 280); };
-    $('mrGo').addEventListener('click', () => close()); $('mrGo').focus({ preventScroll: true });
+    $('mrGo').addEventListener('click', () => close(() => { try { guidedMorning(); } catch (e) { console.error(e); } })); $('mrGo').focus({ preventScroll: true });
     const tx = $('mrTx'); if (tx) tx.addEventListener('click', () => close(() => openPhone()));
     el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'apex') { walkEnter = 'hall'; setMode('bridge'); setTimeout(() => openApexFile(), 450); return; } if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -23428,7 +23447,7 @@ details.act > .limits { margin: 0 0 8px; }
   const apFileOpen = () => storyDone('apex-calling');
   let apSel = null;
   function openApexFile(sel) {
-    pcMark('apexfile');
+    pcMark('apexfile'); if (apDebtActive()) pcMark('debtseen');
     let el = $('apexFile');
     if (!el) { el = document.createElement('div'); el.id = 'apexFile'; el.className = 'apfile'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Dottie’s corkboard'); document.body.appendChild(el); }
     const found = AP_PINS.filter(p => storyDone(p.id));
@@ -23603,6 +23622,124 @@ details.act > .limits { margin: 0 0 8px; }
         { label: 'Wave and keep going', hint: 'No cost.', fx: {}, out: 'The barge drifts off, fairy lights blinking. The parrot keeps shouting for a while.', react: ['G', 'Bye, parrot. I’m not scared of you. I am a bit.'] }
       ] }
   );
+  // ==== Guided first steps: when a system unlocks, the game brings you to it, shows you the key parts, and asks for one small task ====
+  // 1) after "Start the day", the next unseen introduction plays in its room straight away
+  // 2) after the scene, a spotlight walks you through the parts that matter (tap the lit thing to continue)
+  // 3) one small task per system; until it's done, someone stops you going to bed
+  const pcSceneSeen = id => rsSeen().includes(id);
+  const GUIDED = [
+    { id: 'pantry', scene: 'pc-pantry', room: 'galley', ready: () => foodLive() && baoMet(),
+      done: () => pcFlag('t-pantry') || garden.beds.some(b => b && seedOf(b) && seedOf(b).food),
+      who: 'H', block: 'Pilot! Bed can wait. Plant one food crop in the garden first. Dinner doesn’t grow itself.',
+      task: 'Plant one food crop in the garden', go: 'garden' },
+    { id: 'apexfile', scene: 'pc-apexfile', room: 'bridge', ready: () => pcOpen('apexfile'),
+      done: () => pcFlag('apexfile'),
+      who: 'F', block: 'One thing before bed. The Apex file, on the bridge. Humour me.',
+      task: 'Open the Apex file on the bridge', go: 'bridge' },
+    { id: 'cargo', scene: 'pc-cargo', room: 'bridge', ready: () => pcOpen('cargo'),
+      done: () => pcFlag('cargo'),
+      who: 'J', block: 'Before you turn in: have a look at the cargo board on the bridge. Thirty seconds. I timed it.',
+      task: 'Look at Juno’s cargo board on the bridge', go: 'bridge' },
+    { id: 'debt', scene: 'pc-debt', room: 'bridge', ready: () => apDebtActive() && !inBase(),
+      done: () => pcSceneSeen('pc-debt') && (pcFlag('debtseen') || (apDebt() && apDebt().paid > 0)),
+      who: 'F', block: 'Pilot. The Apex file. Look at the number. Then you can sleep. I can’t, but you can.',
+      task: 'Check what we owe Apex, in the Apex file', go: 'bridge' }
+  ];
+  // the spotlight steps for each system, shown right after its scene (or when you're sent there to finish the task)
+  function guidedSteps(id) {
+    if (id === 'pantry') return [
+      { room: 'galley', sel: '#galleyPanel .fpantry', text: 'This is the pantry: everything the crew can eat. The big number is how many days of food you have left.' },
+      { room: 'galley', sel: '#galleyPanel .fmeal', text: 'Tonight’s dinner, if nothing changes. Staple + veg + protein makes it hearty; add a chilli for a feast. Empty shelves mean RationBars, and lost hearts.' },
+      { room: 'garden', prep: () => { gardenSel = 'seeds'; renderGardenPanel(); }, sel: '#gardenPanel [data-plant]:not(:disabled)', tap: true, text: 'Food grows here. Tap a food crop to plant it. It grows with every landing and every watering.' }
+    ];
+    if (id === 'apexfile') return [
+      { room: 'bridge', sel: '#shipApex', tap: true, text: 'Dottie’s Apex file lives here, on the bridge. Tap it.' },
+      { sel: '#apexFile .ap-cork', text: 'Every pin is something Apex did to us. Tap a pin to read it, or replay its scene. Pins you haven’t reached yet show “?”.' },
+      ...(apDebtActive() ? [{ sel: '#apexFile .ap-ledger', text: 'And this is what we owe Sable. It grows every night. Pay it down here when you can.' }] : [])
+    ];
+    if (id === 'cargo') return [
+      { room: 'bridge', sel: '#shipCargo', tap: true, text: 'Juno’s cargo board. Tap it.' },
+      { sel: '#cargoBoard .cjobs', text: 'Each job says where, what food they want, and the pay per meal. Trust stars grow every time all your crates land whole.' },
+      { sel: '#cargoBoard .cslots, #cargoBoard .cstat', text: 'Load crates of 10 meals from your pantry here. More crates means more pay, and a heavier lander. Land under 0.8 m/s or crates crack.' }
+    ];
+    if (id === 'debt') return [
+      { room: 'bridge', sel: '#shipApex', tap: true, text: 'The Apex file again. Tap it.' },
+      { sel: '#apexFile .ap-ledger', text: 'What we owe Sable Voss. It grows every night. Pay it down here when you can. Paid off, Apex stops stealing our cargo jobs.' }
+    ];
+    return [];
+  }
+  let guidedForce = null, guidedRun = null;
+  // ---- the spotlight ----
+  function gcoachClose() { const c = $('gcoach'); if (c) c.remove(); }
+  function gcoachShow(target, text, opts = {}) {
+    gcoachClose();
+    const r = target.getBoundingClientRect(), pad = 6;
+    const el = document.createElement('div'); el.id = 'gcoach'; el.className = 'gcoach'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Guide');
+    const hole = { x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), w: Math.min(innerWidth - 8, r.width + pad * 2), h: r.height + pad * 2 };
+    const below = hole.y + hole.h + 150 < innerHeight;
+    el.innerHTML = `<div class="gcoach-hole" style="left:${hole.x}px;top:${hole.y}px;width:${hole.w}px;height:${hole.h}px"></div>
+      <div class="gcoach-bub ${below ? 'down' : 'up'}" style="${below ? `top:${hole.y + hole.h + 14}px` : `bottom:${innerHeight - hole.y + 14}px`}">${opts.who ? faceTag(opts.who, '') : ''}<div><p>${esc(text)}</p>
+        <div class="gcoach-row">${opts.tap ? '<small>Tap the lit-up part to continue</small>' : '<button class="btn" data-gcoach="ok">Got it</button>'}${opts.step ? `<small class="gcoach-n">${opts.step}</small>` : ''}</div></div></div>`;
+    document.body.appendChild(el); paintFaces(el);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-gcoach="ok"]')) { sfx.click(); gcoachClose(); if (opts.next) opts.next(); return; }
+      if (!opts.tap) return;
+      const x = e.clientX, y = e.clientY;
+      if (x >= hole.x && x <= hole.x + hole.w && y >= hole.y && y <= hole.y + hole.h) { gcoachClose(); target.click(); if (opts.next) setTimeout(opts.next, 450); }
+    });
+    const ok = el.querySelector('[data-gcoach="ok"]'); if (ok) ok.focus({ preventScroll: true });
+  }
+  // run the steps one after another, moving rooms where needed and waiting for each target to exist
+  function guidedWalk(id, k = 0) {
+    const steps = guidedSteps(id), st = steps[k], G = GUIDED.find(g => g.id === id);
+    if (!st) { guidedRun = null; guidedFinish(G); return; }
+    guidedRun = { id, k };
+    const show = () => {
+      let tries = 0;
+      const find = () => {
+        if (st.prep && !document.querySelector(st.sel)) try { st.prep(); } catch (e) {}
+        const t = document.querySelector(st.sel);
+        if (t && t.offsetParent !== null) { t.scrollIntoView({ block: 'center', behavior: 'instant' }); setTimeout(() => gcoachShow(t, st.text, { tap: st.tap, who: G.who, step: `${k + 1} of ${steps.length}`, next: () => guidedWalk(id, k + 1) }), 120); return; }
+        if (++tries < 40) setTimeout(find, 200); else guidedWalk(id, k + 1);
+      };
+      find();
+    };
+    if (st.room && mode !== st.room) { walkEnter = 'hall'; setMode(st.room); setTimeout(show, 1100); }
+    else show();
+  }
+  function guidedFinish(G) {
+    if (!G) return;
+    if (G.id === 'pantry' && garden.beds.some(b => b && seedOf(b) && seedOf(b).food)) pcMark('t-pantry');
+    if (G.done()) setTimeout(() => crewToast(G.who, G.id === 'pantry' ? 'That’s the pantry sorted. Keep it stocked and I’ll keep you fed.' : G.id === 'cargo' ? 'That’s the board. Fly a run when the pantry can spare it.' : G.id === 'debt' ? 'Now you know the number. Sorry.' : 'That’s the file. If you ever lose the plot, it’s all on there.', '✓ Done'), 400);
+  }
+  // 1) the morning trip: the next introduction that's ready and unseen
+  function guidedMorning() {
+    if (mission || store.get('ds-intro', '') !== 'done') return false;
+    const G = GUIDED.find(g => g.ready() && !pcSceneSeen(g.scene) && !g.done());
+    if (!G) return false;
+    const S = ROOM_SCENES.find(s => s.id === G.scene);
+    if (!S || (S.need && !S.need.every(rsHere))) return false;
+    guidedForce = G.scene; walkEnter = 'hall'; setMode(G.room);
+    return true;
+  }
+  // 2) when its scene ends, the spotlight starts
+  function guidedAfterScene(id) {
+    const G = GUIDED.find(g => g.scene === id); if (!G || G.done()) return;
+    setTimeout(() => guidedWalk(G.id), 500);
+  }
+  // 3) bedtime: the first unfinished task whose introduction you've seen
+  function guidedBlock() {
+    return GUIDED.find(g => g.ready() && (pcSceneSeen(g.scene) || !ROOM_SCENES.find(s => s.id === g.scene)) && !g.done()) || null;
+  }
+  function guidedBedtime(G) {
+    const el = document.createElement('div'); el.id = 'gcoach'; el.className = 'gcoach dim';
+    el.innerHTML = `<div class="gcoach-bub mid">${faceTag(G.who, '')}<div><p>${esc(G.block)}</p><small class="gcoach-task">To do: ${esc(G.task)}</small>
+      <div class="gcoach-row"><button class="btn" data-gcoach="go">Take me there</button><button class="btn ghost" data-gcoach="no">Not yet</button></div></div></div>`;
+    gcoachClose(); document.body.appendChild(el); paintFaces(el); sfx.click();
+    el.querySelector('[data-gcoach="go"]').addEventListener('click', () => { sfx.click(); gcoachClose(); guidedWalk(G.id); });
+    el.querySelector('[data-gcoach="no"]').addEventListener('click', () => { sfx.click(); gcoachClose(); });
+    el.querySelector('[data-gcoach="go"]').focus({ preventScroll: true });
+  }
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
