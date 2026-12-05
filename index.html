@@ -470,6 +470,28 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .mr-via { display: flex; align-items: center; gap: 4px; font: 9.5px var(--f-mono); color: #a88aa0; margin-top: 2px; } .mr-via canvas { width: 14px; height: 14px; border-radius: 3px; }
 .mr-btns { display: flex; gap: 8px; margin-top: auto; } .mr-btns .btn { flex: 1; margin: 0; } .mr-btns .btn:first-child { flex: 1.4; }
 .mr-gos + .mr-btns, .mr-quiet + .mr-btns { margin-top: 0; }
+.fcat { display: inline-block; font: 700 8px var(--f-mono); letter-spacing: .06em; padding: 0 4px; border-radius: 3px; margin-right: 4px; color: #0a0e1c; vertical-align: 1px; }
+.fpantry { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; background: linear-gradient(135deg, rgba(88,224,160,0.12), #0d1224 60%); border: 1px solid #58e0a0; border-radius: 12px; padding: 8px 10px; margin: 6px 0; text-align: left; }
+.fdays b { display: block; font: 900 28px/1 var(--f-display); color: #58e0a0; } .fdays small { display: block; font: 700 8.5px var(--f-mono); letter-spacing: .1em; color: #8a93ab; text-transform: uppercase; }
+.fh { display: block; font: 700 9.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #8a93ab; }
+.fgauge { height: 7px; border-radius: 4px; background: #232a44; overflow: hidden; } .fgauge.big { height: 8px; margin: 4px 0; } .fgauge i { display: block; height: 100%; }
+.fshelf { display: grid; grid-template-columns: 64px 1fr 28px; gap: 6px; align-items: center; font: 11px var(--f-mono); margin: 3px 0; } .fshelf b { text-align: right; color: #e8ebf2; }
+.fsub { display: block; font: 10px/1.35 var(--f-mono); color: #aab2c6; margin-top: 2px; }
+.fmeal { border: 1px solid #ffb547; border-radius: 12px; padding: 8px 10px; margin: 6px 0; background: linear-gradient(135deg, rgba(255,181,71,0.12), #0d1224 60%); text-align: left; }
+.fmeal > b { display: block; font: 900 18px var(--f-display); letter-spacing: .06em; color: #ffb547; text-transform: uppercase; } .fmeal > small { display: block; font: 11px/1.35 var(--f-mono); color: #e8ebf2; }
+.fmeal.fm-thin, .fmeal.fm-empty { border-color: #ff6b5e; background: linear-gradient(135deg, rgba(255,107,94,0.14), #0d1224 60%); } .fm-thin > b, .fm-empty > b { color: #ff6b5e; }
+.fmeal.fm-feast { border-color: #ffd27a; box-shadow: 0 0 16px rgba(255,210,122,0.25); }
+.ftiers { display: flex; gap: 3px; margin: 6px 0 4px; } .ftiers span { flex: 1; text-align: center; font: 700 8.5px var(--f-mono); padding: 3px 0; border-radius: 4px; background: #1a2036; color: #5a6278; text-transform: uppercase; } .ftiers span.on { background: #ffb547; color: #0a0e1c; }
+.fm-thin .ftiers span.on, .fm-empty .ftiers span.on { background: #ff6b5e; }
+.ffx { display: block; font: 10.5px/1.35 var(--f-mono); color: #9fe0b8; }
+.fask { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; border: 1px solid #ffd27a; border-radius: 12px; padding: 8px 10px; margin: 6px 0; text-align: left; } .fask canvas { width: 34px; height: 34px; } .fask small { display: block; font: 10.5px/1.35 var(--f-mono); color: #e8ebf2; margin: 2px 0 6px; } .fask .btn { margin: 0; padding: 8px 12px; font-size: 11px; }
+.fcrate { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid #2a4a6a; border-radius: 12px; padding: 8px 10px; margin: 6px 0; text-align: left; } .fcrate small { display: block; font: 10.5px/1.35 var(--f-mono); color: #aab2c6; } .fcrate .btn { margin: 0; padding: 8px 10px; font-size: 11px; }
+.zstall.food { border-color: #58e0a0; } .zstall.food > b { color: #58e0a0; }
+.fprices { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.fprow { display: grid; grid-template-columns: 22px 1fr 58px 58px 58px; gap: 5px; align-items: center; background: #0d1224; border: 1px solid #232a44; border-radius: 8px; padding: 5px 6px; text-align: left; font: 10.5px var(--f-mono); }
+.fprow.lux { border-color: #c8a2ff; } .fprow > span:first-child { font-size: 16px; } .qnew-card .fprow b, .fprow b { display: block; color: #e8ebf2; font: 700 11px var(--f-mono); letter-spacing: 0; text-transform: none; } .fprow small { font-size: 9px; color: #8a93ab; }
+.fp { color: #e8ebf2; } .fp i { font-style: normal; } .fp .up { color: #ff6b5e; } .fp .dn { color: #58e0a0; }
+.fb { font: 800 9.5px var(--f-display); letter-spacing: .04em; text-transform: uppercase; padding: 4px 0; border-radius: 5px; border: 1px solid #ffb547; color: #ffb547; background: none; display: flex; flex-direction: column; align-items: center; } .fb small { font: 8.5px var(--f-mono); color: inherit; opacity: .8; text-transform: none; } .fb.s { border-color: #58e0a0; color: #58e0a0; } .fb:disabled { opacity: .3; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -12484,6 +12506,8 @@ details.act > .limits { margin: 0 0 8px; }
     { id: 'lights', name: 'Fix the hallway lights', who: 'G', cost: 800, blurb: 'The hallway lights flicker every Tuesday. And most Wednesdays. Gus has a theory, a ladder and a lot of tape.', what: 'Steady, warm lights all down the hallway.', done: 'Lights fixed! Steady and warm. I kind of miss the flicker. No I don’t.' },
     { id: 'balcony', name: 'Open the Pad balcony', who: 'G', cost: 2500, blurb: 'There’s a sealed hatch on the side of your Pad. Behind it: an old observation balcony nobody has used in years. New glass, a new railing, and it’s all yours.', what: 'A balcony off your Pad, with a view and its own decorations.', done: 'The balcony is open! New glass, new railing, best seat on the ship. Go and see, through the glass door in your Pad!' },
     { id: 'sprinkler', name: 'Garden sprinklers', who: 'G', cost: 3000, blurb: 'A little sprinkler head on every planter, so the garden waters itself.', what: 'The garden waters itself every new day.', done: 'Sprinklers in! The garden waters itself every morning now. Don’t stand too close at six a.m.' },
+    { id: 'racks', name: 'Hydroponic racks', who: 'G', cost: 3500, blurb: 'Three hydroponic troughs under the garden window. More food, no extra floor space. Tamsin has drawn a diagram. It has arrows.', what: 'Three more beds in the garden, on racks under the window.', done: 'Racks are in! Three more beds under the window. Tamsin has already named them.' },
+    { id: 'cellar', name: 'Mushroom cellar', who: 'G', cost: 4500, blurb: 'Two dark, damp crates in the garden corners. Mushrooms grow fast in the dark, and they’re proper protein. Bao is very excited about this.', what: 'Two cellar crates in the garden that grow mushrooms.', done: 'The cellar crates are in. It smells like a forest floor in there. Bao is thrilled. Gus is confused.' },
     { id: 'lounge', name: 'Hallway lounge corner', who: 'F', cost: 4000, blurb: 'A couch, a rug and a lamp halfway down the hallway. Somewhere to sit that isn’t the break room. Or my desk.', what: 'A cosy corner in the hallway, near your Pad.', done: 'The lounge corner is done. It has a couch. I have already napped on it. Professionally.' },
     { id: 'jukebox', name: 'Break room jukebox', who: 'W', cost: 5000, blurb: 'There’s an old jukebox in storage. A new needle, some wiring and a polish, and the break room has music again.', what: 'A working jukebox in the break room.', done: 'Listen to that. Forty years old and it still plays. Just like me.' },
     { id: 'spare', name: 'Knock through to the spare room', who: 'G', cost: 6000, blurb: 'Behind the wall at the end of your Pad there’s a spare room full of crates. Knock it through, put in a proper window, and it’s a lounge: couch, TV, fish tank, telescope.', what: 'A lounge next to your Pad, all in one room. TV, fish, telescope and a very soft couch.', done: 'The spare room is open! Couch, TV, fish tank, telescope, and a window I’m quite proud of. The fish are called Pebble, Comet and Little Gus. Don’t ask.' },
@@ -12612,6 +12636,7 @@ details.act > .limits { margin: 0 0 8px; }
   const gardenReady = () => garden.beds.some(bedReady);
   const basketCount = () => Object.values(garden.basket).reduce((a, b) => a + b, 0);
   function gardenThings(L) {
+    extraBedThings(L);
     GARDEN_BEDS.forEach(([x, y], i) => L.push({ id: 'bed' + i, rect: [x - 2, y - 14, 48, 32], go: () => [x + 22, y + 24], at: () => ({ x: x + 22, y }), act: () => { gardenSel = i; sfx.click(); renderGardenPanel(); } }));
     L.push({ id: 'tap', rect: [8, 22, 36, 36], go: () => [26, 74], at: () => ({ x: 26, y: 40 }), act: () => gardenWaterAll() });
     L.push({ id: 'seeds', rect: [212, 18, 36, 40], go: () => [230, 74], at: () => ({ x: 230, y: 40 }), act: () => { gardenSel = 'seeds'; sfx.click(); renderGardenPanel(); shipSay(...gardenTip()); } });
@@ -12636,44 +12661,66 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function renderGardenPanel() {
     const box = $('gardenPanel'); if (!box) return;
-    const bk = SEEDS.filter(s => garden.basket[s.id]).map(s => `${s.icon} ×${garden.basket[s.id]}`).join(' · ');
-    const basket = `<p class="gbasket">${bk ? `Your basket: ${bk}. Give them as gifts on the Friends ♥ screen, free and extra welcome.` : 'Your basket is empty. Harvest a crop and it goes here, ready to give as a gift on the Friends ♥ screen.'}</p>`;
-    const seedBtns = i => `<div class="seeds">${SEEDS.map(s => `<button class="seed" data-plant="${i}:${s.id}"${credits < s.cost ? ' disabled' : ''}><span aria-hidden="true">${s.icon}</span><b>${s.name}</b><small>${s.cost} cr · ${s.grow} landings</small></button>`).join('')}</div>`;
+    const dd = daysOfFood(), n = mouths();
+    const head = `<div class="fpantry mini"><div class="fdays"><b style="color:${dd < 2 ? '#ff6b5e' : dd < 4 ? '#ffb547' : '#58e0a0'}">${dd}</b><small>days of food</small></div><div><span class="fh">Pantry</span><div class="fgauge big"><i style="width:${Math.min(100, dd / 7 * 100)}%;background:linear-gradient(90deg,#ff6b5e,#ffb547,#58e0a0)"></i></div><small class="fsub">${n} mouths eat ${n} meals a day · ${pantryTotal()} meals stored</small></div></div>`;
+    const bk = SEEDS.filter(s => !s.food && garden.basket[s.id]).map(s => `${s.icon} ×${garden.basket[s.id]}`).join(' · ');
+    const basket = `<p class="gbasket">${bk ? `Gift basket: ${bk}. Give them on the Friends ♥ screen, or sell them at Bev’s stall on Mars.` : 'Food crops go to the pantry for Bao. Coffee, tea, cacao and flowers go to your gift basket.'}</p>`;
+    const avail = s => !s.gany || ALL.some(d => d.world === 'ganymede' && (missionStars[d.id] || 0) > 0);
+    const list = SEEDS.filter(avail).sort((a, b) => (b.food ? 1 : 0) - (a.food ? 1 : 0));
+    const fits = (s, i) => i >= 0 ? seedOk(s, i) : openBeds().some(k => !garden.beds[k] && seedOk(s, k));
+    const seedBtns = i => `<div class="seeds">${list.filter(s => i < 0 || seedOk(s, i)).map(s => `<button class="seed" data-plant="${i}:${s.id}"${credits < s.cost || !fits(s, i) ? ' disabled' : ''}><span aria-hidden="true">${s.icon}</span><b>${s.name}</b><small>${catTag(s.cat)}${s.food ? `${s.meals} meals` : 'gift'} · ${s.grow} lnd · ${s.cost} cr${s.cellar ? ' · cellar only' : ''}</small></button>`).join('')}</div>`;
+    const kindName = i => ({ planter: 'Planter', rack: 'Hydro rack', cellar: 'Cellar crate' })[bedKind(i)];
+    const ready = openBeds().filter(i => bedReady(garden.beds[i]));
     let html;
     if (gardenSel === 'seeds') {
-      html = `<h3>Seed cabinet</h3><p>Pick an empty planter to plant one. Each crop grows a little every time you land safely, and watering at the tap once a day adds a day’s growth too.</p>${seedBtns(garden.beds.findIndex(b => !b))}${garden.beds.every(b => b) ? '<p class="gnote">Every planter is full. Harvest something first.</p>' : ''}`;
+      html = `<h3>Seed cabinet</h3><p>Food crops feed the crew: staples, veg and protein together make a hearty dinner, and a spice makes it a feast. Each crop grows a little with every landing, and a daily watering adds a day’s growth.</p>${seedBtns(-1)}${openBeds().every(k => garden.beds[k]) ? '<p class="gnote">Every bed is full. Harvest something first.</p>' : ''}`;
     } else if (typeof gardenSel === 'number') {
       const i = gardenSel, b = garden.beds[i], s = seedOf(b);
-      if (!b) html = `<h3>Planter ${i + 1} · empty</h3><p>What should we grow? You have ${fmt(credits)} credits.</p>${seedBtns(i)}`;
-      else if (bedReady(b)) html = `<h3>Planter ${i + 1} · ${s.name} ${s.icon}</h3><p>Ready to pick!</p><div class="btns"><button class="btn" data-harvest="${i}">Harvest</button></div>`;
+      if (!b) html = `<h3>${kindName(i)} · empty</h3><p>${bedKind(i) === 'cellar' ? 'Dark and damp. Mushrooms love it in here.' : bedKind(i) === 'rack' ? 'A hydroponic rack. Anything but mushrooms grows here.' : 'What should we grow?'} You have ${fmt(credits)} credits.</p>${seedBtns(i)}`;
+      else if (bedReady(b)) html = `<h3>${kindName(i)} · ${s.name} ${s.icon}</h3><p>Ready to pick! ${s.food ? `That’s ${s.meals} meals for the pantry.` : 'It goes in your gift basket.'}</p><div class="btns"><button class="btn" data-harvest="${i}">Harvest</button></div>`;
       else {
         const g = bedGrowth(b), watered = b.wd === shipDayKey();
-        html = `<h3>Planter ${i + 1} · ${s.name} ${s.icon}</h3>
+        html = `<h3>${kindName(i)} · ${s.name} ${s.icon}</h3>
           <div class="gbar" role="img" aria-label="${g} of ${s.grow} grown"><i style="width:${Math.round(g / s.grow * 100)}%"></i></div>
-          <p>${s.grow - g === 1 ? 'One more landing (or a watering) and it’s ready.' : `${s.grow - g} more landings or waterings to go.`} ${watered ? 'Watered today ✓' : 'Thirsty: water it at the tap.'}</p>
+          <p>${s.grow - g === 1 ? 'One more landing (or a watering) and it’s ready.' : `${s.grow - g} more landings or waterings to go.`} ${s.food ? `Yields ${s.meals} meals.` : ''} ${watered ? 'Watered today ✓' : 'Thirsty: water it at the tap.'}</p>
           <div class="btns">${watered ? '' : `<button class="btn" data-water="1">Water</button>`}<button class="btn ghost" data-pull="${i}">Pull it up</button></div>`;
       }
-    } else html = `<h3>The Garden</h3><p>Tap a planter to plant seeds from the cabinet. Crops grow a little with every safe landing, and a daily watering at the tap gives them a boost. What you harvest becomes gifts for the crew.</p>`;
-    box.innerHTML = html + basket;
+    } else {
+      const locked = EXTRA_BEDS.filter((e, j) => !bedOpen(6 + j)).map(e => e.proj).filter((v, k, a) => a.indexOf(v) === k);
+      html = `<h3>The Garden</h3><p>Everyone aboard eats one meal a day. Grow food here, buy it at Bev’s stall on Mars, and Bao turns it into dinner in the galley. Tap a bed to plant.</p>
+        ${locked.length ? `<p class="gnote">More beds: ${locked.map(p => projById(p).name).join(' and ')} on the project board.</p>` : ''}
+        <div class="btns">${ready.length ? `<button class="btn" data-harvestall="1">Harvest ${ready.length} ready</button>` : ''}<button class="btn ghost" data-water="1">💧 Water all</button></div>`;
+    }
+    box.innerHTML = head + html + basket;
+    const harvest = k => {
+      const b = garden.beds[k]; if (!bedReady(b)) return null; const s = seedOf(b); garden.beds[k] = null;
+      if (s.food) { const got = pantryAdd(s.id, s.meals); return [s, got]; }
+      garden.basket[s.id] = (garden.basket[s.id] || 0) + 1; saveGarden(); return [s, -1];
+    };
     box.querySelectorAll('[data-plant]').forEach(btn => btn.addEventListener('click', () => {
-      const [i, id] = btn.dataset.plant.split(':'), s = SEEDS.find(x => x.id === id), k = +i;
-      if (k < 0 || garden.beds[k] || credits < s.cost) return;
+      const [i0, id] = btn.dataset.plant.split(':'), s = SEEDS.find(x => x.id === id);
+      const k = +i0 >= 0 ? +i0 : openBeds().find(x => !garden.beds[x] && seedOk(s, x));
+      if (k == null || k < 0 || garden.beds[k] || !bedOpen(k) || !seedOk(s, k) || credits < s.cost) return;
       credits -= s.cost; saveCosmetics();
       garden.beds[k] = { seed: id, at: stats.landings, w: 0, wd: null }; saveGarden();
-      gardenSel = k; sfx.coin(); shipSay('G', `${s.name}, planted! Give it ${s.grow} landings. Or water it and it’s quicker.`); renderGardenPanel();
+      gardenSel = k; sfx.coin(); shipSay(baoMet() && s.food && Math.random() < 0.4 ? 'H' : 'G', s.food ? `${s.name}, planted! ${s.grow} landings and that’s ${s.meals} meals. Bao’s already planning what to do with it.` : `${s.name}, planted! Give it ${s.grow} landings. Or water it and it’s quicker.`); renderGardenPanel();
     }));
     box.querySelectorAll('[data-harvest]').forEach(btn => btn.addEventListener('click', () => {
-      const k = +btn.dataset.harvest, b = garden.beds[k]; if (!bedReady(b)) return;
-      const s = seedOf(b); garden.basket[s.id] = (garden.basket[s.id] || 0) + 1; garden.beds[k] = null; saveGarden();
-      const gg = GIFTS.find(x => x.id === s.id); sfx.coin(); showToast(`${gg.icon} ${gg.name} into the basket`); renderGardenPanel();
-      const fans = ROM_WHO.filter(w => romMet[w]() && GIFT_TASTE[w][0].includes(s.id)).map(w => SIGN[w]);
-      shipSay('G', fans.length ? `Look at that! ${fans.join(' and ')} would love ${s.id === 'plant' ? 'a fern' : 'some'} of that.` : 'A fine harvest. Somebody on this ship is getting a homegrown present.');
+      const r = harvest(+btn.dataset.harvest); if (!r) return; const [s, got] = r; sfx.coin();
+      if (got < 0) { showToast(`${s.icon} ${s.name} into the gift basket`); shipSay('G', 'A fine harvest. Somebody on this ship is getting a homegrown present.'); }
+      else { showToast(got ? `${s.icon} +${got} meals in the pantry` : 'The pantry is full!'); shipSay(baoMet() ? 'H' : 'G', got < s.meals ? `The pantry’s full. I squeezed in ${got}. The rest went in the compost. It’ll be very happy compost.` : ['Into the pantry. Beautiful. I could kiss it. I won’t. I’ll cook it.', `${s.meals} more meals! Somebody’s eating well this week.`][Math.floor(Math.random() * 2)]); }
+      renderGardenPanel();
     }));
+    const ha = box.querySelector('[data-harvestall]'); if (ha) ha.addEventListener('click', () => {
+      let meals = 0, gifts = 0; for (const k of openBeds()) { const r = harvest(k); if (r) { if (r[1] < 0) gifts++; else meals += r[1]; } }
+      saveGarden(); sfx.coin(); showToast(`${meals ? `+${meals} meals in the pantry` : ''}${meals && gifts ? ' · ' : ''}${gifts ? `${gifts} for the gift basket` : ''}`, 2400); renderGardenPanel();
+    });
     box.querySelectorAll('[data-water]').forEach(btn => btn.addEventListener('click', () => gardenWaterAll()));
     box.querySelectorAll('[data-pull]').forEach(btn => btn.addEventListener('click', () => { garden.beds[+btn.dataset.pull] = null; saveGarden(); sfx.click(); renderGardenPanel(); }));
   }
   // a crop at bed (x, y): stage 0 seedling to 3 ready
   function drawCrop(c, x, y, s, stage, t, k) {
+    if (s.food && drawFoodCrop(c, x, y, s, stage, t, k)) return;
     const sway = reduceMotion ? 0 : Math.round(Math.sin(t / 700 + k) * 0.6);
     if (stage === 0) { px(c, x - 1, y - 2, 1, 2, s.leaf); px(c, x + 1, y - 3, 1, 3, s.leaf); return; }
     const h = stage === 1 ? 5 : stage === 2 ? 9 : 11;
@@ -12706,7 +12753,7 @@ details.act > .limits { margin: 0 0 8px; }
     px(c, 16, 44, 12, 9, '#58e0a0'); px(c, 28, 46, 6, 2, '#58e0a0'); px(c, 18, 41, 8, 3, '#2f7a58');
     if (deck.splash && t - deck.splash < 900) for (let i = 0; i < 4; i++) px(c, 25 + i * 2, 36 + ((t - deck.splash) / 60 + i * 3) % 10, 1, 2, '#7fd6ff');
     px(c, 212, 18, 36, 42, '#5a4636'); px(c, 214, 20, 32, 38, '#7a5c44');
-    SEEDS.forEach((s, i) => { const dx = 216 + (i % 3) * 10, dy = 23 + Math.floor(i / 3) * 12; px(c, dx, dy, 8, 9, '#a5835a'); px(c, dx + 2, dy + 2, 4, 3, s.fruit); px(c, dx + 3, dy + 7, 2, 1, '#5a4636'); });
+    SEEDS.slice(0, 6).forEach((s, i) => { const dx = 216 + (i % 3) * 10, dy = 23 + Math.floor(i / 3) * 12; px(c, dx, dy, 8, 9, '#a5835a'); px(c, dx + 2, dy + 2, 4, 3, s.fruit); px(c, dx + 3, dy + 7, 2, 1, '#5a4636'); });
     px(c, 216, 48, 28, 8, '#a5835a'); c.fillStyle = '#2a1d0a'; c.font = '700 5px monospace'; c.fillText('SEEDS', 218, 54);
     // floor: wet tiles and a drain
     px(c, 0, 66, W, SHIP_H - 66, '#1c2a2e');
@@ -12729,6 +12776,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (b && bedReady(b) && (reduceMotion || Math.floor(t / 450) % 2)) { px(c, bx + 40, by - 10, 3, 3, '#ffe58a'); }
       if (sel) { c.strokeStyle = '#ffb547'; c.lineWidth = 1; c.strokeRect(bx - 1.5, by - 13.5, 47, 31); }
     }]));
+    drawExtraBeds(c, t, things);
     things.push([me.y, () => drawPerson(c, 'P', me.x - 8, me.y - 24, me.dir, me.moving ? Math.floor(t / 130) % 4 : 0, t)]);
     things.sort((a, b) => a[0] - b[0]).forEach(([, fn]) => fn());
     shipTapRing(c, t);
@@ -12792,6 +12840,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (mode === 'den') renderDen(true);
       eventHello();
       try { dramaOvernight(); admirerOvernight(); couplesOvernight(); } catch (e) {}
+      try { foodOvernight(); } catch (e) { console.error(e); }
       try { textsOvernight(); } catch (e) {}
       setTimeout(() => { try { openMorning(); } catch (e) { console.error(e); } }, reduceMotion ? 300 : 1500);
     };
@@ -15322,17 +15371,18 @@ details.act > .limits { margin: 0 0 8px; }
   function galleyThings(L) {
     L.push({ id: 'stove', rect: [76, 34, 44, 34], go: () => [98, 84], at: () => ({ x: 98, y: 50 }), act: () => { galleySel = 'stove'; sfx.click(); renderGalleyPanel(); } });
     L.push({ id: 'fridge', rect: [196, 18, 34, 52], go: () => [212, 84], at: () => ({ x: 212, y: 40 }), act: () => { const items = Object.entries(garden.basket).filter(([, n]) => n > 0).map(([id, n]) => `${giftIcon(id)}×${n}`).join(' '); shipSay('G', items ? `Fridge check! You’ve got ${items}. That’s a meal waiting to happen.` : 'The fridge is empty. Well, except my yogurt. Don’t touch my yogurt. Grow something in the garden first!'); } });
-    L.push({ id: 'pantry', rect: [12, 16, 48, 40], go: () => [36, 84], at: () => ({ x: 36, y: 36 }), act: () => shipSay('F', 'The pantry. Flour, salt, and forty-one jars labelled “GUS: DO NOT EAT”. I don’t ask. I’ve learned not to ask.') });
+    L.push({ id: 'pantry', rect: [12, 16, 48, 40], go: () => [36, 84], at: () => ({ x: 36, y: 36 }), act: () => { const dd = daysOfFood(), p = dinnerPlan(); shipSay(baoMet() ? 'H' : 'F', dd < 1 ? 'The shelves are bare. Bare! Tomorrow it’s Apex RationBars unless somebody grows or buys something.' : `${dd} days of food. Tonight looks ${TIER_NAME[p.tier].toLowerCase()}. ${p.tier === 'hearty' ? 'Add a chilli and I’ll make it a feast.' : p.tier === 'plain' ? 'I need staples, veg AND protein for a proper dinner.' : p.tier === 'feast' ? 'Feast night. Wear something loose.' : ''}`); } });
     L.push({ id: 'door', rect: [104, 140, 48, 20], go: () => [128, 150], at: () => ({ x: 128, y: 160 }), act: () => { sfx.click(); walkEnter = 'galley'; setMode('hall'); } });
   }
   function renderGalleyPanel() {
     const box = $('galleyPanel'); if (!box) return;
     if (cook) return;   // the stirring game owns the panel while it runs
     const have = n => garden.basket[n] || 0;
-    box.innerHTML = `<h3>The stove</h3><p>Pick a recipe. Each one uses two crops from your basket. Meals are the best gifts on the ship: everyone loves a home-cooked meal.</p>
+    box.innerHTML = pantryHtml() + `<h3>The stove</h3><p>Pick a recipe. Each one uses two crops from your basket. Meals are the best gifts on the ship: everyone loves a home-cooked meal.</p>
       <div class="seeds">${RECIPES.map(r => `<button class="seed" data-cook="${r.id}"${canCook(r) ? '' : ' disabled'}><span aria-hidden="true">${giftIcon(r.id)}</span><b>${giftName(r.id)}</b><small>${recipeLocked(r) ? (baoMet() ? `Bao teaches you at ${r.bao.slice(1)} ♥` : 'A recipe from the new cook') : r.needs.map(n => `${giftIcon(n)}${have(n) ? '' : ' ✗'}`).join(' + ')}</small></button>`).join('')}</div>
       <p class="gbasket">${Object.values(garden.basket).some(n => n > 0) ? `Basket: ${Object.entries(garden.basket).filter(([, n]) => n > 0).map(([id, n]) => `${giftIcon(id)}×${n}`).join(' ')}` : 'Your basket is empty. Grow crops in the garden to cook with.'}</p>`;
     box.querySelectorAll('[data-cook]').forEach(b => b.addEventListener('click', () => { const r = RECIPES.find(x => x.id === b.dataset.cook); if (canCook(r)) startCooking(r); }));
+    wirePantry(box); paintFaces(box);
   }
   function startCooking(r) {
     const box = $('galleyPanel'); if (!box) return;
@@ -19068,7 +19118,7 @@ details.act > .limits { margin: 0 0 8px; }
       <p class="zsay" aria-live="polite">${esc(msg || 'Everything’s a quarter off the catalogue price. Into your gift basket. Three things a day; the stalls run out.')}</p>
       <div class="ztrades">${MARS_GOODS.map(([id, why]) => `<button class="ztrade" data-mg="${id}"${left <= 0 || credits < price(id) ? ' disabled' : ''}><span>${giftIcon(id)} ${esc(giftName(id))}<br><small>${esc(why)}</small></span><i aria-hidden="true">·</i><b>${price(id)} cr</b></button>`).join('')}</div>
       <p class="zhave">You have ${fmt(credits)} cr · ${left > 0 ? `${left} left today` : 'The stalls are packing up. Come back tomorrow.'}</p>
-      <div class="btns"><button class="btn ghost" id="mgBye">Done</button></div></div>`;
+      <div class="btns"><button class="btn" id="mgFood">🥔 Bev’s food stall</button><button class="btn ghost" id="mgBye">Done</button></div></div>`;
     el.hidden = false;
     el.querySelectorAll('[data-mg]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.mg, d = marketDay(), p = price(id); if (d.n >= 3 || credits < p) return;
@@ -19076,6 +19126,7 @@ details.act > .limits { margin: 0 0 8px; }
       openMarsMarket(`${giftIcon(id)} ${giftName(id)}, wrapped in red paper and into your basket. The trader shouts the next price at someone else.`);
     }));
     $('mgBye').addEventListener('click', () => { sfx.click(); el.hidden = true; });
+    $('mgFood').addEventListener('click', () => { sfx.click(); el.hidden = true; openFoodStall(); });
   }
   // ---- the maglev ----
   const MAGLEV_STOPS = [['mdock', 'The Dock', 'Juno’s dock · the job board · your ship'], ['mmain', 'Main Street', 'Red Planet Diner · Rust Market · the old office'],
@@ -22585,6 +22636,8 @@ details.act > .limits { margin: 0 0 8px; }
       y.races ? stat(y.races, y.races === 1 ? 'race' : 'races') : stat(y.land, 'landings'), stat(y.crash, y.crash === 1 ? 'crash' : 'crashes', y.crash ? '#ff6b5e' : '#58e0a0')].join('') : '';
     const tiles = [];
     if (nTx) tiles.push(`<button class="mr-tile" data-mr="texts"><span class="mr-go">READ ›</span><span class="mr-h" style="color:#c8a2ff">Overnight</span><div class="mr-av">${pend.slice(0, 3).map(w => F(w)).join('')}</div><small><b>${nTx} ${nTx === 1 ? 'text' : 'texts'}</b>${deepFrom ? ` · one from ${esc(SIGN[deepFrom])} that matters` : ''}</small></button>`);
+    { const ld = lastDinner(), dd = daysOfFood(), miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
+      tiles.push(`<button class="mr-tile" data-mr="galley"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#58e0a0">Pantry</span><div class="mr-big"><span style="color:${dd < 2 ? '#ff6b5e' : dd < 4 ? '#ffb547' : '#58e0a0'}">${dd}</span><small>days of<br>food</small></div><small>${ld && ld.day === shipDay ? `Last night: <b>${TIER_NAME[ld.tier]}</b>` : ''}${miss.length && pantryTotal() ? `${ld && ld.day === shipDay ? ' · ' : ''}needs ${miss.join(' & ')}` : ''}</small></button>`); }
     if (heat > 0) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ff6b5e">Mars heat</span><div class="mr-pips">${[1, 2, 3].map(k => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</div><small>${heat >= 3 ? 'Agent Pell is on Main Street today' : heat === 2 ? 'Apex drones are watching the docks' : 'Apex has your face on file. Lie low.'}</small>${heat >= 3 ? '<span class="mr-stamp">WANTED</span>' : ''}</div>`);
     if (emerg || (days != null && crashCount)) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#58e0a0">Ship</span>${emerg ? '<small><b style="color:#ff6b5e">Emergency</b> · fix it on a spacewalk in the hangar before you fly</small>' : `<div class="mr-big"><span style="color:${days === 0 ? '#ff6b5e' : '#58e0a0'}">${days}</span><small>days since<br>incident</small></div><small>${days === 0 ? 'Gus says it’s “fine”.' : days >= 5 ? 'Gus is baking a cake about it.' : 'Gus is cautiously optimistic.'}</small>`}</div>`);
     if (ready.length || thirsty.length) tiles.push(`<button class="mr-tile" data-mr="garden"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#9fe0b8">Garden</span><div class="mr-crops">${ready.slice(0, 4).map(b => `<span>${seedOf(b).icon}</span>`).join('')}${thirsty.length ? '<span class="mr-drop">💧</span>' : ''}</div><small>${ready.length ? `${ready.length} ready` : ''}${ready.length && thirsty.length ? ' · ' : ''}${thirsty.length ? `${thirsty.length} thirsty` : ''}</small></button>`);
@@ -22593,7 +22646,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (race) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ffb547">Speedway</span><small><b>${esc(race.d.name)}</b> · ${race.gap > 0 ? `${race.gap.toFixed(1)} s behind ${esc(race.d.rival.name[0] + race.d.rival.name.slice(1).toLowerCase())}` : `best ${race.t.toFixed(1)} s · go for 3 stars`}</small><div class="mr-bar"><i style="width:${Math.max(8, Math.min(100, race.gap > 0 ? 100 - race.gap * 8 : 92))}%"></i></div></div>`);
     if (hd.length) { const sour = hd.find(([, d]) => d < 0), why = OP_WHY[store.get('ds-opWhyKey', '')];
       tiles.push(`<div class="mr-tile w"><span class="mr-h" style="color:#ff8fb8">Hearts yesterday</span><div class="mr-hearts">${hd.map(([w, d]) => `<div>${F(w)}<span class="${d > 0 ? 'up' : 'dn'}">♥ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div>`).join('')}<small>${sour ? `${esc(SIGN[sour[0]])} ${why ? `didn’t love ${why}` : 'is a bit cooler with you'}.` : 'A good day with the crew.'}</small></div></div>`); }
-    const quiet = !nTx && !asks.length && !(heat > 0) && !emerg;
+    const quiet = !nTx && !asks.length && !(heat > 0) && !emerg && daysOfFood() >= 2;
     const el = document.createElement('div'); el.id = 'morningRep'; el.className = 'mrep'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Morning report, day ${shipDay}`);
     el.innerHTML = `<div class="mr-in">
       <div class="mr-top"><div><span class="mr-eb">Morning report</span><b class="mr-day">DAY ${shipDay}</b><i class="mr-sun"></i></div><span class="mr-date">SHIP TIME 07:00<br>${esc(shipWhere())}</span></div>
@@ -22609,10 +22662,209 @@ details.act > .limits { margin: 0 0 8px; }
     const close = then => { sfx.click(); el.classList.remove('show'); setTimeout(() => el.remove(), reduceMotion ? 0 : 260); if (then) setTimeout(then, reduceMotion ? 0 : 280); };
     $('mrGo').addEventListener('click', () => close()); $('mrGo').focus({ preventScroll: true });
     const tx = $('mrTx'); if (tx) tx.addEventListener('click', () => close(() => openPhone()));
-    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } }); }));
+    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
   if (!store.get('ds-daySnap', '')) setTimeout(() => { try { mrSnap(); } catch (e) {} }, 0);
+  // ==== Food: the crew eats every day. Grow it, buy it, sell it, and Bao turns it into dinner ====
+  const FOOD_SEEDS = [
+    { id: 'potato', name: 'Potatoes', icon: '🥔', cost: 20, grow: 6, meals: 4, cat: 'staple', food: true, leaf: '#4a8a48', fruit: '#c8a070', dish: 'roast potatoes' },
+    { id: 'wheat', name: 'Mars wheat', icon: '🌾', cost: 25, grow: 8, meals: 5, cat: 'staple', food: true, leaf: '#8aa848', fruit: '#e8c860', dish: 'Mars-wheat bread' },
+    { id: 'tomato', name: 'Tomatoes', icon: '🍅', cost: 20, grow: 4, meals: 3, cat: 'veg', food: true, leaf: '#3f8a48', fruit: '#e0503a', dish: 'tomato' },
+    { id: 'greens', name: 'Greens', icon: '🥬', cost: 10, grow: 3, meals: 2, cat: 'veg', food: true, leaf: '#58b860', fruit: '#9fe08a', dish: 'greens' },
+    { id: 'beans', name: 'Beans', icon: '🫘', cost: 20, grow: 5, meals: 3, cat: 'protein', food: true, leaf: '#3a7a40', fruit: '#a8523a', dish: 'bean' },
+    { id: 'chilli', name: 'Chillies', icon: '🌶️', cost: 15, grow: 4, meals: 2, cat: 'spice', food: true, leaf: '#3a8a40', fruit: '#ff3b2a', dish: 'chilli' },
+    { id: 'mushroom', name: 'Mushrooms', icon: '🍄', cost: 20, grow: 3, meals: 3, cat: 'protein', food: true, cellar: true, leaf: '#c8b8a0', fruit: '#e8dcc8', dish: 'mushroom' },
+    { id: 'kelp', name: 'Ice-kelp', icon: '🌊', cost: 25, grow: 4, meals: 3, cat: 'veg', food: true, gany: true, leaf: '#3a8a9a', fruit: '#7fd6e8', dish: 'ice-kelp' }
+  ];
+  SEEDS.push(...FOOD_SEEDS);
+  SEEDS.forEach(s => { if (!s.food) s.cat = 'lux'; });
+  const CAT = { staple: ['STAPLE', '#ffd27a'], veg: ['VEG', '#58e0a0'], protein: ['PROTEIN', '#ff8fb8'], spice: ['SPICE', '#ff6b5e'], lux: ['LUXURY', '#c8a2ff'] };
+  const catTag = c => `<span class="fcat" style="background:${CAT[c][1]}">${CAT[c][0]}</span>`;
+  // more beds: three hydro racks under the window, two dark cellar crates for mushrooms
+  const EXTRA_BEDS = [
+    { x: 84, y: 50, w: 28, kind: 'rack', proj: 'racks' }, { x: 114, y: 50, w: 28, kind: 'rack', proj: 'racks' }, { x: 144, y: 50, w: 28, kind: 'rack', proj: 'racks' },
+    { x: 8, y: 140, w: 30, kind: 'cellar', proj: 'cellar' }, { x: 218, y: 140, w: 30, kind: 'cellar', proj: 'cellar' }];
+  while (garden.beds.length < 6 + EXTRA_BEDS.length) garden.beds.push(null);
+  if (!garden.pantry) garden.pantry = {};
+  const bedOpen = i => i < 6 || projDone(EXTRA_BEDS[i - 6].proj);
+  const bedKind = i => i < 6 ? 'planter' : EXTRA_BEDS[i - 6].kind;
+  const seedOk = (s, i) => (s.cellar ? bedKind(i) === 'cellar' : bedKind(i) !== 'cellar') && (!s.gany || ALL.some(d => d.world === 'ganymede' && (missionStars[d.id] || 0) > 0));
+  const openBeds = () => garden.beds.map((b, i) => i).filter(bedOpen);
+  // ---- the pantry ----
+  const PANTRY_CAP = 120;
+  const pantryTotal = () => Object.values(garden.pantry).reduce((a, b) => a + b, 0);
+  const pantryCat = c => FOOD_SEEDS.filter(s => s.cat === c).reduce((a, s) => a + (garden.pantry[s.id] || 0), 0);
+  const pantryAdd = (id, n) => { const room = Math.max(0, PANTRY_CAP - pantryTotal()), k = Math.min(n, room); garden.pantry[id] = (garden.pantry[id] || 0) + k; if (!garden.pantry[id]) delete garden.pantry[id]; saveGarden(); return k; };
+  const pantryTake = (id, n) => { garden.pantry[id] = Math.max(0, (garden.pantry[id] || 0) - n); if (!garden.pantry[id]) delete garden.pantry[id]; };
+  // everyone aboard eats, you included
+  const eaters = () => { const L = ['F', 'G', ...textWho().filter(w => w !== 'F' && w !== 'G')].filter(w => !isLost(w) && (w !== 'W' || wrenHome())); return [...new Set(L)]; };
+  const mouths = () => eaters().length + 1;
+  const daysOfFood = () => Math.floor(pantryTotal() / Math.max(1, mouths()) * 10) / 10;
+  function dinnerPlan() {
+    const n = mouths(), tot = pantryTotal() - pantryCat('spice'), has = c => pantryCat(c) > 0;
+    const variety = has('staple') && has('veg') && has('protein');
+    if (tot <= 0) return { tier: 'empty', n };
+    if (tot < n) return { tier: 'thin', n };
+    if (variety && (has('spice') || store.get('ds-feastNext', '') === '1')) return { tier: 'feast', n };
+    if (variety) return { tier: 'hearty', n };
+    return { tier: 'plain', n };
+  }
+  const TIERS = ['empty', 'thin', 'plain', 'hearty', 'feast'];
+  const TIER_NAME = { empty: 'Empty', thin: 'Thin', plain: 'Plain', hearty: 'Hearty', feast: 'Feast', rations: 'Rations' };
+  const TIER_FX = { feast: 'Hearts up with everyone at dinner', hearty: 'A little heart with everyone at dinner', plain: 'Fed. Nobody’s thrilled.', thin: 'Half portions. Hearts slip a little.', empty: 'Nobody eats. Hearts slip.', rations: 'Apex RationBars. Expensive and sad.' };
+  const top = c => FOOD_SEEDS.filter(s => s.cat === c && garden.pantry[s.id] > 0).sort((a, b) => garden.pantry[b.id] - garden.pantry[a.id])[0];
+  function dishName(tier) {
+    const st = top('staple'), vg = top('veg'), pr = top('protein'), sp = top('spice');
+    if (tier === 'feast') return `Bao’s feast: ${sp ? 'spicy ' : ''}${pr ? pr.dish : 'bean'} and ${vg ? vg.dish : 'tomato'} stew, ${st ? st.dish : 'bread'}, and seconds for everyone`;
+    if (tier === 'hearty') return `${vg.dish[0].toUpperCase() + vg.dish.slice(1)} and ${pr.dish} stew with ${st.dish}`;
+    if (tier === 'plain') { const any = st || vg || pr; return any ? `Plain ${any.dish}. Lots of it.` : 'Something beige.'; }
+    if (tier === 'thin') return 'Half portions of whatever was left';
+    return 'Nothing. Bao stared at the empty shelves.';
+  }
+  // eat: round-robin through staple, veg and protein so the shelves go down evenly
+  function eatMeals(n) {
+    const order = ['staple', 'veg', 'protein']; let eaten = 0, k = 0, guard = 0;
+    while (eaten < n && guard++ < 999) {
+      const c = order[k++ % 3], s = top(c);
+      if (!s) { if (!order.some(cc => top(cc))) break; continue; }
+      pantryTake(s.id, 1); eaten++;
+    }
+    return eaten;
+  }
+  function foodOvernight() {
+    const notes = [];
+    // the supply crate, every fourth day
+    if (store.get('ds-crate', '0') === '1' && shipDay % 4 === 0) {
+      if (credits >= CRATE.cost) { credits -= CRATE.cost; saveCosmetics(); let got = 0; for (const [id, n] of Object.entries(CRATE.items)) got += pantryAdd(id, n); notes.push(`📦 Juno’s supply crate arrived: ${got} meals, ${CRATE.cost} cr.`); }
+      else notes.push('📦 Juno’s supply crate didn’t come. Not enough credits to pay for it.');
+    }
+    const plan = dinnerPlan(), crew = eaters();
+    let tier = plan.tier, cost = 0;
+    if (tier === 'empty') { const need = plan.n; cost = need * RATION_PRICE; if (credits >= cost) { credits -= cost; saveCosmetics(); tier = 'rations'; } else cost = 0; }
+    const dish = tier === 'rations' ? 'Apex RationBars. They taste like cardboard and corporate policy.' : dishName(tier);
+    if (tier !== 'rations' && tier !== 'empty') { eatMeals(plan.n); if (tier === 'feast') { if (store.get('ds-feastNext', '') === '1') store.set('ds-feastNext', ''); else { const s = top('spice'); if (s) pantryTake(s.id, 1); } } }
+    else if (tier === 'thin') eatMeals(plan.n);
+    const pts = { feast: 8, hearty: 4, plain: 0, thin: -4, rations: -2, empty: -8 }[tier];
+    for (const w of crew) { if (pts > 0) addHearts(w, pts); else if (pts < 0) hearts[w] = Math.max(0, (hearts[w] || 0) + pts); }
+    // special diets
+    if (crew.includes('Z') && (garden.pantry.kelp || 0) > 0) { pantryTake('kelp', 1); addHearts('Z', 5); notes.push('🌊 Zib had ice-kelp. Zib glowed all through dinner.'); }
+    if (crew.includes('O') && (garden.basket.flowers || 0) > 0 && shipDay % 2 === 0) { garden.basket.flowers--; if (!garden.basket.flowers) delete garden.basket.flowers; addHearts('O', 5); notes.push('💐 Ollo had flower nectar for dessert.'); }
+    if (crew.includes('S') && (garden.basket.gem || 0) > 0 && shipDay % 4 === 0) { garden.basket.gem--; if (!garden.basket.gem) delete garden.basket.gem; addHearts('S', 6); notes.push('🪨 Brix ate a gem. Politely. With a napkin.'); }
+    // Bao's ask runs out
+    const ask = baoAsk(); if (ask && !ask.done && shipDay > ask.due) { store.set('ds-baoAsk', ''); notes.push(`Bao’s ${FOOD_SEEDS.find(s => s.id === ask.id).name.toLowerCase()} request ran out.`); }
+    saveGarden(); saveBond();
+    store.set('ds-lastDinner', JSON.stringify({ day: shipDay, tier, dish, n: plan.n, cost, notes }));
+  }
+  const lastDinner = () => { try { return JSON.parse(store.get('ds-lastDinner', 'null')); } catch (e) { return null; } };
+  const RATION_PRICE = 20;
+  const CRATE = { cost: 300, items: { wheat: 14, potato: 6, greens: 8, beans: 10, chilli: 2 } };
+  // Bao asks for something specific now and then
+  function baoAsk() {
+    let a = null; try { a = JSON.parse(store.get('ds-baoAsk', 'null')); } catch (e) {}
+    if (a && (a.done ? shipDay <= a.due : true)) return a;
+    if (!baoMet()) return null;
+    const pool = ['chilli', 'tomato', 'beans', 'mushroom', 'wheat', 'potato'].filter(id => id !== 'mushroom' || projDone('cellar'));
+    const id = pool[(shipDay * 7) % pool.length];
+    a = { id, n: id === 'chilli' ? 3 : 6, due: shipDay + 3, reward: 150, done: false };
+    store.set('ds-baoAsk', JSON.stringify(a)); return a;
+  }
+  // ---- the galley's pantry panel ----
+  function pantryHtml() {
+    const n = mouths(), plan = dinnerPlan(), tot = pantryTotal(), ld = lastDinner(), ask = baoAsk(), crate = store.get('ds-crate', '0') === '1';
+    const bar = c => { const v = pantryCat(c), w = Math.min(100, v / 40 * 100); return `<div class="fshelf">${catTag(c)}<div class="fgauge"><i style="width:${w}%;background:${CAT[c][1]}"></i></div><b>${v}</b></div>`; };
+    const miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
+    return `<h3>The pantry</h3>
+      <div class="fpantry"><div class="fdays"><b>${daysOfFood()}</b><small>days of food</small></div><div>${['staple', 'veg', 'protein', 'spice'].map(bar).join('')}<small class="fsub">${n} mouths (${n - 1} crew and you) · ${n} meals a day · ${tot} of ${PANTRY_CAP} stored</small></div></div>
+      <div class="fmeal fm-${plan.tier}"><span class="fh">Tonight, if nothing changes</span><b>${TIER_NAME[plan.tier]}</b><small>${esc(plan.tier === 'empty' ? `Empty shelves. Dottie will panic-buy Apex RationBars at ${RATION_PRICE} cr a meal.` : dishName(plan.tier))}</small>
+        <div class="ftiers">${TIERS.map(x => `<span class="${x === plan.tier ? 'on' : ''}">${TIER_NAME[x]}</span>`).join('')}</div>
+        <small class="ffx">${TIER_FX[plan.tier]}${miss.length && plan.tier !== 'empty' && plan.tier !== 'thin' ? ` · needs ${miss.join(' & ')} for Hearty` : plan.tier === 'hearty' ? ' · add a spice for a Feast' : ''}</small></div>
+      ${ld ? `<p class="gnote">Last night: <b>${TIER_NAME[ld.tier]}</b>. ${esc(ld.dish)}${ld.cost ? ` (${ld.cost} cr)` : ''}</p>` : ''}
+      ${ask && !ask.done ? `<div class="fask">${faceTag('H', '')}<div><span class="fh" style="color:#ffd27a">Bao asks</span><small><b>${ask.n} ${FOOD_SEEDS.find(s => s.id === ask.id).icon} ${FOOD_SEEDS.find(s => s.id === ask.id).name.toLowerCase()}</b> by day ${ask.due}. “${ask.id === 'chilli' ? 'A feast without chillies is just a large lunch.' : 'I have a recipe. It needs this. It needs it badly.'}” · ${ask.reward} cr + a feast</small>
+        <button class="btn" data-bao="1"${(garden.pantry[ask.id] || 0) >= ask.n ? '' : ' disabled'}>${(garden.pantry[ask.id] || 0) >= ask.n ? 'Give it to Bao' : `You have ${garden.pantry[ask.id] || 0}`}</button></div></div>` : ask && ask.done ? '<p class="gnote">Bao’s happy. He’s planning a feast.</p>' : ''}
+      <div class="fcrate"><div><span class="fh" style="color:#7fd6ff">📦 Juno’s supply crate</span><small>${Object.values(CRATE.items).reduce((a, b) => a + b, 0)} meals (wheat, potatoes, greens, beans, chillies) every 4 days for ${CRATE.cost} cr. Next: day ${shipDay + (4 - shipDay % 4) % 4 || shipDay + 4}.</small></div><button class="btn ${crate ? 'ghost' : ''}" data-crate="1">${crate ? 'Cancel order' : 'Order it'}</button></div>`;
+  }
+  function wirePantry(box) {
+    const b = box.querySelector('[data-bao]'); if (b) b.addEventListener('click', () => {
+      const a = baoAsk(); if (!a || a.done || (garden.pantry[a.id] || 0) < a.n) return;
+      pantryTake(a.id, a.n); a.done = true; store.set('ds-baoAsk', JSON.stringify(a)); store.set('ds-feastNext', '1'); credits += a.reward; saveCosmetics(); saveGarden(); addHearts('H', 15); sfx.coin();
+      shipSay('H', ['Perfect. PERFECT. Tonight we eat like kings. Small, slightly tired, space kings.', 'Oh, these are beautiful. I could cry. I won’t. I’ll cook.'][Math.floor(Math.random() * 2)]); renderGalleyPanel();
+    });
+    const cr = box.querySelector('[data-crate]'); if (cr) cr.addEventListener('click', () => { const on = store.get('ds-crate', '0') === '1'; store.set('ds-crate', on ? '0' : '1'); sfx.click(); shipSay('J', on ? 'Order cancelled. The crate will be lonely.' : 'Standing order filed. Every four days, a crate. I’ll take the credits when it lands.'); renderGalleyPanel(); });
+  }
+  // ---- Bev's food stall on Mars: prices change every morning ----
+  const STALL = [['wheat', 5], ['potato', 6], ['greens', 6], ['tomato', 11], ['beans', 9], ['chilli', 6]];
+  const SELL_LUX = [['coffee', 30], ['tea', 22], ['choc', 36], ['flowers', 26]];
+  const priceOn = (id, base, day) => Math.max(2, Math.round(base * (0.6 + 0.8 * lvHash('price' + id + day))));
+  function openFoodStall(msg) {
+    let el = $('foodStall');
+    if (!el) { el = document.createElement('div'); el.id = 'foodStall'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bev’s food stall'); document.body.appendChild(el); }
+    const arrow = (a, b) => a > b * 1.15 ? '<i class="up">▲▲</i>' : a > b ? '<i class="up">▲</i>' : a < b / 1.15 ? '<i class="dn">▼▼</i>' : a < b ? '<i class="dn">▼</i>' : '<i>·</i>';
+    const room = PANTRY_CAP - pantryTotal();
+    el.innerHTML = `<div class="qnew-card zstall food"><span class="eyebrow">Rust Market · Bev’s food stall</span><b>Today’s prices</b>
+      <p class="zsay" aria-live="polite">${esc(msg || 'Prices change every morning, love. Buy when it’s cheap, sell when it isn’t. Ten meals a crate.')}</p>
+      <div class="fprices">${STALL.map(([id, base]) => { const s = FOOD_SEEDS.find(x => x.id === id), p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1), have = garden.pantry[id] || 0, sell = Math.round(p * 0.6);
+        return `<div class="fprow"><span>${s.icon}</span><span><b>${s.name}</b><small>${catTag(s.cat)}you have ${have}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><button class="fb" data-buy="${id}"${credits < p * 10 || room < 10 ? ' disabled' : ''}>Buy 10<small>${p * 10} cr</small></button><button class="fb s" data-sell="${id}"${have < 10 ? ' disabled' : ''}>Sell 10<small>+${sell * 10}</small></button></div>`; }).join('')}
+        ${SELL_LUX.filter(([id]) => garden.basket[id]).map(([id, base]) => { const p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1);
+        return `<div class="fprow lux"><span>${giftIcon(id)}</span><span><b>Your ${esc(giftName(id).toLowerCase())}</b><small>${catTag('lux')}in your basket: ${garden.basket[id]}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><span></span><button class="fb s" data-lux="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('')}</div>
+      <p class="zhave">You have ${fmt(credits)} cr · pantry ${pantryTotal()} of ${PANTRY_CAP} · ${daysOfFood()} days of food</p>
+      <div class="btns"><button class="btn ghost" id="fsBye">Done</button></div></div>`;
+    el.hidden = false;
+    el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.buy, base = STALL.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (credits < p * 10) return; const got = pantryAdd(id, 10); if (!got) return; credits -= p * got; saveCosmetics(); sfx.coin(); openFoodStall(`${got} meals of ${FOOD_SEEDS.find(s => s.id === id).name.toLowerCase()}, boxed and sent up to the ship. Bev winks.`); }));
+    el.querySelectorAll('[data-sell]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.sell, base = STALL.find(x => x[0] === id)[1], p = Math.round(priceOn(id, base, shipDay) * 0.6); if ((garden.pantry[id] || 0) < 10) return; pantryTake(id, 10); credits += p * 10; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev takes ten. “${p * 10} credits. Pleasure doing business, pilot.”`); }));
+    el.querySelectorAll('[data-lux]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.lux, base = SELL_LUX.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (!garden.basket[id]) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; credits += p; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev sniffs it. “Homegrown. Lovely.” +${p} cr.`); }));
+    $('fsBye').addEventListener('click', () => { sfx.click(); el.hidden = true; });
+  }
+  // ---- crops in the room ----
+  function drawFoodCrop(c, x, y, s, stage, t, k) {
+    const sway = reduceMotion ? 0 : Math.round(Math.sin(t / 700 + k) * 0.6);
+    if (s.id === 'mushroom') { const h = [1, 2, 3, 4][stage]; px(c, x, y - h, 1, h, s.leaf); px(c, x - 1 - (stage > 1), y - h - 2, 3 + (stage > 1) * 2, 2, stage === 3 ? '#c87a5a' : s.fruit); return true; }
+    if (stage === 0) return false;
+    if (s.id === 'wheat') { const h = [0, 6, 10, 13][stage]; for (const dx of [-2, 0, 2]) { px(c, x + dx + sway, y - h, 1, h, s.leaf); if (stage === 3) px(c, x + dx + sway, y - h - 3, 1, 3, s.fruit); } return true; }
+    if (s.id === 'kelp') { const h = [0, 5, 9, 12][stage]; for (let j = 0; j < h; j++) px(c, x + Math.round(Math.sin(j / 2 + t / 600 + k) * 1.5), y - j, 2, 1, j % 3 ? s.leaf : s.fruit); return true; }
+    if (s.id === 'potato' || s.id === 'greens') {
+      const r = [0, 2, 3, 4][stage]; for (let j = -r; j <= r; j += 2) px(c, x + j + sway, y - 2 - Math.abs(r - Math.abs(j)) , 2, 2 + (r - Math.abs(j)), s.leaf);
+      if (stage === 3 && s.id === 'potato') { px(c, x - 3, y - 1, 2, 2, s.fruit); px(c, x + 2, y - 1, 2, 2, s.fruit); }
+      if (stage === 3 && s.id === 'greens') px(c, x - 1, y - 5, 3, 2, s.fruit);
+      return true;
+    }
+    // tomato, beans, chilli: a stalk with fruit
+    const h = stage === 1 ? 5 : stage === 2 ? 9 : 11;
+    px(c, x, y - h, 1, h, s.leaf);
+    for (let j = 2; j < h; j += 3) { px(c, x - 3 + sway, y - j - 1, 3, 2, s.leaf); px(c, x + 1 + sway, y - j - 2, 3, 2, s.leaf); }
+    if (stage === 3) {
+      if (s.id === 'tomato') for (const [fx, fy] of [[-3, -5], [2, -8], [-2, -10]]) px(c, x + fx + sway, y + fy, 2, 2, s.fruit);
+      if (s.id === 'beans') for (const [fx, fy] of [[-3, -7], [2, -5], [1, -10]]) px(c, x + fx + sway, y + fy, 1, 3, s.fruit);
+      if (s.id === 'chilli') for (const [fx, fy] of [[-3, -6], [2, -9]]) px(c, x + fx + sway, y + fy, 1, 3, s.fruit);
+    }
+    return true;
+  }
+  function drawExtraBeds(c, t, things) {
+    EXTRA_BEDS.forEach((e, j) => { const i = 6 + j; if (!bedOpen(i)) return;
+      things.push([e.kind === 'rack' ? 0 : e.y + 16, () => {
+        const b = garden.beds[i], s = seedOf(b), sel = gardenSel === i;
+        if (e.kind === 'rack') { px(c, e.x, e.y + 6, e.w, 4, '#8a93ab'); px(c, e.x, e.y + 4, e.w, 3, '#2a3a40'); px(c, e.x + 2, e.y + 10, 1, 4, '#8a93ab'); px(c, e.x + e.w - 3, e.y + 10, 1, 4, '#8a93ab'); px(c, e.x + 4, e.y + 7, e.w - 8, 1, '#7fd6ff'); }
+        else { px(c, e.x, e.y + 2, e.w, 14, '#2a1e18'); px(c, e.x, e.y + 2, e.w, 2, '#4a3628'); px(c, e.x + 2, e.y, e.w - 4, 4, '#140e0a'); px(c, e.x + e.w / 2 - 3, e.y + 9, 6, 3, '#4a3628'); }
+        if (s) { const g = bedGrowth(b), st = bedReady(b) ? 3 : Math.min(2, Math.floor(g / s.grow * 3)); const n = e.kind === 'rack' ? 3 : 3; for (let k = 0; k < n; k++) drawCrop(c, e.x + 6 + k * 8, e.y + (e.kind === 'rack' ? 5 : 3), s, st, t, k + i); }
+        if (b && bedReady(b) && (reduceMotion || Math.floor(t / 450) % 2)) px(c, e.x + e.w - 3, e.y - 8, 3, 3, '#ffe58a');
+        if (sel) { c.strokeStyle = '#ffb547'; c.lineWidth = 1; c.strokeRect(e.x - 1.5, e.y - 11.5, e.w + 3, 28); }
+      }]); });
+  }
+  function extraBedThings(L) {
+    EXTRA_BEDS.forEach((e, j) => { const i = 6 + j; if (!bedOpen(i)) return;
+      L.push({ id: 'bed' + i, rect: [e.x - 2, e.y - 12, e.w + 4, 30], go: () => [e.x + e.w / 2, e.kind === 'rack' ? 78 : Math.min(152, e.y + 6)], at: () => ({ x: e.x + e.w / 2, y: e.y }), act: () => { gardenSel = i; sfx.click(); renderGardenPanel(); } }); });
+  }
+  // a few lines about food, now and then
+  MEM_LINES.push(
+    ['H', () => daysOfFood() < 2, 'We have less than two days of food. I’ve started rationing the good salt. Please. Grow something. Buy something. Anything.'],
+    ['H', () => (lastDinner() || {}).tier === 'feast', 'Last night’s feast. Did you see Gus? He had thirds. He cried a bit. I cried a bit. It was a good night.'],
+    ['G', () => ['thin', 'empty', 'rations'].includes((lastDinner() || {}).tier), 'I’m not saying I’m hungry. I’m saying I looked at the engine grease and thought “hm”.'],
+    ['F', () => (lastDinner() || {}).tier === 'rations', 'I bought Apex RationBars last night. With our money. To feed us. I need a moment.'],
+    ['T', () => pantryTotal() > 80, 'The pantry’s full! I’m so proud of the garden. The garden doesn’t know it, but I am.']);
+  OVERHEARD.push(
+    { p: 'HG', when: () => ['thin', 'empty', 'rations'].includes((lastDinner() || {}).tier), l: [['G', 'Bao, is there anything to eat?'], ['H', 'There is a potato.'], ['G', 'Just one?'], ['H', 'It’s for the soup. The soup is also the potato.']] },
+    { p: 'HF', when: () => daysOfFood() < 3, l: [['H', 'Dottie, we need to talk about the pantry.'], ['F', 'How bad?'], ['H', 'I’ve started naming the potatoes.'], ['F', '…That bad.']] },
+    { p: '**', when: () => (lastDinner() || {}).tier === 'feast', l: [['A', 'Did you have seconds last night?'], ['B', 'Thirds.'], ['A', 'Bao’s a genius.'], ['B', 'Don’t tell him. He’ll get louder.']] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
