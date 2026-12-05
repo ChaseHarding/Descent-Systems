@@ -601,6 +601,16 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .runbtn span { min-width: 30px; text-align: left; }
 .runbtn.on { border-color: #ffb547; color: #ffb547; background: rgba(40,26,8,.82); box-shadow: 0 0 10px rgba(255,181,71,.35); }
 .shiproom.scene .runbtn { display: none; }
+.streakdd { color: #ffb547 !important; font-weight: 700; }
+.betcard { width: 100%; max-width: 30rem; box-sizing: border-box; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; text-align: left; border: 1px dashed #ffb547; border-radius: 10px; background: #1a1408; padding: 9px 11px; }
+.betcard canvas { width: 40px; height: 40px; border-radius: 6px; }
+.betcard .h { display: block; font: 700 10px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #ffb547; }
+.betcard p { margin: 3px 0 0; font: 11.5px/1.45 var(--f-mono); color: #f2ead8; }
+.betcard.on { border-style: solid; }
+.betcard.won { border: 1px solid #58e0a0; background: #0c1a14; } .betcard.won .h { color: #58e0a0; }
+.betcard.lost { border: 1px solid #ff6b5e; background: #1a0e10; } .betcard.lost .h { color: #ff6b5e; }
+.betbtns { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; } .betbtns .btn { padding: 7px 12px; font-size: 12px; margin: 0; }
+.balance.streakline { color: #ffb547; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -1536,6 +1546,7 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="row" id="windRow"><dt>WIND</dt><dd id="wind">0.0</dd></div>
       <div class="row" id="hazRow" hidden><dt id="hazLbl">SUN</dt><dd id="haz">—</dd></div>
       <div class="row" id="cargoRow" hidden><dt>CARGO</dt><dd id="cargoTxt">—</dd></div>
+      <div class="row" id="streakRow" hidden><dt>STREAK</dt><dd id="streakTxt" class="streakdd">0</dd></div>
       <div class="row"><dt>FUEL</dt><dd id="fuelTxt">100 kg</dd></div>
       <div class="fuel"><i id="fuelBar"></i></div>
     </dl>
@@ -4542,6 +4553,7 @@ details.act > .limits { margin: 0 0 8px; }
     setMode('missionEnd');
   }
   function buildMissionTerrain(d) {
+    curve = null;
     const fixed = d.pads.filter(p => !p.move);
     const pts = d.ground.filter(([x]) => !fixed.some(p => x >= p.x1 && x <= p.x2));
     for (const p of fixed) pts.push([p.x1, p.y], [p.x2, p.y]);
@@ -5462,6 +5474,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (pad.move && pad.parkT == null) { pad.parkT = simT; updateMovers(); }
     sfx.thud();
     const d = mission.def;
+    mission.lastV = vy; mission.lastA = Math.abs(ang);
     if (d.foodRun) { mission.frV = vy; mission.frA = Math.abs(ang); }
     if (mission.carrying === 'cargo' && d.fragile && vy > d.fragile + (copHas('S') ? 0.3 : 0)) {
       spawnDust(L.x, groundAt(L.x), 24, 1.4); addShake(5);
@@ -5529,6 +5542,8 @@ details.act > .limits { margin: 0 0 8px; }
     if (local) setTimeout(() => showToast(`📍 Local job: +${local} cr for being parked at ${worldName(d.world)}`, 2400), 900);
     sailedFor = null;
     credits += pay + extra + local;
+    mission.streakCr = streakBonusCr(pay + extra); if (mission.streakCr) credits += mission.streakCr;
+    try { betResolve(true); } catch (e) { console.error(e); }
     const styleRes = styleBankMission();
     if (d.smuggle) { try { addHeat(1, 'Sprocket’s cargo got through. Somewhere, an Apex drone got a notification.'); crewOpinion(d.id === 'smuggle-vault' ? 'vault' : 'smuggle'); } catch (e) {} }
     if (d.race != null) store.set('ds-dayRaces', String((+store.get('ds-dayRaces', '0') || 0) + 1));
@@ -5569,6 +5584,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
 
   function onLanded(pad, vy, vx, ang, fuel) {
+    if (!tut) try { streakLanded(pad, vy, ang); } catch (e) { console.error(e); }
     stats.landings++;
     stats.softest = stats.softest == null ? vy : Math.min(stats.softest, vy);
     stats.byWorld[world.id] = (stats.byWorld[world.id] || 0) + 1;
@@ -6102,6 +6118,7 @@ details.act > .limits { margin: 0 0 8px; }
     meteors = [];
     const showerRoll = rng();
     if (!tut && level >= 2 && METEOR_WORLDS.includes(world.id) && showerRoll < 0.5) meteors = planMeteors(3.5, 6);
+    try { curve = planCurve(); } catch (e) { curve = null; }
     windDir = rng() < 0.5 ? -1 : 1;
     windSeed = rrand(0, 100);
     // geysers / volcanic vents, kept clear of the pads
@@ -6263,6 +6280,7 @@ details.act > .limits { margin: 0 0 8px; }
     simT += dt;
     updateMovers();
     windNow = windAt(simT);
+    try { curveStep(dt); } catch (e) {}
     const L = lander;
     if (mode === 'flying' && mission && (mission.rover || mission.docking != null)) {
       // Biscuit sits still (or rides the clamp) while Crumb drives
@@ -6283,7 +6301,7 @@ details.act > .limits { margin: 0 0 8px; }
         if (!perk('gyro') && !ship().freeRcs) L.fuel = Math.max(0, L.fuel - RCS_BURN * dt);
       }
       L.firing = (keys.thrust || (styleOn() && apoKnead())) && L.fuel > 0 && !sputtering();
-      let ax = windNow * ship().wind - world.drag * L.vx;
+      let ax = windNow * ship().wind - world.drag * L.vx + curveGust();
       let ay = -world.g - world.drag * L.vy;
       if (L.firing) {
         const T = world.thrust * thrustMul() * ship().thrust;
@@ -6455,6 +6473,7 @@ details.act > .limits { margin: 0 0 8px; }
       lastRun = { frames: recording, result: 'landed' };
       sfx.thud(); sfx.landed(soft > 0);
       onLanded(pad, vy, vx, angDeg, L.fuel);
+      { const stb = streakBonusCr(pts); if (stb) { credits += stb; saveCosmetics(); lastResult.streak = stb; setTimeout(() => showToast(`Landing streak ${streak.n}: +${stb} cr`, 2000), 600); } }
       noteLanding(pad, vy, pts);
       if (match) { endTurn(); return; }
       if (run) { runLanded(pts, pad); return; }
@@ -6490,7 +6509,7 @@ details.act > .limits { margin: 0 0 8px; }
       if ((footHit || hullHit) && vx > safeVx()) reasons.push(`drifting at ${vx.toFixed(1)} m/s${rel} (limit ${safeVx()})`);
       if ((footHit || hullHit) && angDeg > safeAng()) reasons.push(`tilted ${angDeg.toFixed(0)}° (limit ${safeAng()}°)`);
       if (!reasons.length) reasons.push('hit the ground at a bad angle');
-      crashCount++; store.set('ds-crashes', String(crashCount)); store.set('ds-lastCrashDay', String(shipDay)); store.set('ds-lastCrash', String(Date.now()));
+      crashCount++; if (!tut) streakBreak(); store.set('ds-crashes', String(crashCount)); store.set('ds-lastCrashDay', String(shipDay)); store.set('ds-lastCrash', String(Date.now()));
       if (!tut) logRepair({ world: world.name, pad: !hullHit && pad, roof: roofHit, lava: lavaHit, vy, vx, ang: angDeg, fuel: L.fuel });
       explode();
       addShake(14);
@@ -6968,6 +6987,7 @@ details.act > .limits { margin: 0 0 8px; }
         ${!d.side && MISSIONS.indexOf(d) < 2 ? '<p class="limits">Bonus credits for Butter and Clean landings.</p>' : `<p class="limits">Bonus credits for Butter and Clean landings. Fuel canisters, stardust and crystals float around the map: grab them if you dare.${d.noSurprise ? '' : ' Expect surprises: reroutes, engine trouble, falling satellites, SOS calls.'}</p>
         ${copPickerHtml()}`}
         ${best ? `<p class="mstars">${starHtml(best)}</p>` : ''}
+        ${betCardHtml(d)}
         <div class="btns">
           <button class="btn" id="go">Launch</button>
           ${STORY[d.id] ? '<button class="btn ghost" id="logBtn">Radio log</button>' : ''}
@@ -7005,6 +7025,8 @@ details.act > .limits { margin: 0 0 8px; }
           ${r.pay ? `<p class="balance">+<span data-count="${r.pay}">${fmt(r.pay)}</span> credits for ${fresh} new star${fresh === 1 ? '' : 's'}</p>`
                   : `<p class="limits">No new stars this time. Your best is ${r.prev} of 3.</p>`}
           ${r.extra ? `<p class="balance">+<span data-count="${r.extra}">${fmt(r.extra)}</span> bonus credits from landings and pickups</p>` : ''}
+          ${mission.streakCr ? `<p class="balance streakline">+${fmt(mission.streakCr)} credits · landing streak ${streak.n} (+${streakPct()}%)</p>` : ''}
+          ${betEndHtml(true)}
           <div class="btns">
             ${EPILOGUES[d.id] ? '<button class="btn" id="epilogue">Epilogue</button>' : hasNext ? '<button class="btn" id="next">Next mission</button>' : ''}
             <button class="btn${hasNext || EPILOGUES[d.id] ? ' ghost' : ''}" id="go">Fly again</button>
@@ -7016,6 +7038,7 @@ details.act > .limits { margin: 0 0 8px; }
           <h1 class="bad">Mission failed</h1>
           <p>${cap(lastResult.reasons.join(', '))}.</p>
           ${radioQuote(r.quip || FAIL_QUIPS[Math.floor(Math.random() * FAIL_QUIPS.length)])}
+          ${betEndHtml(false)}
           <div class="btns">
             ${mission.cp ? `<button class="btn" id="go">${mission.cp.leg != null ? `Retry from stop ${mission.cp.leg + 1}` : `Retry from ${mission.cp.padId}`}</button><button class="btn ghost" id="restartM">Restart mission</button>` : '<button class="btn" id="go">Retry</button>'}
             ${replayBtn()}
@@ -7151,6 +7174,7 @@ details.act > .limits { margin: 0 0 8px; }
     const rsm = $('restartM');
     if (rsm) rsm.addEventListener('click', () => startMission(null));
     if (mission && mission.def.foodRun && (m === 'missionEnd' || m === 'brief')) { try { frWireEnd(card); } catch (e) { console.error(e); } }
+    if (m === 'brief') { try { betWire(card); } catch (e) { console.error(e); } }
     const nx = $('next');
     if (nx) nx.addEventListener('click', () => openMission(missionSel + 1));
     const ep = $('epilogue');
@@ -11431,7 +11455,7 @@ details.act > .limits { margin: 0 0 8px; }
     }[kind];
     card.innerHTML = `<div class="lounge shiproom">
       <h1 class="good">${T[0]}</h1>
-      <div class="runwrap"><canvas class="room walkroom" id="shipCv" width="512" height="320" tabindex="0" role="application" aria-label="${T[1]}"></canvas><button class="runbtn${runOn ? ' on' : ''}" id="runBtn" aria-pressed="${runOn}" aria-label="Run"><span>${runOn ? 'RUN' : 'WALK'}</span></button></div>
+      <div class="runwrap"><canvas class="room walkroom" id="shipCv" width="512" height="320" tabindex="0" role="application" aria-label="${T[1]}"></canvas><button class="runbtn${runOn ? ' on' : ''}" id="runBtn" aria-pressed="${runOn}" aria-label="Run">🏃<span>${runOn ? 'RUN' : 'WALK'}</span></button></div>
       <div class="radio quote" id="shipSay" aria-live="polite"></div>
       <button class="btn ghost scene-skip" id="sceneSkip" hidden>Skip scene ⏭</button>
       ${kind === 'ggrotto' || kind === 'gpool' ? '<div class="gpanel" id="glowPanel" aria-live="polite" hidden></div>' : ''}
@@ -23750,6 +23774,139 @@ details.act > .limits { margin: 0 0 8px; }
     el.querySelector('[data-gcoach="no"]').addEventListener('click', () => { sfx.click(); gcoachClose(); });
     el.querySelector('[data-gcoach="go"]').focus({ preventScroll: true });
   }
+  // ==== Flying thrills: landing streaks, crew bets, and curveballs on everyday flights ====
+  // ---- landing streaks: every Clean or Butter landing in a row adds 5% pay (up to +50%); a crash ends it ----
+  let streak = (() => { try { return JSON.parse(store.get('ds-streak', 'null')) || { n: 0, best: 0 }; } catch (e) { return { n: 0, best: 0 }; } })();
+  const streakSave = () => store.set('ds-streak', JSON.stringify(streak));
+  const streakPct = () => Math.min(50, streak.n * 5);
+  const streakBonusCr = base => streak.n > 0 && base > 0 ? Math.round(base * streakPct() / 100) : 0;
+  const STREAK_CHEERS = {
+    5: [['G', 'FIVE clean landings in a row! I’m writing it on the wall. In marker. Dottie can’t stop me.'], ['R', 'Five in a row, darling. You’re on fire. Figuratively. Please keep it figurative.']],
+    10: [['F', 'Ten clean landings. I’ve stopped budgeting for repairs. Don’t make me regret it.'], ['W', 'Ten in a row. I did eleven once, in ’41. Don’t let me catch up.']],
+    20: [['J', 'Twenty clean landings. The dock crews are taking bets on when you’ll miss. I bet never.'], ['X', 'TWENTY. Okay. Okay. Teach me. Seriously. Teach me.']]
+  };
+  function streakLanded(pad, vy, ang) {
+    const off = pad && pad.x2 > pad.x1 ? Math.abs(lander.x - (pad.x1 + pad.x2) / 2) / ((pad.x2 - pad.x1) / 2) : 1;
+    const g = vy < 0.7 && ang < 4 && off < 0.45 ? 'butter' : vy < 1.3 && ang < 8 ? 'clean' : 'bumpy';
+    if (g === 'bumpy') return;
+    streak.n++; streak.best = Math.max(streak.best, streak.n); streakSave();
+    const m = streak.n % 10 === 0 && streak.n > 20 ? 20 : streak.n;
+    const pool = STREAK_CHEERS[m]; if (pool) { const avail = pool.filter(([w]) => crewIn(w)); if (avail.length) { const [w, t] = avail[Math.floor(Math.random() * avail.length)]; setTimeout(() => crewToast(w, t, `Streak ${streak.n}`), 900); } }
+  }
+  function streakBreak() {
+    if (streak.n >= 3) { const n = streak.n; setTimeout(() => showToast(`Streak over at ${n}. Best: ${streak.best}.`, 2400), 700); }
+    streak.n = 0; streakSave();
+  }
+  function streakHud() {
+    const row = $('streakRow'); if (!row) return;
+    const on = streak.n > 0 && !tut; row.hidden = !on;
+    if (on) { $('streakTxt').textContent = `${streak.n} · +${streakPct()}%`; }
+  }
+  // ---- crew bets: once a ship day, someone bets you can't pull something off ----
+  const BETTORS = {
+    R: { type: 'soft', bet: n => `${n} credits says you can’t kiss the pad under 0.5 m/s. Darling, I’m betting against you. It’s character building.`, win: 'Under half a metre. Fine. FINE. Here. Don’t tell the press I lost.', lose: 'Ha! Pay up, darling. I’m buying a hat. A big one.' },
+    X: { type: 'fast', bet: n => `Bet you ${n} you can’t finish under {t} seconds. Fast is a lifestyle. Prove it.`, win: 'Okay, that was fast. Like, actually fast. Respect. Here’s your cash.', lose: 'Too slow! I’ll take that. I’m treating myself. To a faster lander.' },
+    W: { type: 'fuel', bet: n => `${n} credits says you burn too much. Land with {f} kg or more and it’s yours.`, win: 'Now that’s a budget landing. In my day, that was the only kind. Well flown.', lose: 'Burned it all, didn’t you? I’ll put this toward fuel. Somebody should.' },
+    G: { type: 'clean', bet: n => `${n} says you get at least one bumpy landing. Not because you’re bad! Because Biscuit’s knees are dramatic.`, win: 'Not one bump! Biscuit’s knees are crying. Happy tears. Here, take my money.', lose: 'Bump! I heard it from the engine room. I’m keeping this for knee repairs.' },
+    J: { type: 'soft', bet: n => `My dock crew bet ${n} you can’t set down under 0.5 m/s. I said you could. Don’t make me pay them.`, win: 'Feather-soft. The crew owes me. You get half. Well, all of it. Juno keeps her word.', lose: 'Ouch. Now I owe the crew. And so do you, apparently.' },
+    Q: { type: 'fast', bet: n => `${n} credits says I could do it faster. Finish under {t} seconds and I’ll admit you’re better.`, win: '…Fine. You’re fast. Don’t let it go to your head. It went to mine.', lose: 'Told you. Apex training. It never really leaves you.' },
+    F: { type: 'fuel', bet: n => `Accountant’s challenge: ${n} credits says you can’t land with {f} kg still in the tank.`, win: 'Fuel efficient! I’m going to put this in a spreadsheet and look at it lovingly.', lose: 'That’s going in the ledger. Under “told you so”.' }
+  };
+  const betToday = () => { try { return JSON.parse(store.get('ds-bet', 'null')); } catch (e) { return null; } };
+  const betSave = b => store.set('ds-bet', JSON.stringify(b));
+  // a bet is offered on the brief of an ordinary mission, at most once a ship day
+  function betOffer(d) {
+    if (!d || d.foodRun || d.race != null || tut) return null;
+    let b = betToday();
+    if (b && b.day === shipDay) return b.mid === d.id && !b.done ? b : null;
+    if (lvHash('bet' + shipDay + d.id) > 0.4) return null;
+    const who = Object.keys(BETTORS).filter(w => crewIn(w));
+    if (!who.length) return null;
+    const w = who[Math.floor(lvHash('betw' + shipDay) * who.length)], B = BETTORS[w];
+    const stake = Math.max(100, Math.min(300, Math.round((d.credits || 300) / 3 / 50) * 50));
+    b = { day: shipDay, mid: d.id, who: w, type: B.type, stake, t: d.stars.time, f: d.stars.fuel, accepted: false, done: false };
+    betSave(b); return b;
+  }
+  const betText = b => BETTORS[b.who].bet(b.stake).replace('{t}', b.t).replace('{f}', b.f);
+  const betGoal = b => b.type === 'soft' ? 'last touchdown under 0.5 m/s' : b.type === 'fast' ? `finish under ${b.t} s` : b.type === 'fuel' ? `finish with ${b.f} kg of fuel or more` : 'no bumpy landings';
+  function betCardHtml(d) {
+    const b = betOffer(d); if (!b) return '';
+    return `<div class="betcard${b.accepted ? ' on' : ''}">${faceTag(b.who, '')}<div><span class="h">${b.accepted ? `Bet on with ${SIGN[b.who]} · ${b.stake} cr` : `${SIGN[b.who]} wants a bet`}</span><p>${esc(b.accepted ? `To win: ${betGoal(b)}.` : betText(b))}</p>
+      ${b.accepted ? '' : `<div class="betbtns"><button class="btn" data-bet="yes" ${credits >= b.stake ? '' : 'disabled'}>Take it · ${b.stake} cr</button><button class="btn ghost" data-bet="no">No thanks</button></div>`}</div></div>`;
+  }
+  function betWire(card) {
+    card.querySelectorAll('[data-bet]').forEach(x => x.addEventListener('click', () => {
+      const b = betToday(); if (!b) return;
+      if (x.dataset.bet === 'yes') { if (credits < b.stake) return; b.accepted = true; sfx.coin(); }
+      else { b.done = true; b.declined = true; sfx.click(); }
+      betSave(b); setMode('brief');
+    }));
+  }
+  // settle it: on landing the mission (won or lost by the terms), or on any failure (lost)
+  function betResolve(ok) {
+    const b = betToday(); if (!b || !b.accepted || b.done || !mission || mission.def.id !== b.mid) return null;
+    const r = mission.result || {}, v = mission.lastV != null ? mission.lastV : 9;
+    const won = !!ok && (b.type === 'soft' ? v < 0.5 : b.type === 'fast' ? flightT <= b.t : b.type === 'fuel' ? lander.fuel >= b.f : !mission.grades.includes('bumpy'));
+    b.done = true; b.won = won; betSave(b);
+    if (won) { credits += b.stake; addHearts(b.who, 10); } else credits = Math.max(0, credits - b.stake);
+    saveCosmetics();
+    if (!won) setTimeout(() => { try { sendText(b.who, BETTORS[b.who].lose); } catch (e) {} }, 2500);
+    return b;
+  }
+  function betEndHtml(ok) {
+    let b = betToday(); if (!b || !b.accepted || !mission || mission.def.id !== b.mid) return '';
+    if (!b.done) b = betResolve(ok) || b;
+    return `<div class="betcard ${b.won ? 'won' : 'lost'}">${faceTag(b.who, '')}<div><span class="h">Bet with ${SIGN[b.who]} · ${b.won ? `won +${b.stake} cr` : `lost −${b.stake} cr`}</span><p>${esc(b.won ? BETTORS[b.who].win : BETTORS[b.who].lose)}</p></div></div>`;
+  }
+  // ---- curveballs: on free flights, dailies and endless runs, a third of sites throw something at you ----
+  let curve = null;
+  function planCurve() {
+    if (tut || mission || match || playMode === 'hotseat' || (race && race.active)) return null;
+    if (rng() > 0.35) return null;
+    const kinds = ['pod', 'gust', 'comet'], k = kinds[Math.floor(rng() * kinds.length)];
+    if (k === 'comet') { if (!meteors.length) meteors = planMeteors(3, 5); return { kind: 'comet', told: false, at: 1.2 }; }
+    if (k === 'gust') return { kind: 'gust', at: rrand(4, 8), dir: rng() < 0.5 ? -1 : 1, told: false };
+    return { kind: 'pod', x: rrand(40, W - 40), y: rrand(H * 0.45, H * 0.7), vx: rrand(-2.5, 2.5), got: false, told: false, at: 1.5 };
+  }
+  function curveStep(dt) {
+    const c = curve; if (!c || mode !== 'flying' || !lander) return;
+    if (!c.told && simT > c.at) {
+      c.told = true; sfx.radio && sfx.radio();
+      showToast(c.kind === 'comet' ? 'JUNO: Comet shower on your approach! Watch the red markers.' : c.kind === 'gust' ? `JUNO: Big gust coming from the ${c.dir < 0 ? 'right' : 'left'}! Brace in 3…` : 'JUNO: A drifting cargo pod! Fly through it for a bonus.', 2600);
+    }
+    if (c.kind === 'pod' && !c.got) {
+      c.x += c.vx * dt; c.y -= 0.6 * dt; if (c.x < 10 || c.x > W - 10) c.vx = -c.vx;
+      if (Math.hypot(lander.x - c.x, lander.y - c.y) < 5) {
+        c.got = true; const cr = Math.round(80 * (world.bonus || 1)); credits += cr; saveCosmetics(); sfx.coin();
+        showToast(`Cargo pod grabbed! +${cr} cr`, 1800);
+      }
+    }
+  }
+  const curveGust = () => curve && curve.kind === 'gust' && simT > curve.at + 3 && simT < curve.at + 5.5 ? curve.dir * Math.max(1.2, world.g * 0.45) : 0;
+  function drawCurve(time) {
+    const c = curve; if (!c) return;
+    if (c.kind === 'pod' && !c.got) {
+      const x = sx(c.x), y = sy(c.y), s = scale * 2, bob = Math.sin(time / 400) * 0.6 * s;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,236,244,.7)'; ctx.lineWidth = Math.max(1, s * 0.25);
+      ctx.beginPath(); ctx.moveTo(x - 2 * s, y - 3 * s + bob); ctx.lineTo(x, y - 0.6 * s + bob); ctx.lineTo(x + 2 * s, y - 3 * s + bob); ctx.stroke();
+      ctx.fillStyle = '#ff9ad5'; ctx.beginPath(); ctx.ellipse(x, y - 3.4 * s + bob, 2.6 * s, 1.2 * s, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#c88a3a'; ctx.fillRect(x - 1.1 * s, y - 0.8 * s + bob, 2.2 * s, 1.8 * s);
+      ctx.fillStyle = '#e8b060'; ctx.fillRect(x - 1.1 * s, y - 0.8 * s + bob, 2.2 * s, 0.4 * s);
+      ctx.strokeStyle = `rgba(255,213,122,${0.35 + 0.3 * Math.sin(time / 200)})`; ctx.lineWidth = Math.max(1, s * 0.3);
+      ctx.beginPath(); ctx.arc(x, y - 1 * s + bob, 5 * s, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (c.kind === 'gust' && simT > c.at && simT < c.at + 5.5) {
+      const live = simT > c.at + 3, a = live ? 0.8 : 0.4 + 0.25 * Math.sin(time / 120);
+      ctx.save(); ctx.strokeStyle = `rgba(200,220,255,${a})`; ctx.lineWidth = Math.max(2, scale * 0.6);
+      for (let i = 0; i < 12; i++) {
+        const span = 120, ph = ((time / (live ? 18 : 45)) + i * 37) % span, wx = lander.x - span / 2 + (c.dir > 0 ? ph : span - ph), wy = lander.y - 24 + i * 4.5;
+        ctx.beginPath(); ctx.moveTo(sx(wx), sy(wy)); ctx.lineTo(sx(wx + c.dir * 9), sy(wy)); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
@@ -25324,6 +25481,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (mission) { drawMissionProps(time); drawPickups(time); drawPods(time); drawSurprises(time); drawGuide(); }
       if (vents.length) drawVents(time);
       if (meteors.length && (mode === 'flying' || mode === 'paused')) drawMeteors(time);
+      if (curve && (mode === 'flying' || mode === 'paused')) drawCurve(time);
       if (mission) { if (mission.def.scanners) drawScanners(time); drawDrops(time); drawRival(time); drawFollow(time); drawIcicles(time); drawDark(time); }
     }
 
@@ -26317,6 +26475,7 @@ details.act > .limits { margin: 0 0 8px; }
     hud.fuelTxt.textContent = `${Math.ceil(L.fuel)} kg`;
     hud.fuelTxt.className = L.fuel > 25 ? '' : L.fuel > 0 ? 'warn' : 'bad';
     frHud();
+    streakHud();
     const hz = world.hazard;
     hud.hazRow.hidden = !(hz === 'heat' || hz === 'spin' || hz === 'storm');
     if (hz === 'heat') {
