@@ -4344,7 +4344,7 @@ details.act > .limits { margin: 0 0 8px; }
     : [{ type: 'land', pad: d.pads.length === 1 ? d.pads[0].id : 'LZ' }];
   const currentGoal = () => { if (!mission) return null; const g = goalsOf(mission.def)[mission.stage]; const rd = mission.redirect; return g && rd && g.pad === rd.from && (g.type === 'land' || g.type === 'drop') ? { ...g, pad: rd.to } : g; };
   const isGoalPad = p => { const g = currentGoal(); return !!g && (g.pad === p.id || (!!g.pads && g.pads.includes(p.id))); };
-  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && (!ship().hauler || mission.def.foodRun) ? (mission.def.foodRun && ship().hauler ? (1 + mission.def.mass) / 2 : (mission.def.mass || 0.8)) : 1) * (copHas('X') ? 1.12 : 1);
+  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && (!ship().hauler || mission.def.foodRun) ? (mission.def.foodRun && ship().hauler ? (1 + mission.def.mass) / 2 : (mission.def.mass || 0.8)) : 1) * (copHas('X') ? 1.12 : 1) * (mission && mission.gusOD > simT ? 1.4 : 1);
   const rotMul = () => mission && mission.carrying && !mission.def.sling && !ship().hauler ? 0.8 : 1;
   // the pause card during a mission: what you're doing now, and how the three stars are going
   function pauseMissionHtml() {
@@ -4605,7 +4605,7 @@ details.act > .limits { margin: 0 0 8px; }
   // Co-pilot: pick a crewmate on the mission card. Each one brings a small perk and chats on the radio.
   const COPILOTS = {
     F: { perk: 'Mission planner', what: 'Time goals for the third star are 15% longer', go: 'Flight plan filed. Checklist complete. Try to stay on schedule.', nice: 'That was textbook. I’m adding it to the textbook.', oops: 'I’m writing that one down. In red.' },
-    G: { perk: 'Steady hands', what: 'Once per flight, if you tip past 60°, Gus snaps Biscuit level', go: 'Strapped in! I brought snacks AND a wrench!', nice: 'BUTTER! I felt nothing! I felt everything! Wow!', oops: 'Ow. My snacks. My snacks are everywhere.', save: 'Whoa whoa whoa! Got her! You’re level! Breathe!' },
+    G: { perk: 'Overdrive kick', what: 'Once per flight, if you’re dropping fast enough to crash, Gus kicks in his Overdrive: it kills most of your fall, then gives you 3 seconds of extra thrust to set her down', go: 'Strapped in! I brought snacks AND a wrench!', nice: 'BUTTER! I felt nothing! I felt everything! Wow!', oops: 'Ow. My snacks. My snacks are everywhere.', save: 'OVERDRIVE! I kept a little one! A safe one! Mostly safe! You’re welcome!' },
     W: { perk: 'Old pilot instincts', what: 'Wind pushes you half as hard', go: 'Lovely day for it, dear. Lean into the wind, not against it.', nice: 'Now that’s a landing. I’d have been proud of that one in my day.', oops: 'We all have those. I had one in 1987 they still talk about.' },
     R: { perk: 'Sponsorship deal', what: '+25% credits from the mission', go: 'Rex Valor, co-pilot. The sponsors are watching. Make it pretty.', nice: 'Did you get that on camera? Tell me someone got that on camera.', oops: 'We’ll fix that one in the edit.' },
     J: { perk: 'Approach guidance', what: 'A dotted guide line to your next stop', go: 'Juno on approach control. I’ll keep you on the line.', nice: 'Clean approach. Logged as perfect. I don’t log many as perfect.', oops: 'Logged. Firmly. That was a firm one.' },
@@ -4778,10 +4778,17 @@ details.act > .limits { margin: 0 0 8px; }
     ctx.save(); ctx.setLineDash([4, 6]); ctx.lineDashOffset = -performance.now() / 60; ctx.strokeStyle = 'rgba(127,214,255,0.45)'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(sx(lander.x), sy(lander.y)); ctx.lineTo(sx(tx), sy(ty)); ctx.stroke(); ctx.restore();
   }
-  // Gus levels you out; Bao finds fuel in his lunchbox
+  // Gus kicks in a burst of Overdrive; Bao finds fuel in his lunchbox
   function copTick() {
     const L = lander;
-    if (copHas('G') && !mission.gusUsed && !L.grounded && Math.abs(L.a) > 60 * Math.PI / 180) { mission.gusUsed = true; L.a = 0; popText('Leveled!', '#8fe3b0', L.x, L.y + 5); copSay('save'); }
+    if (copHas('G') && !mission.gusUsed && !L.grounded) {
+      const alt = L.y - groundAt(L.x);
+      if (alt > 1.5 && alt < 12 && -L.vy > safeVy() + 0.5) {
+        mission.gusUsed = true; L.vy = Math.max(-1.1, L.vy * 0.25); L.vx *= 0.6; mission.gusOD = simT + 3;
+        for (let k = 0; k < 14; k++) emitExhaust();
+        addShake(3); popText('OVERDRIVE!', '#ffb547', L.x, L.y + 5); copSay('save');
+      }
+    }
     if (copHas('H') && !mission.baoUsed && L.fuel <= 0 && !L.grounded) { mission.baoUsed = true; L.fuel = Math.min(L.fuelMax, 40 * tankMul() * ship().tank); popText('+40 kg', '#7fd6ff', L.x, L.y + 5); copSay('save'); }
   }
   // the co-pilot picker on the mission card
