@@ -492,6 +492,35 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .fprow.lux { border-color: #c8a2ff; } .fprow > span:first-child { font-size: 16px; } .qnew-card .fprow b, .fprow b { display: block; color: #e8ebf2; font: 700 11px var(--f-mono); letter-spacing: 0; text-transform: none; } .fprow small { font-size: 9px; color: #8a93ab; }
 .fp { color: #e8ebf2; } .fp i { font-style: normal; } .fp .up { color: #ff6b5e; } .fp .dn { color: #58e0a0; }
 .fb { font: 800 9.5px var(--f-display); letter-spacing: .04em; text-transform: uppercase; padding: 4px 0; border-radius: 5px; border: 1px solid #ffb547; color: #ffb547; background: none; display: flex; flex-direction: column; align-items: center; } .fb small { font: 8.5px var(--f-mono); color: inherit; opacity: .8; text-transform: none; } .fb.s { border-color: #58e0a0; color: #58e0a0; } .fb:disabled { opacity: .3; }
+.zstall.cargo { border-color: #7fd6ff; text-align: left; align-items: stretch; }
+.zstall.cargo > b { text-align: center; }
+.cjobs { display: flex; flex-direction: column; gap: 6px; }
+.cjob { display: grid; grid-template-columns: 26px 1fr auto; gap: 1px 8px; align-items: center; text-align: left; padding: 7px 9px; border: 1px solid #2a3458; border-radius: 8px; background: #0d1229; color: #c9cfdc; font: 400 11px var(--f-mono); cursor: pointer; }
+.cjob.sel { border-color: #ffb547; box-shadow: inset 0 0 0 1px #ffb547; background: #1a1730; }
+.cjob:disabled { opacity: 0.45; cursor: default; }
+.cjob .ci { font-size: 18px; grid-row: span 2; }
+.cjob b { font: 700 12px var(--f-mono); color: #e8ebf2; letter-spacing: 0; text-transform: none; }
+.cjob small { grid-column: 2 / 4; font-size: 10px; color: #6c7690; }
+.cjob .cp { font: 700 12px var(--f-mono); color: #ffb547; text-align: right; }
+.cjob .cp small { display: block; font-weight: 400; font-size: 9px; color: #6c7690; }
+.cslots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cslot { height: 56px; border: 1px dashed #3a4568; border-radius: 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 10px var(--f-mono); color: #6c7690; background: none; }
+.cslot.full { border: 1px solid #7a5a2a; background: linear-gradient(#3a2a18, #2a1d10); color: #ffd9a0; font-size: 18px; cursor: pointer; }
+.cslot small { font-size: 9px; }
+.cslot.lock { opacity: 0.6; }
+.cadd { display: flex; flex-wrap: wrap; gap: 6px; }
+.cadd .ztrade { flex: 1 1 45%; }
+.cstat { display: flex; justify-content: space-between; font: 400 10.5px var(--f-mono); color: #c9cfdc; }
+.cstat b { color: #e8ebf2; font: 700 10.5px var(--f-mono); letter-spacing: 0; text-transform: none; }
+.cbig { font: 700 30px var(--f-display); margin: 0; letter-spacing: 0.03em; }
+.cbig.ok { color: #9fe0b8; } .cbig.part { color: #ffb547; } .cbig.bad { color: #ff6b5e; }
+.ctiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; width: 100%; max-width: 22rem; }
+.ctile { border: 1px solid #2a3458; border-radius: 7px; padding: 5px 2px; text-align: center; background: #0d1229; font-size: 18px; display: flex; flex-direction: column; }
+.ctile small { font-size: 9px; color: #9fe0b8; } .ctile.bad { border-color: #5a2a2a; background: #1a0e14; } .ctile.bad small { color: #ff6b5e; }
+.cface { font-size: 26px; width: 38px; text-align: center; flex: none; }
+.cledger { width: 100%; max-width: 22rem; border-top: 1px solid #1b2340; padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.cback { width: 100%; max-width: 22rem; margin-top: 6px; border: 1px dashed #4a8a5a; border-radius: 8px; padding: 8px 10px; background: #0c1a18; font: 400 11px var(--f-mono); line-height: 1.45; text-align: left; }
+.cback b { color: #9fe0b8; } .cback .btns { margin-top: 6px; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -1426,6 +1455,7 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="row"><dt>ATT</dt><dd id="ang">0°</dd></div>
       <div class="row" id="windRow"><dt>WIND</dt><dd id="wind">0.0</dd></div>
       <div class="row" id="hazRow" hidden><dt id="hazLbl">SUN</dt><dd id="haz">—</dd></div>
+      <div class="row" id="cargoRow" hidden><dt>CARGO</dt><dd id="cargoTxt">—</dd></div>
       <div class="row"><dt>FUEL</dt><dd id="fuelTxt">100 kg</dd></div>
       <div class="fuel"><i id="fuelBar"></i></div>
     </dl>
@@ -1747,7 +1777,7 @@ details.act > .limits { margin: 0 0 8px; }
   function safeVy() { return SAFE_VY + STRUT_BONUS[upgLevel('struts')] + 0.3 * perk('struts') + ship().legs + (mission && mission.cop === 'O' ? 0.3 : 0); }
   function safeVx() { return SAFE_VX + 0.4 * perk('feet'); }
   function safeAng() { return SAFE_ANG + 4 * perk('steady'); }
-  const burnMul = () => (1 - 0.08 * upgLevel('thrust')) * (1 - 0.1 * perk('engine')) * ship().burn * (mission && mission.cop === 'N' ? 0.85 : 1);
+  const burnMul = () => (1 - 0.08 * upgLevel('thrust')) * (1 - 0.1 * perk('engine')) * ship().burn * (mission && mission.cop === 'N' ? 0.85 : 1) * (mission && mission.carrying && mission.def.foodRun ? 1 + 0.05 * (mission.def.crates || 0) : 1);
   const tankMul = () => 1 + 0.1 * upgLevel('tank');
   let hangarSel = { kind: 'hull', id: 'standard' };
   // ---- The fleet: three landers that fly differently. Each one keeps its own paint, flame and flag. ----
@@ -4254,7 +4284,7 @@ details.act > .limits { margin: 0 0 8px; }
     : [{ type: 'land', pad: d.pads.length === 1 ? d.pads[0].id : 'LZ' }];
   const currentGoal = () => { if (!mission) return null; const g = goalsOf(mission.def)[mission.stage]; const rd = mission.redirect; return g && rd && g.pad === rd.from && (g.type === 'land' || g.type === 'drop') ? { ...g, pad: rd.to } : g; };
   const isGoalPad = p => { const g = currentGoal(); return !!g && (g.pad === p.id || (!!g.pads && g.pads.includes(p.id))); };
-  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && !ship().hauler ? (mission.def.mass || 0.8) : 1) * (mission && mission.cop === 'X' ? 1.12 : 1);
+  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && (!ship().hauler || mission.def.foodRun) ? (mission.def.foodRun && ship().hauler ? (1 + mission.def.mass) / 2 : (mission.def.mass || 0.8)) : 1) * (mission && mission.cop === 'X' ? 1.12 : 1);
   const rotMul = () => mission && mission.carrying && !mission.def.sling && !ship().hauler ? 0.8 : 1;
   // the pause card during a mission: what you're doing now, and how the three stars are going
   function pauseMissionHtml() {
@@ -4932,14 +4962,15 @@ details.act > .limits { margin: 0 0 8px; }
     const idx = ALL[missionSel] && ALL[missionSel].id === d.id ? missionSel : ALL.findIndex(m => m.id === d.id);
     const chips = [`${w.g.toFixed(2)} m/s²`, `${d.fuel} kg fuel`];
     if (d.timeLimit) chips.push(`⏱ ${d.timeLimit} s`);
-    if (d.legs) chips.push(`${d.legs.length} stops`);
+    if (d.legs) chips.push(`${d.legs.length} stop${d.legs.length === 1 ? '' : 's'}`);
+    if (d.foodRun) chips.push(`📦 ${d.crates} crate${d.crates === 1 ? '' : 's'} · +${Math.round((1 / d.mass - 1) * 100)}% mass`);
     const el = document.createElement('div');
     el.className = 'icard';
     el.innerHTML = `<div class="icard-band">
-        <span class="icard-eye">${idx >= 0 ? missionLabel(idx) : 'Mission'} · ${w.name}</span>
+        <span class="icard-eye">${d.foodRun ? 'Food run' : idx >= 0 ? missionLabel(idx) : 'Mission'} · ${w.name}</span>
         <h2 class="icard-name">${d.name}</h2>
         <span class="icard-job">${d.label || KIND_LABEL[d.kind] || ''}</span>
-        <p class="icard-twist"><b>Twist</b>${twistFor(d, w)}</p>
+        <p class="icard-twist"><b>Twist</b>${d.foodRun ? 'Heavy crates. Brake early, land soft and level.' : twistFor(d, w)}</p>
         <span class="icard-chips">${chips.map(c => `<i>${c}</i>`).join('')}</span>
         <span class="icard-skip">Tap to fly</span>
       </div>`;
@@ -4992,6 +5023,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const vf = +store.get('ds-vendFuel', '0'); if (vf && !ghostRun) { lander.fuel += vf; if (lander.fuel > lander.fuelMax) lander.fuelMax = lander.fuel; store.set('ds-vendFuel', '0'); popText(`⚡ +${vf} kg Rocket Fuel`, '#ffd36a', lander.x, lander.y + 10, true); } }
     lander.cat = !!d.comfort;
     lander.sling = null;
+    if (d.foodRun && !ghostRun) { try { frLaunch(); const fa = frActive(); if (fa && fa.job.kind === 'deliver') { mission.carrying = 'cargo'; lander.cargo = false; } } catch (e) { console.error(e); } }
     rng = Math.random;
     const card = introPending && !ghostRun; introPending = false;
     if (card) { setMode('flying'); showIntroCard(d); return; }
@@ -5343,6 +5375,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (pad.move && pad.parkT == null) { pad.parkT = simT; updateMovers(); }
     sfx.thud();
     const d = mission.def;
+    if (d.foodRun) { mission.frV = vy; mission.frA = Math.abs(ang); }
     if (mission.carrying === 'cargo' && d.fragile && vy > d.fragile + (copHas('S') ? 0.3 : 0)) {
       spawnDust(L.x, groundAt(L.x), 24, 1.4); addShake(5);
       failMission(`the crate cracked: touched down at ${vy.toFixed(1)} m/s (fragile limit ${d.fragile.toFixed(1)})`, ['G', 'My spa crate! The cucumber water! The ambience!']);
@@ -5393,6 +5426,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (mission.def.legs) afterGoal(g, padUnder()); else cpHere(padUnder());
   }
   function completeMission(pad) {
+    if (mission.def.foodRun) { frLanded(pad); return; }
     const d = mission.def, t = flightT, fuel = lander.fuel;
     const met = [true, fuel >= d.stars.fuel * (copHas('V') ? 0.8 : 1), t <= d.stars.time * (copHas('F') ? (questDone('q-dottie') ? 1.25 : 1.15) : copHas('Q') ? 1.25 : 1)];
     const starsWon = met.filter(Boolean).length;
@@ -6833,7 +6867,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (world.dark) steps.push('It’s dark out here. Your landing light shows the ground right below you, and pad beacons shine through');
       if (world.hazard === 'spin') steps.push('Vesta’s spin pushes you away from the middle, harder near the edges');
       if (d.legs) steps.push('One flight, several stops: fuel carries over. Crash after a stop and you can retry from the last stop you reached');
-      html = `<span class="eyebrow">${missionLabel(missionSel)}${d.side ? '' : ` of ${MISSIONS.length}`} · ${world.name} · ${d.label || KIND_LABEL[d.kind]}</span>
+      if (d.foodRun) html = frBriefHtml(); else html = `<span class="eyebrow">${missionLabel(missionSel)}${d.side ? '' : ` of ${MISSIONS.length}`} · ${world.name} · ${d.label || KIND_LABEL[d.kind]}</span>
         <h1 class="good">${d.name}</h1>
         <p>${d.brief}</p>
         <ol class="goals">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
@@ -6855,7 +6889,7 @@ details.act > .limits { margin: 0 0 8px; }
       const r = mission.result, d = mission.def;
       const resting = r.ok && !d.side && missionSel + 1 < MISSIONS.length && restLocked(missionSel + 1);
       const hasNext = r.ok && !d.side && missionSel + 1 < MISSIONS.length && !resting;
-      if (r.ok) {
+      if (d.foodRun) { html = frEndHtml(r); } else if (r.ok) {
         const fresh = r.stars - r.prev;
         html = `<span class="eyebrow">${missionLabel(missionSel)} · ${d.name}</span>
           <h1 class="good">Mission complete</h1>
@@ -6910,7 +6944,7 @@ details.act > .limits { margin: 0 0 8px; }
         ${pm}
         <div class="btns">
           <button class="btn" id="go">Resume</button>
-          ${pm ? `${mission.cp ? '<button class="btn ghost" id="retryStop">Retry from last stop</button>' : ''}<button class="btn ghost" id="restartBtn">Restart</button>` : ''}
+          ${pm && !mission.def.foodRun ? `${mission.cp ? '<button class="btn ghost" id="retryStop">Retry from last stop</button>' : ''}<button class="btn ghost" id="restartBtn">Restart</button>` : ''}
           <button class="btn ghost" id="pick">Quit to the ship</button>
         </div>
         <p class="keys-hint limits"><kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>`;
@@ -7028,6 +7062,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (copBs.length) { paintFaces(card); copBs.forEach(b => b.addEventListener('click', () => { copilot = b.dataset.cop; store.set('ds-copilot', copilot); sfx.click(); setMode('brief'); const nb = card.querySelector(`[data-cop="${copilot}"]`); if (nb) nb.focus({ preventScroll: true }); })); }
     const rsm = $('restartM');
     if (rsm) rsm.addEventListener('click', () => startMission(null));
+    if (mission && mission.def.foodRun && (m === 'missionEnd' || m === 'brief')) { try { frWireEnd(card); } catch (e) { console.error(e); } }
     const nx = $('next');
     if (nx) nx.addEventListener('click', () => openMission(missionSel + 1));
     const ep = $('epilogue');
@@ -11312,7 +11347,7 @@ details.act > .limits { margin: 0 0 8px; }
       ${gdn ? '<div class="gpanel" id="gardenPanel" aria-live="polite"></div>' : ''}${gal ? '<div class="gpanel" id="galleyPanel" aria-live="polite"></div>' : ''}${eng ? '<div class="gpanel" id="enginePanel"></div>' : ''}${lift ? '<div class="gpanel" id="liftPanel" aria-live="polite"></div>' : ''}
       <div class="btns">
         ${kind === 'bridge' ? '<button class="btn" id="shipMissions">Flight deck</button>' : ''}
-        ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button>' : ''}
+        ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button><button class="btn ghost" id="shipCargo">📦 Cargo board</button>' : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
@@ -11323,6 +11358,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const sa = $('shipAshore'); if (sa) sa.addEventListener('click', () => { sfx.click(); openShore(mapShore(shipAt())); }); }
     { const gm = $('ganyMapBtn'); if (gm) gm.addEventListener('click', () => { sfx.click(); openGanyMap(); }); }
     { const sm = $('shipMap'); if (sm) sm.addEventListener('click', () => { sfx.click(); mapSel = null; setMode('sysmap'); }); }
+    { const sc = $('shipCargo'); if (sc) sc.addEventListener('click', () => { sfx.click(); openCargoBoard(); }); }
     const smb = $('shipMissions'); if (smb) smb.addEventListener('click', () => { sfx.click(); flightsFrom = 'bridge'; setMode('flights'); });
     const cv = $('shipCv'), from = walkEnter; walkEnter = null;
     let start;
@@ -14561,7 +14597,7 @@ details.act > .limits { margin: 0 0 8px; }
   function emergAfterMission(d) {
     store.set('ds-emergCount', String(emergCount() + 1));
     if (emergActive()) return;
-    if (d.race != null || d.smuggle) return;   // race days and Sprocket's runs are never interrupted
+    if (d.race != null || d.smuggle || d.foodRun) return;   // race days and Sprocket's runs are never interrupted
     if (d.id === 'dead-air' && !evaDone('eva-hull')) { emergStart('hull', 'eva-hull', 'after'); return; }
     if (d.id === 'the-overdrive' && !evaDone('eva-cargo')) { emergStart('cargo', 'eva-cargo', 'after'); return; }
     if (!emergEligible() || emergCount() - +store.get('ds-emergLast', '-9') < 3) return;
@@ -14569,7 +14605,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   // heading out: a smaller chance it happens right as you try to launch
   function emergBeforeMission(d) {
-    if (d && (d.race != null || d.smuggle)) return false;
+    if (d && (d.race != null || d.smuggle || d.foodRun)) return false;
     if (emergActive() || !emergEligible() || emergCount() - +store.get('ds-emergLast', '-9') < 3) return false;
     if (Math.random() >= 0.07) return false;
     const kind = emergPickKind();
@@ -22668,14 +22704,14 @@ details.act > .limits { margin: 0 0 8px; }
   if (!store.get('ds-daySnap', '')) setTimeout(() => { try { mrSnap(); } catch (e) {} }, 0);
   // ==== Food: the crew eats every day. Grow it, buy it, sell it, and Bao turns it into dinner ====
   const FOOD_SEEDS = [
-    { id: 'potato', name: 'Potatoes', icon: '🥔', cost: 20, grow: 6, meals: 4, cat: 'staple', food: true, leaf: '#4a8a48', fruit: '#c8a070', dish: 'roast potatoes' },
-    { id: 'wheat', name: 'Mars wheat', icon: '🌾', cost: 25, grow: 8, meals: 5, cat: 'staple', food: true, leaf: '#8aa848', fruit: '#e8c860', dish: 'Mars-wheat bread' },
-    { id: 'tomato', name: 'Tomatoes', icon: '🍅', cost: 20, grow: 4, meals: 3, cat: 'veg', food: true, leaf: '#3f8a48', fruit: '#e0503a', dish: 'tomato' },
-    { id: 'greens', name: 'Greens', icon: '🥬', cost: 10, grow: 3, meals: 2, cat: 'veg', food: true, leaf: '#58b860', fruit: '#9fe08a', dish: 'greens' },
-    { id: 'beans', name: 'Beans', icon: '🫘', cost: 20, grow: 5, meals: 3, cat: 'protein', food: true, leaf: '#3a7a40', fruit: '#a8523a', dish: 'bean' },
-    { id: 'chilli', name: 'Chillies', icon: '🌶️', cost: 15, grow: 4, meals: 2, cat: 'spice', food: true, leaf: '#3a8a40', fruit: '#ff3b2a', dish: 'chilli' },
-    { id: 'mushroom', name: 'Mushrooms', icon: '🍄', cost: 20, grow: 3, meals: 3, cat: 'protein', food: true, cellar: true, leaf: '#c8b8a0', fruit: '#e8dcc8', dish: 'mushroom' },
-    { id: 'kelp', name: 'Ice-kelp', icon: '🌊', cost: 25, grow: 4, meals: 3, cat: 'veg', food: true, gany: true, leaf: '#3a8a9a', fruit: '#7fd6e8', dish: 'ice-kelp' }
+    { id: 'potato', name: 'Potatoes', icon: '🥔', cost: 14, grow: 6, meals: 3, cat: 'staple', food: true, leaf: '#4a8a48', fruit: '#c8a070', dish: 'roast potatoes' },
+    { id: 'wheat', name: 'Mars wheat', icon: '🌾', cost: 18, grow: 8, meals: 4, cat: 'staple', food: true, leaf: '#8aa848', fruit: '#e8c860', dish: 'Mars-wheat bread' },
+    { id: 'tomato', name: 'Tomatoes', icon: '🍅', cost: 12, grow: 4, meals: 2, cat: 'veg', food: true, leaf: '#3f8a48', fruit: '#e0503a', dish: 'tomato' },
+    { id: 'greens', name: 'Greens', icon: '🥬', cost: 8, grow: 3, meals: 2, cat: 'veg', food: true, leaf: '#58b860', fruit: '#9fe08a', dish: 'greens' },
+    { id: 'beans', name: 'Beans', icon: '🫘', cost: 12, grow: 5, meals: 2, cat: 'protein', food: true, leaf: '#3a7a40', fruit: '#a8523a', dish: 'bean' },
+    { id: 'chilli', name: 'Chillies', icon: '🌶️', cost: 8, grow: 4, meals: 2, cat: 'spice', food: true, leaf: '#3a8a40', fruit: '#ff3b2a', dish: 'chilli' },
+    { id: 'mushroom', name: 'Mushrooms', icon: '🍄', cost: 10, grow: 4, meals: 2, cat: 'protein', food: true, cellar: true, leaf: '#c8b8a0', fruit: '#e8dcc8', dish: 'mushroom' },
+    { id: 'kelp', name: 'Ice-kelp', icon: '🌊', cost: 14, grow: 4, meals: 2, cat: 'veg', food: true, gany: true, leaf: '#3a8a9a', fruit: '#7fd6e8', dish: 'ice-kelp' }
   ];
   SEEDS.push(...FOOD_SEEDS);
   SEEDS.forEach(s => { if (!s.food) s.cat = 'lux'; });
@@ -22687,6 +22723,8 @@ details.act > .limits { margin: 0 0 8px; }
     { x: 8, y: 140, w: 30, kind: 'cellar', proj: 'cellar' }, { x: 218, y: 140, w: 30, kind: 'cellar', proj: 'cellar' }];
   while (garden.beds.length < 6 + EXTRA_BEDS.length) garden.beds.push(null);
   if (!garden.pantry) garden.pantry = {};
+  // Bao's opening stock, so the first nights aren't RationBars
+  if (store.get('ds-pantryStart', '') !== '1') { store.set('ds-pantryStart', '1'); for (const [k, v] of Object.entries({ wheat: 12, potato: 8, greens: 8, beans: 8, chilli: 2 })) garden.pantry[k] = (garden.pantry[k] || 0) + v; saveGarden(); }
   const bedOpen = i => i < 6 || projDone(EXTRA_BEDS[i - 6].proj);
   const bedKind = i => i < 6 ? 'planter' : EXTRA_BEDS[i - 6].kind;
   const seedOk = (s, i) => (s.cellar ? bedKind(i) === 'cellar' : bedKind(i) !== 'cellar') && (!s.gany || ALL.some(d => d.world === 'ganymede' && (missionStars[d.id] || 0) > 0));
@@ -22734,6 +22772,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function foodOvernight() {
     const notes = [];
+    try { frTidy(); } catch (e) { console.error(e); }
     // the supply crate, every fourth day
     if (store.get('ds-crate', '0') === '1' && shipDay % 4 === 0) {
       if (credits >= CRATE.cost) { credits -= CRATE.cost; saveCosmetics(); let got = 0; for (const [id, n] of Object.entries(CRATE.items)) got += pantryAdd(id, n); notes.push(`📦 Juno’s supply crate arrived: ${got} meals, ${CRATE.cost} cr.`); }
@@ -22757,8 +22796,8 @@ details.act > .limits { margin: 0 0 8px; }
     store.set('ds-lastDinner', JSON.stringify({ day: shipDay, tier, dish, n: plan.n, cost, notes }));
   }
   const lastDinner = () => { try { return JSON.parse(store.get('ds-lastDinner', 'null')); } catch (e) { return null; } };
-  const RATION_PRICE = 20;
-  const CRATE = { cost: 300, items: { wheat: 14, potato: 6, greens: 8, beans: 10, chilli: 2 } };
+  const RATION_PRICE = 25;
+  const CRATE = { cost: 420, items: { wheat: 14, potato: 6, greens: 8, beans: 10, chilli: 2 } };
   // Bao asks for something specific now and then
   function baoAsk() {
     let a = null; try { a = JSON.parse(store.get('ds-baoAsk', 'null')); } catch (e) {}
@@ -22766,7 +22805,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (!baoMet()) return null;
     const pool = ['chilli', 'tomato', 'beans', 'mushroom', 'wheat', 'potato'].filter(id => id !== 'mushroom' || projDone('cellar'));
     const id = pool[(shipDay * 7) % pool.length];
-    a = { id, n: id === 'chilli' ? 3 : 6, due: shipDay + 3, reward: 150, done: false };
+    a = { id, n: id === 'chilli' ? 3 : 6, due: shipDay + 3, reward: 100, done: false };
     store.set('ds-baoAsk', JSON.stringify(a)); return a;
   }
   // ---- the galley's pantry panel ----
@@ -22793,9 +22832,9 @@ details.act > .limits { margin: 0 0 8px; }
     const cr = box.querySelector('[data-crate]'); if (cr) cr.addEventListener('click', () => { const on = store.get('ds-crate', '0') === '1'; store.set('ds-crate', on ? '0' : '1'); sfx.click(); shipSay('J', on ? 'Order cancelled. The crate will be lonely.' : 'Standing order filed. Every four days, a crate. I’ll take the credits when it lands.'); renderGalleyPanel(); });
   }
   // ---- Bev's food stall on Mars: prices change every morning ----
-  const STALL = [['wheat', 5], ['potato', 6], ['greens', 6], ['tomato', 11], ['beans', 9], ['chilli', 6]];
+  const STALL = [['wheat', 8], ['potato', 9], ['greens', 9], ['tomato', 15], ['beans', 13], ['chilli', 10]];
   const SELL_LUX = [['coffee', 30], ['tea', 22], ['choc', 36], ['flowers', 26]];
-  const priceOn = (id, base, day) => Math.max(2, Math.round(base * (0.6 + 0.8 * lvHash('price' + id + day))));
+  const priceOn = (id, base, day) => Math.max(2, Math.round(base * (0.7 + 0.6 * lvHash(day + '·price·' + id + '·' + day))));
   function openFoodStall(msg) {
     let el = $('foodStall');
     if (!el) { el = document.createElement('div'); el.id = 'foodStall'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bev’s food stall'); document.body.appendChild(el); }
@@ -22803,7 +22842,7 @@ details.act > .limits { margin: 0 0 8px; }
     const room = PANTRY_CAP - pantryTotal();
     el.innerHTML = `<div class="qnew-card zstall food"><span class="eyebrow">Rust Market · Bev’s food stall</span><b>Today’s prices</b>
       <p class="zsay" aria-live="polite">${esc(msg || 'Prices change every morning, love. Buy when it’s cheap, sell when it isn’t. Ten meals a crate.')}</p>
-      <div class="fprices">${STALL.map(([id, base]) => { const s = FOOD_SEEDS.find(x => x.id === id), p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1), have = garden.pantry[id] || 0, sell = Math.round(p * 0.6);
+      <div class="fprices">${STALL.map(([id, base]) => { const s = FOOD_SEEDS.find(x => x.id === id), p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1), have = garden.pantry[id] || 0, sell = Math.round(p * 0.5);
         return `<div class="fprow"><span>${s.icon}</span><span><b>${s.name}</b><small>${catTag(s.cat)}you have ${have}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><button class="fb" data-buy="${id}"${credits < p * 10 || room < 10 ? ' disabled' : ''}>Buy 10<small>${p * 10} cr</small></button><button class="fb s" data-sell="${id}"${have < 10 ? ' disabled' : ''}>Sell 10<small>+${sell * 10}</small></button></div>`; }).join('')}
         ${SELL_LUX.filter(([id]) => garden.basket[id]).map(([id, base]) => { const p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1);
         return `<div class="fprow lux"><span>${giftIcon(id)}</span><span><b>Your ${esc(giftName(id).toLowerCase())}</b><small>${catTag('lux')}in your basket: ${garden.basket[id]}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><span></span><button class="fb s" data-lux="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('')}</div>
@@ -22811,7 +22850,7 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="btns"><button class="btn ghost" id="fsBye">Done</button></div></div>`;
     el.hidden = false;
     el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.buy, base = STALL.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (credits < p * 10) return; const got = pantryAdd(id, 10); if (!got) return; credits -= p * got; saveCosmetics(); sfx.coin(); openFoodStall(`${got} meals of ${FOOD_SEEDS.find(s => s.id === id).name.toLowerCase()}, boxed and sent up to the ship. Bev winks.`); }));
-    el.querySelectorAll('[data-sell]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.sell, base = STALL.find(x => x[0] === id)[1], p = Math.round(priceOn(id, base, shipDay) * 0.6); if ((garden.pantry[id] || 0) < 10) return; pantryTake(id, 10); credits += p * 10; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev takes ten. “${p * 10} credits. Pleasure doing business, pilot.”`); }));
+    el.querySelectorAll('[data-sell]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.sell, base = STALL.find(x => x[0] === id)[1], p = Math.round(priceOn(id, base, shipDay) * 0.5); if ((garden.pantry[id] || 0) < 10) return; pantryTake(id, 10); credits += p * 10; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev takes ten. “${p * 10} credits. Pleasure doing business, pilot.”`); }));
     el.querySelectorAll('[data-lux]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.lux, base = SELL_LUX.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (!garden.basket[id]) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; credits += p; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev sniffs it. “Homegrown. Lovely.” +${p} cr.`); }));
     $('fsBye').addEventListener('click', () => { sfx.click(); el.hidden = true; });
   }
@@ -22865,6 +22904,287 @@ details.act > .limits { margin: 0 0 8px; }
     { p: 'HG', when: () => ['thin', 'empty', 'rations'].includes((lastDinner() || {}).tier), l: [['G', 'Bao, is there anything to eat?'], ['H', 'There is a potato.'], ['G', 'Just one?'], ['H', 'It’s for the soup. The soup is also the potato.']] },
     { p: 'HF', when: () => daysOfFood() < 3, l: [['H', 'Dottie, we need to talk about the pantry.'], ['F', 'How bad?'], ['H', 'I’ve started naming the potatoes.'], ['F', '…That bad.']] },
     { p: '**', when: () => (lastDinner() || {}).tier === 'feast', l: [['A', 'Did you have seconds last night?'], ['B', 'Thirds.'], ['A', 'Bao’s a genius.'], ['B', 'Don’t tell him. He’ll get louder.']] });
+  // ==== Food runs: Juno's cargo board. Fly crates of food to hungry colonies, or cheap crops home ====
+  const COLONIES = [
+    { id: 'tharsis', name: 'Tharsis Dig', world: 'mars', icon: '🏜️', cat: 'staple', pay: 12, pad: 14, wind: 1.3, who: 'Foreman Okafor', blurb: 'tight pad, crosswind',
+      ok: ['Every crate in one piece. The lads are going to cry. I might cry. Don’t look at me.', 'That’s dinner for a week. You’re alright, pilot. For a flyer.'],
+      part: ['Half a pad covered in potato. Honestly? The lads will eat it off the pad. Thank you, pilot.', 'Some of it made it. The rest is now part of Mars. Mars says thanks too.'],
+      fail: ['Bloody hell. That was our dinner. That was our ENTIRE dinner.', 'We watched it come down from the canteen window. Nobody’s saying anything. It’s worse than shouting.'] },
+    { id: 'tranq', name: 'Tranquility Canteen', world: 'moon', icon: '🌕', cat: 'any', pay: 11, pad: 18, wind: 1, who: 'Cook Delphine', blurb: 'wide pad, easy gravity',
+      ok: ['Ooh, lovely and gentle. Not a dent. I’m putting you on the staff discount. We don’t have one. I’ll invent one.', 'Perfect. I can make forty soups out of this. Forty slightly different soups.'],
+      part: ['One of them split. I’ll call it “rustic”. Everyone loves rustic.', 'A little bruised, but so are we all, darling.'],
+      fail: ['Oh no. Oh, my soups. My poor future soups.', 'I saw the dust cloud from here. I already know. Don’t tell me.'] },
+    { id: 'europa', name: 'Europa Ice Camp', world: 'europa', icon: '🧊', cat: 'veg', pay: 14, pad: 13, wind: 1, who: 'Dr. Halvorsen', blurb: 'small pad on the ice',
+      ok: ['Fresh vegetables. On Europa. I’m going to sit next to a tomato for a while and think about the sun.', 'The team is scurvy-free for another month. Medically speaking, you’re a hero.'],
+      part: ['A cracked crate is still a crate of salad. Mostly. We’ll scrape.', 'Some survived. The ice has the rest. The ice is always hungry.'],
+      fail: ['That’s… a long way down to the ice. And nothing came back up.', 'I’m recording this as a medical emergency. The emergency is that I wanted a carrot.'] },
+    { id: 'io', name: 'Io Sulphur Works', world: 'io', icon: '🌋', cat: 'protein', pay: 15, pad: 12, wind: 1, who: 'Shift boss Rana', blurb: 'tiny pad, smells like eggs',
+      ok: ['Beans! Real beans! It smells like eggs here all day, so we might as well have something to blame it on.', 'Not a scratch. My crew owes you a drink. We only have sulphur water. It’s the thought.'],
+      part: ['Bit of a hard landing. The beans don’t mind. Beans are tough. Like us.', 'We’ll take what’s left. Then we’ll take the crate too. It’s good wood.'],
+      fail: ['That was a lot of protein, pilot. That was all of it.', 'Damn it. Right. Ration bars again. Somebody tell the volcano.'] },
+    { id: 'titan', name: 'Titan Rig 7', world: 'titan', icon: '🛢️', cat: 'any', pay: 11, pad: 15, wind: 1.2, who: 'Roughneck Pike', blurb: 'thick air, gusty',
+      ok: ['Didn’t even spill the gravy. And there wasn’t any gravy. That’s how smooth it was.', 'You fly like my nan drove. Slow and terrifying and nobody ever got hurt.'],
+      part: ['Crate four exploded like a piñata. The lads cheered, to be fair.', 'Most of it, then. I’ll take most of it.'],
+      fail: ['Saw it hit. Felt it hit. I’m going to remember that sound.', 'Hell of a fireball, pilot. Shame it was our lunch.'] }
+  ];
+  const FARMS = [
+    { id: 'bevfarm', name: 'Bev’s farm', world: 'mars', icon: '🌾', crop: 'potato', cost: 5, pad: 16, blurb: 'Bulk potatoes, half Bev’s stall price' },
+    { id: 'kelpbeds', name: 'Ganymede kelp beds', world: 'ganymede', icon: '🌊', crop: 'kelp', cost: 6, pad: 14, blurb: 'Ice-kelp straight off the line' },
+    { id: 'titangh', name: 'Titan greenhouse', world: 'titan', icon: '🫘', crop: 'beans', cost: 6, pad: 15, blurb: 'Surplus beans, slightly smug about it' }
+  ];
+  // what a colony has going spare for the trip home
+  const FR_SPARE = { tharsis: 'chilli', tranq: 'greens', europa: 'kelp', io: 'beans', titan: 'potato' };
+  const FR_DEF = { id: 'food-run', name: 'Food run', side: true, foodRun: true, giver: 'J', world: 'mars', kind: 'cargo', label: 'Food run', cargoName: 'food crate', noSurprise: true,
+    fuel: 300, credits: 0, mass: 0.8, crates: 0, stars: { fuel: 0, time: 999 }, spawn: { x: 24, y: 100, vx: 0 }, ground: [[0, 30], [240, 30]], pads: [{ id: 'DROP', x1: 180, x2: 196, y: 30 }],
+    legs: [{ name: 'Land the crates', goals: [{ type: 'land', pad: 'DROP' }] }], brief: '', pitch: '' };
+  ALL.push(FR_DEF);
+  const FR_IDX = ALL.length - 1;
+  const frWorldOk = w => w === 'mars' || w === 'moon' || stats.worlds.includes(w);
+  const frTrustAll = () => { try { return JSON.parse(store.get('ds-colTrust', '{}')) || {}; } catch (e) { return {}; } };
+  const frTrust = id => Math.max(0, Math.min(3, frTrustAll()[id] || 0));
+  const frSetTrust = (id, v) => { const t = frTrustAll(); t[id] = Math.max(0, Math.min(3, v)); store.set('ds-colTrust', JSON.stringify(t)); };
+  const frStars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const frMaxCrates = id => Math.min(4, 2 + frTrust(id));
+  const frActive = () => { try { return JSON.parse(store.get('ds-frActive', 'null')); } catch (e) { return null; } };
+  const frSave = a => store.set('ds-frActive', a ? JSON.stringify(a) : '');
+  const frFuel = w => { const f = ALL.filter(d => d.world === w && d.fuel && !d.foodRun).map(d => d.fuel).sort((a, b) => a - b); return f.length ? f[Math.floor(f.length / 2)] : 300; };
+  const frSeed = s => FOOD_SEEDS.find(x => x.id === s);
+  function cargoBoard() {
+    let b = null; try { b = JSON.parse(store.get('ds-cargo', 'null')); } catch (e) {}
+    if (b && b.day === shipDay && Array.isArray(b.jobs)) return b;
+    const r = mulberry32(hashStr('cargo:' + shipDay));
+    const cols = COLONIES.filter(c => frWorldOk(c.world)), farms = FARMS.filter(f => frWorldOk(f.world));
+    const jobs = [];
+    for (let k = 0; k < 2 && cols.length; k++) {
+      const c = cols.splice(Math.floor(r() * cols.length), 1)[0];
+      jobs.push({ id: 'd' + k, kind: 'deliver', col: c.id, need: 20 + 10 * Math.floor(r() * 3), pay: Math.round(c.pay * (0.9 + 0.25 * r())), seed: Math.floor(r() * 1e9) });
+    }
+    if (farms.length) { const f = farms[Math.floor(r() * farms.length)]; jobs.push({ id: 'p0', kind: 'pickup', farm: f.id, need: 20 + 10 * Math.floor(r() * 3), pay: f.cost, seed: Math.floor(r() * 1e9) }); }
+    b = { day: shipDay, jobs, done: [] };
+    store.set('ds-cargo', JSON.stringify(b));
+    return b;
+  }
+  const frJobPlace = j => j.kind === 'deliver' ? COLONIES.find(c => c.id === j.col) : FARMS.find(f => f.id === j.farm);
+  // build the flight for a job: terrain, pads, legs and how heavy the lander is
+  function frSetup(j, n) {
+    const P = frJobPlace(j), r = mulberry32(j.seed), deliver = j.kind === 'deliver';
+    const ground = [], ridgeH = 58 + Math.floor(r() * 22);
+    for (let x = 0; x <= 240; x += 12) {
+      const mid = x >= 84 && x <= 144, edge = x === 72 || x === 156;
+      ground.push([x, Math.round(mid ? ridgeH - Math.abs(x - 114) * 0.25 + r() * 8 : edge ? 44 + r() * 10 : 26 + r() * 18)]);
+    }
+    const padW = P.pad, padY = 28 + Math.floor(r() * 14);
+    let pads, legs, spawn;
+    if (deliver) {
+      const x1 = 172 + Math.floor(r() * (226 - 172 - padW));
+      pads = [{ id: 'DROP', x1, x2: x1 + padW, y: padY }];
+      legs = [{ name: `Land the crates at ${P.name}`, goals: [{ type: 'land', pad: 'DROP' }] }];
+      spawn = { x: 24, y: 104, vx: 0 };
+    } else {
+      pads = [{ id: 'FARM', x1: 14, x2: 14 + padW, y: 30 }, { id: 'HOME', x1: 200, x2: 200 + 16, y: padY }];
+      legs = [{ name: `Load the crates at ${P.name}`, goals: [{ type: 'pickup', pad: 'FARM', what: 'cargo' }] },
+        { name: 'Fly them home to HOME', say: 'JUNO: Heavy now. Brake early, land soft. The crates don’t care how good your excuse is.', goals: [{ type: 'land', pad: 'HOME' }] }];
+      spawn = { x: 120, y: 112, vx: 0 };
+    }
+    Object.assign(FR_DEF, {
+      world: P.world, name: deliver ? `${P.name} food run` : `${P.name} pickup`, fuel: frFuel(P.world), mass: 1 - 0.085 * n, crates: n, windMul: P.wind || 1,
+      ground, pads, legs, spawn, frJob: j.id, _lg: null, cargoName: n === 1 ? 'food crate' : 'food crates',
+      brief: deliver ? `${n} crate${n === 1 ? '' : 's'} of food for ${P.name} on ${worldName(P.world)}. ${P.who} is waiting at DROP (${P.blurb}).` : `Land at FARM, load ${n} crates of ${frSeed(P.crop).name.toLowerCase()} from ${P.name}, and fly them home to HOME.`,
+      briefSteps: deliver ? [legs[0].name] : legs.map(l => l.name)
+    });
+  }
+  // the crates come off your pantry (or your credits) when you actually launch
+  function frLaunch() {
+    const a = frActive(); if (!a || a.loaded) return;
+    const j = a.job, P = frJobPlace(j);
+    if (j.kind === 'deliver') a.crates.forEach(id => pantryTake(id, 10));
+    else credits = Math.max(0, credits - a.crates.length * 10 * j.pay);
+    a.loaded = true; saveGarden(); saveCosmetics(); frSave(a);
+    const b = cargoBoard(); if (!b.done.includes(j.id)) { b.done.push(j.id); store.set('ds-cargo', JSON.stringify(b)); }
+    if (j.kind === 'deliver' && mission) { mission.carrying = 'cargo'; lander.cargo = false; }
+    setTimeout(() => { if (mission && mode === 'flying' && mission.def.foodRun) showToast(j.kind === 'deliver' ? `📦 ${a.crates.length} crate${a.crates.length === 1 ? '' : 's'} aboard. Heavy! Brake early.` : `🌾 Land at FARM to load up at ${P.name}.`, 2600); }, 900);
+  }
+  // how the run ended: landed (some crates may crack), lost (crash or failure) or abandoned (quit)
+  function frSettle(kind, v, ang) {
+    const a = frActive(); if (!a) return null; if (a.settled) return a.out;
+    const j = a.job, P = frJobPlace(j), n = a.crates.length, deliver = j.kind === 'deliver';
+    const give = mission && mission.cop === 'S' ? 0.3 : 0;
+    let broke = n;
+    if (kind === 'landed') { broke = v < 0.8 + give ? 0 : v < 1.4 + give ? 1 : 2; if (ang > 8) broke++; broke = Math.min(n, broke); }
+    const kept = a.crates.slice(0, n - broke), t0 = deliver ? frTrust(P.id) : 0;
+    const out = { kind, v, ang, kept, lost: broke, crates: a.crates.slice(), pay: 0, bonus: 0, t0, t1: t0, got: 0, bh: null, refund: 0 };
+    if (kind === 'abandon') {
+      if (deliver) { a.crates.forEach(id => pantryAdd(id, 10)); frSetTrust(P.id, t0 - 1); out.t1 = frTrust(P.id); }
+      else { out.refund = Math.round(n * 10 * j.pay / 2); credits += out.refund; }
+    } else if (deliver) {
+      if (kind === 'landed' && kept.length) {
+        out.pay = Math.round(kept.length * 10 * j.pay * (1 + 0.1 * t0));
+        if (broke === 0 && v < 0.5 && ang < 4) out.bonus = Math.round(out.pay * 0.15);
+        credits += out.pay + out.bonus;
+        const r = mulberry32(j.seed + 7);
+        if (r() < 0.6) { const crop = FR_SPARE[P.id]; out.bh = { crop, n: 20, cost: 3 + Math.floor(r() * 3) }; }
+      }
+      frSetTrust(P.id, broke === 0 && kind === 'landed' ? t0 + 1 : kind === 'landed' && kept.length ? t0 : t0 - 1); out.t1 = frTrust(P.id);
+      if (broke === 0 && kind === 'landed' && junoMet()) addHearts('J', 5);
+    } else if (kind === 'landed') {
+      for (let k = 0; k < kept.length; k++) out.got += pantryAdd(kept[k], 10);
+    }
+    a.settled = true; a.out = out; frSave(a); saveCosmetics(); saveGarden();
+    return out;
+  }
+  // a run left hanging (quit mid-flight, or never launched) gets tidied up next time
+  function frTidy() {
+    const a = frActive(); if (!a || a.settled) return;
+    if (mission && mission.def.foodRun && ['flying', 'paused', 'brief', 'missionEnd'].includes(mode)) return;
+    if (!a.loaded) { frSave(null); return; }
+    const out = frSettle('abandon', 0, 0);
+    if (out) setTimeout(() => showToast(a.job.kind === 'deliver' ? `📦 Run called off. The crates came back, but ${frJobPlace(a.job).name} won’t forget it. Trust ${frStars(out.t1)}` : `🌾 Pickup called off. The farm refunded half: +${out.refund} cr.`, 3600), 600);
+  }
+  function frLanded(pad) {
+    sailedFor = null;
+    lastRun = { frames: recording, result: 'landed' };
+    lastResult = { pad, pts: 0, reasons: [] };
+    if (pad) plantFlag(pad);
+    lander.crates = 0; lander.cargo = false;
+    const out = frSettle('landed', mission.frV || 0, mission.frA || 0);
+    mission.carrying = null;
+    mission.result = { ok: true, fr: out };
+    sfx.landed(out && out.lost === 0);
+    setMode('missionEnd');
+  }
+  // the HUD's cargo line, and the crates strapped under the lander
+  function frHud() {
+    const row = $('cargoRow'); if (!row) return;
+    const on = !!(mission && mission.def.foodRun);
+    row.hidden = !on; if (!on) { if (lander) lander.crates = 0; return; }
+    const n = mission.def.crates, carrying = !!mission.carrying;
+    lander.crates = carrying ? n : 0; if (carrying) lander.cargo = false;
+    $('cargoTxt').textContent = carrying ? `${'▣'.repeat(n)}${'□'.repeat(4 - n)} +${Math.round((1 / mission.def.mass - 1) * 100)}%` : 'not loaded';
+    $('cargoTxt').className = carrying ? 'warn' : '';
+  }
+  function frDrawCrates(c, n) {
+    const w = 1.25, x0 = -(n * w + (n - 1) * 0.15) / 2;
+    for (let k = 0; k < n; k++) {
+      const x = x0 + k * (w + 0.15);
+      c.fillStyle = '#b07a35'; c.fillRect(x, -5.5, w, 1.4);
+      c.fillStyle = '#e8b060'; c.fillRect(x, -5.5, w, 0.3);
+      c.fillStyle = '#7a4f1f'; c.fillRect(x + w / 2 - 0.1, -5.5, 0.2, 1.4);
+    }
+  }
+  const FR_JUNO = ['Three colonies are hungry and one farm’s drowning in potatoes. Pick a job, pick your crates. Heavier pays better. Heavier also falls faster.',
+    'We are, financially speaking, a soup kitchen with a rocket. Let’s at least be a profitable soup kitchen.',
+    'Rule one of cargo: the crate does not care how good your excuse is.',
+    'Dottie says if you smash another crate she’s docking it from your wages. You don’t have wages. She’s very angry about that too.',
+    'Every crate that lands whole, they trust us a bit more. Every crate that doesn’t, they tell their friends.'];
+  let frSel = null;
+  function openCargoBoard(msg) {
+    try { frTidy(); } catch (e) { console.error(e); }
+    let el = $('cargoBoard');
+    if (!el) { el = document.createElement('div'); el.id = 'cargoBoard'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Juno’s cargo board'); document.body.appendChild(el); }
+    if (!junoMet()) {
+      el.innerHTML = `<div class="qnew-card zstall cargo"><span class="eyebrow">Cargo board</span><b>Food runs</b><p class="zsay">The cargo board is dark. Juno runs it from the mothership dock. Finish Red Dock and she’ll start sending you jobs.</p><div class="btns"><button class="btn ghost" id="cbBye">Close</button></div></div>`;
+      el.hidden = false; $('cbBye').addEventListener('click', () => { sfx.click(); el.hidden = true; }); return;
+    }
+    const b = cargoBoard(), left = b.jobs.filter(j => !b.done.includes(j.id));
+    if (!frSel || !b.jobs.find(j => j.id === frSel.job) || b.done.includes(frSel.job)) frSel = left.length ? { job: left[0].id, crates: [] } : null;
+    const j = frSel && b.jobs.find(x => x.id === frSel.job), P = j && frJobPlace(j);
+    const jobRow = x => { const Q = frJobPlace(x), done = b.done.includes(x.id), dl = x.kind === 'deliver';
+      const tag = dl ? (Q.cat === 'any' ? '<span class="fcat" style="--c:#c9cfdc">ANY</span>' : catTag(Q.cat)) : '<span class="fcat" style="--c:#7fd6ff">BUY</span>';
+      return `<button class="cjob${frSel && frSel.job === x.id ? ' sel' : ''}" data-job="${x.id}" ${done ? 'disabled' : ''}><span class="ci">${Q.icon}</span><b>${esc(Q.name)} ${tag}</b><span class="cp">${dl ? Math.round(x.pay * (1 + 0.1 * frTrust(Q.id))) : x.pay} cr<small>${dl ? 'per meal' : 'per meal, you pay'}</small></span><small>${done ? 'Flown today ✓' : dl ? `${worldName(Q.world)} · wants ${x.need} meals · ${esc(Q.blurb)} · trust ${frStars(frTrust(Q.id))}` : `${worldName(Q.world)} · ${x.need} meals of ${frSeed(Q.crop).name.toLowerCase()} · ${esc(Q.blurb)}`}</small></button>`; };
+    let detail = '';
+    if (j && j.kind === 'deliver') {
+      const max = Math.min(frMaxCrates(P.id), j.need / 10), cr = frSel.crates, used = id => cr.filter(x => x === id).length * 10;
+      const ok = FOOD_SEEDS.filter(s => (P.cat === 'any' ? s.cat !== 'spice' : s.cat === P.cat) && (garden.pantry[s.id] || 0) - used(s.id) >= 10);
+      const slots = [0, 1, 2, 3].map(k => k < cr.length ? `<button class="cslot full" data-rm="${k}" aria-label="Remove crate">${frSeed(cr[k]).icon}<small>10 · ${esc(frSeed(cr[k]).name.toLowerCase())}</small></button>`
+        : k < max ? `<span class="cslot">empty</span>` : `<span class="cslot lock">🔒<small>${k >= j.need / 10 ? 'not needed' : `trust ${frStars(Math.min(3, k - 1))}`}</small></span>`).join('');
+      const n = cr.length, mass = Math.round((1 / (1 - 0.085 * n) - 1) * 100), payAll = Math.round(n * 10 * j.pay * (1 + 0.1 * frTrust(P.id)));
+      const after = pantryTotal() - n * 10;
+      detail = `<span class="eyebrow">Load crates · 10 meals each · up to ${max}</span><div class="cslots">${slots}</div>
+        ${cr.length < max ? `<div class="cadd">${ok.length ? ok.map(s => `<button class="ztrade" data-add="${s.id}"><span>+ ${s.icon} ${esc(s.name)}<br><small>${(garden.pantry[s.id] || 0) - used(s.id)} in the pantry</small></span></button>`).join('') : `<p class="zhave">No ${P.cat === 'any' ? 'food' : P.cat} left in the pantry to fill a crate (10 meals of one crop). Grow some, or buy it from Bev.</p>`}</div>` : ''}
+        <div class="cstat"><span>Lander mass</span><b>+${mass}%</b></div><div class="fgauge"><i style="width:${Math.min(100, mass * 2.5)}%;background:linear-gradient(90deg,#9fe0b8,#ffb547 70%,#ff6b5e)"></i></div>
+        <div class="cstat"><span>Pays if every crate lands</span><b style="color:#ffb547">${fmt(payAll)} cr</b></div>
+        <div class="cstat"><span>Pantry after</span><b${after / mouths() < 1 ? ' style="color:#ff6b5e"' : ''}>${after} meals · ${(after / mouths()).toFixed(1)} days</b></div>
+        <p class="zhave">Land under 0.8 m/s and level: every crate survives. Faster cracks one or two. Crash and they’re all gone.</p>`;
+    } else if (j) {
+      const n = j.need / 10, cost = j.need * j.pay, room = PANTRY_CAP - pantryTotal(), mass = Math.round((1 / (1 - 0.085 * n) - 1) * 100);
+      detail = `<span class="eyebrow">${n} crates of ${frSeed(P.crop).icon} ${esc(frSeed(P.crop).name.toLowerCase())}</span>
+        <div class="cstat"><span>You pay up front</span><b style="color:#ffb547">${fmt(cost)} cr</b></div>
+        <div class="cstat"><span>Bev would charge</span><b>about ${fmt(j.need * (STALL.find(s => s[0] === P.crop) || [0, 11])[1])} cr</b></div>
+        <div class="cstat"><span>Lander mass on the way home</span><b>+${mass}%</b></div>
+        <div class="cstat"><span>Pantry room</span><b${room < j.need ? ' style="color:#ff6b5e"' : ''}>${room} of ${PANTRY_CAP}</b></div>
+        <p class="zhave">Crash on the way home and the crates (and your money) are gone. Cracked crates are lost too.</p>`;
+    }
+    const can = j && (j.kind === 'deliver' ? frSel.crates.length > 0 : credits >= j.need * j.pay && PANTRY_CAP - pantryTotal() >= j.need);
+    el.innerHTML = `<div class="qnew-card zstall cargo"><span class="eyebrow">Juno’s cargo board · day ${shipDay}</span><b>Food runs</b>
+      <div class="fask">${faceTag('J', '')}<div><small>${esc(msg || (left.length ? FR_JUNO[(shipDay + left.length) % FR_JUNO.length] : 'That’s the board cleared. Get some sleep. The colonies will be hungry again tomorrow. They’re very reliable like that.'))}</small></div></div>
+      <div class="cjobs">${b.jobs.map(jobRow).join('')}</div>
+      ${detail}
+      <p class="zhave">You have ${fmt(credits)} cr · pantry ${pantryTotal()} of ${PANTRY_CAP}</p>
+      <div class="btns"><button class="btn ghost" id="cbBye">Back</button>${j ? `<button class="btn" id="cbGo" ${can ? '' : 'disabled'}>${j.kind === 'deliver' ? 'Load &amp; fly' : 'Fly the pickup'}</button>` : ''}</div></div>`;
+    paintFaces(el); el.hidden = false;
+    el.querySelectorAll('[data-job]').forEach(x => x.addEventListener('click', () => { sfx.click(); frSel = { job: x.dataset.job, crates: [] }; openCargoBoard(msg); }));
+    el.querySelectorAll('[data-add]').forEach(x => x.addEventListener('click', () => { sfx.click(); frSel.crates.push(x.dataset.add); openCargoBoard(msg); }));
+    el.querySelectorAll('[data-rm]').forEach(x => x.addEventListener('click', () => { sfx.click(); frSel.crates.splice(+x.dataset.rm, 1); openCargoBoard(msg); }));
+    $('cbBye').addEventListener('click', () => { sfx.click(); el.hidden = true; });
+    const go = $('cbGo');
+    if (go) go.addEventListener('click', () => {
+      if (!can) return;
+      const crates = j.kind === 'deliver' ? frSel.crates.slice() : Array(j.need / 10).fill(P.crop);
+      frSave({ job: j, crates, loaded: false, settled: false, out: null, day: shipDay });
+      frSetup(j, crates.length); frSel = null; sfx.click(); el.hidden = true;
+      openMission(FR_IDX);
+    });
+  }
+  function frBriefHtml() {
+    const d = FR_DEF, a = frActive(); if (!a) return '<h1>Food run</h1><div class="btns"><button class="btn ghost" id="toCargo">Back to the cargo board</button></div>';
+    const j = a.job, P = frJobPlace(j), deliver = j.kind === 'deliver';
+    return `<span class="eyebrow">Food run · ${worldName(d.world)} · Juno’s cargo board</span>
+      <h1 class="good">${esc(d.name)}</h1>
+      <p>${esc(d.brief)}</p>
+      <ol class="goals">${d.briefSteps.map(t => `<li>${esc(t)}</li>`).join('')}<li>Every crate makes the lander heavier: less thrust, more fuel. Brake early</li><li>Touch down under 0.8 m/s and level and every crate survives. Under 1.4 m/s cracks one, faster cracks two, more than 8° of tilt cracks another. Crash and they’re all gone</li></ol>
+      <p class="limits">${a.crates.map(id => frSeed(id).icon).join(' ')} · ${a.crates.length * 10} meals · mass +${Math.round((1 / d.mass - 1) * 100)}% · Fuel ${d.fuel} kg · ${deliver ? `pays ${Math.round(j.pay * (1 + 0.1 * frTrust(P.id)))} cr a meal, +15% for a soft, perfect landing` : `costs ${fmt(j.need * j.pay)} cr, paid when you launch`}</p>
+      <p class="limits">No retries: once you launch, the crates are committed.</p>
+      ${copPickerHtml()}
+      <div class="btns"><button class="btn" id="go">Launch</button><button class="btn ghost" id="toCargo">Back to the cargo board</button></div>`;
+  }
+  function frEndHtml(r) {
+    const a = frActive(); if (!a) return '<h1>Food run</h1><div class="btns"><button class="btn" id="toCargo">Cargo board</button></div>';
+    const out = r.ok ? (r.fr || a.out) : frSettle('lost', 0, 0), j = a.job, P = frJobPlace(j), deliver = j.kind === 'deliver';
+    if (!out) return '';
+    const n = out.crates.length, kept = out.kept.length;
+    const tiles = out.crates.map((id, k) => k < kept ? `<span class="ctile">${frSeed(id).icon}<small>intact</small></span>` : `<span class="ctile bad">💥<small>${r.ok ? 'mash' : 'lost'}</small></span>`).join('');
+    const pick = arr => arr[(j.seed + kept) % arr.length];
+    const line = deliver ? (r.ok && kept === n ? pick(P.ok) : r.ok && kept ? pick(P.part) : pick(P.fail)) : r.ok ? (kept === n ? 'Every crate home in one piece. Bao is doing a little dance in the galley.' : 'Some of it made it home. Bao is sweeping potato off the hangar floor and humming sadly.') : 'All of it, gone. Dottie has gone very quiet and is looking at the accounts.';
+    const who = deliver ? P.who : 'Juno';
+    const head = r.ok ? `<h1 class="${kept === n ? 'good' : ''}">${deliver ? 'Delivered' : 'Home with the crates'}</h1>` : `<h1 class="bad">Crates lost</h1>`;
+    const trustRow = deliver ? `<div class="cstat"><span>${esc(P.name)} trust</span><b style="color:${out.t1 > out.t0 ? '#9fe0b8' : out.t1 < out.t0 ? '#ff6b5e' : '#c9cfdc'}">${frStars(out.t1)}${out.t1 > out.t0 ? ' · ▲ bigger orders' : out.t1 < out.t0 ? ' · ▼' : ''}</b></div>` : '';
+    const ledger = deliver
+      ? (r.ok && kept ? `<div class="cstat"><span>${kept * 10} meals × ${Math.round(j.pay * (1 + 0.1 * out.t0))} cr</span><b>+${fmt(out.pay)} cr</b></div><div class="cstat"><span>Soft-landing bonus</span><b${out.bonus ? '' : ' style="color:#6c7690"'}>${out.bonus ? `+${fmt(out.bonus)} cr` : 'missed'}</b></div>` : `<div class="cstat"><span>Lost</span><b style="color:#ff6b5e">${n} crate${n === 1 ? '' : 's'} · ${n * 10} meals</b></div>`)
+      : (r.ok ? `<div class="cstat"><span>Into the pantry</span><b>+${out.got} meals</b></div>${out.got < kept * 10 ? '<div class="cstat"><span>Pantry full</span><b style="color:#ff6b5e">some spilled over</b></div>' : ''}` : `<div class="cstat"><span>Lost</span><b style="color:#ff6b5e">${fmt(j.need * j.pay)} cr of ${frSeed(P.crop).name.toLowerCase()}</b></div>`);
+    const bh = out.bh && !out.bhDone ? (() => { const s = frSeed(out.bh.crop), cost = out.bh.n * out.bh.cost, room = PANTRY_CAP - pantryTotal() >= out.bh.n;
+      return `<div class="cback">${s.icon} <b>Load for the trip home?</b> ${esc(P.who)} has ${out.bh.n} meals of ${esc(s.name.toLowerCase())} going spare. ${out.bh.cost} cr a meal, ${cost} cr for the lot.
+        <div class="btns"><button class="btn ghost" data-bh="no">No thanks</button><button class="btn" data-bh="yes" ${credits >= cost && room ? '' : 'disabled'}>Load · ${cost} cr</button></div></div>`; })()
+      : out.bhDone === 'yes' ? `<p class="zhave">${frSeed(out.bh.crop).icon} ${out.bh.n} meals of ${esc(frSeed(out.bh.crop).name.toLowerCase())} loaded for home.</p>` : '';
+    return `<span class="eyebrow">${esc(P.name)} · ${deliver ? 'food run' : 'pickup'}</span>${head}
+      <p class="cbig ${kept === n ? 'ok' : kept ? 'part' : 'bad'}">${kept} of ${n} crates</p>
+      <p class="limits">${r.ok ? `Touchdown ${out.v.toFixed(2)} m/s · tilt ${Math.round(out.ang)}°${out.lost ? ` · ${out.lost} crate${out.lost === 1 ? '' : 's'} split open` : ' · not a scratch'}` : cap(lastResult.reasons.join(', ') || 'the lander went down') + '.'}</p>
+      <div class="ctiles">${tiles}</div>
+      <div class="fask"><span class="cface">${deliver ? P.icon : ''}${deliver ? '' : faceTag('J', '')}</span><div><span class="fh" style="color:#ffcf3a">${esc(who)}</span><small>${esc(line)}</small></div></div>
+      <div class="cledger">${ledger}${trustRow}</div>
+      ${bh}
+      <div class="btns"><button class="btn" id="toCargo">Cargo board</button><button class="btn ghost" id="toBridge">Back to the bridge</button>${replayBtn()}</div>`;
+  }
+  function frWireEnd(card) {
+    const tc = $('toCargo'); if (tc) tc.addEventListener('click', () => { sfx.click(); walkEnter = 'missions'; setMode('bridge'); setTimeout(() => openCargoBoard(), 350); });
+    const tb = $('toBridge'); if (tb) tb.addEventListener('click', () => { sfx.click(); walkEnter = 'missions'; setMode('bridge'); });
+    card.querySelectorAll('[data-bh]').forEach(x => x.addEventListener('click', () => {
+      const a = frActive(); if (!a || !a.out || !a.out.bh || a.out.bhDone) return;
+      if (x.dataset.bh === 'yes') { const cost = a.out.bh.n * a.out.bh.cost; if (credits < cost) return; credits -= cost; pantryAdd(a.out.bh.crop, a.out.bh.n); saveCosmetics(); sfx.coin(); a.out.bhDone = 'yes'; }
+      else { sfx.click(); a.out.bhDone = 'no'; }
+      frSave(a); if (mission && mission.result) mission.result.fr = a.out; setMode('missionEnd');
+    }));
+  }
+  MEM_LINES.push(['J', () => store.get('ds-colTrust', '') !== '', 'Food runs are the most honest work we do. Nobody’s ever been unhappy to see a crate of potatoes.'], ['F', () => store.get('ds-colTrust', '') !== '', 'Juno’s cargo board is the only line in my accounts that goes up. Please don’t crash into it.']);
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
@@ -24248,6 +24568,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (mode === 'runEnd') { startRun(); return; }
     if (mode === 'runSpare') { levelFuel = run.siteFuel; spawn(spawnPlan); lander.fuelMax = run.maxFuel; fly({ ...lastRun, label: 'Last try', tint: col.reg }); return; }
     if (mode === 'brief') { startMission(null); return; }
+    if (mode === 'missionEnd' && mission && mission.def.foodRun) return;
     if (mode === 'tutFail') { startTutorial(true); return; }
     if (mode === 'tutDone') { if (intro) { intro.step = 'lounge'; intro.tour = 0; setMode('lounge'); return; } openSetup('solo'); return; }
     if (mode === 'missionEnd' && mission && mission.result && !mission.result.ok && mission.cp) { retryFromStop(); return; }
@@ -24852,7 +25173,8 @@ details.act > .limits { margin: 0 0 8px; }
         c.stroke();
       }
     }
-    if (L.cargo) {
+    if (L.crates) frDrawCrates(c, L.crates);
+    else if (L.cargo) {
       c.fillStyle = '#b07a35'; c.strokeStyle = '#ffd9a0';
       c.fillRect(-1.3, -5.6, 2.6, 1.7); c.strokeRect(-1.3, -5.6, 2.6, 1.7);
       c.beginPath(); c.moveTo(-1.3, -5.6); c.lineTo(1.3, -3.9); c.moveTo(1.3, -5.6); c.lineTo(-1.3, -3.9); c.stroke();
@@ -25429,6 +25751,7 @@ details.act > .limits { margin: 0 0 8px; }
     }
     hud.fuelTxt.textContent = `${Math.ceil(L.fuel)} kg`;
     hud.fuelTxt.className = L.fuel > 25 ? '' : L.fuel > 0 ? 'warn' : 'bad';
+    frHud();
     const hz = world.hazard;
     hud.hazRow.hidden = !(hz === 'heat' || hz === 'spin' || hz === 'storm');
     if (hz === 'heat') {
