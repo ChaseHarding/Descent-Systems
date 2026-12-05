@@ -22862,7 +22862,7 @@ details.act > .limits { margin: 0 0 8px; }
     const dish = tier === 'rations' ? 'Apex RationBars. They taste like cardboard and corporate policy.' : dishName(tier);
     if (tier !== 'rations' && tier !== 'empty') { eatMeals(plan.n); if (tier === 'feast') { if (store.get('ds-feastNext', '') === '1') store.set('ds-feastNext', ''); else { const s = top('spice'); if (s) pantryTake(s.id, 1); } } }
     else if (tier === 'thin') eatMeals(plan.n);
-    const pts0 = { feast: 8, hearty: 4, plain: 0, thin: -8, rations: -4, empty: -50 }[tier], pts = (pts0 < 0 && foodGrace() ? 0 : pts0) + (breadNight ? 2 : 0);
+    const pts0 = { feast: 8, hearty: 4, plain: 0, thin: -25, rations: -10, empty: -50 }[tier], pts = (pts0 < 0 && foodGrace() ? 0 : pts0) + (breadNight ? 2 : 0);
     if (pts0 < 0 && !pts) notes.push('Bao’s grace days: nobody minds a lean dinner yet. From the fourth day, they will.');
     for (const w of crew) { if (pts > 0) addHearts(w, pts); else if (pts < 0) hearts[w] = Math.max(0, (hearts[w] || 0) + pts); }
     // special diets
