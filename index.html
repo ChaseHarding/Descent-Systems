@@ -470,6 +470,18 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .mr-via { display: flex; align-items: center; gap: 4px; font: 9.5px var(--f-mono); color: #a88aa0; margin-top: 2px; } .mr-via canvas { width: 14px; height: 14px; border-radius: 3px; }
 .mr-btns { display: flex; gap: 8px; margin-top: auto; } .mr-btns .btn { flex: 1; margin: 0; } .mr-btns .btn:first-child { flex: 1.4; }
 .mr-gos + .mr-btns, .mr-quiet + .mr-btns { margin-top: 0; }
+/* desktop: the Morning Report and random-event screens scale up to use the room, and never leave a hole in the middle */
+@media (min-width: 760px) and (min-height: 700px) {
+  .mrep { display: flex; flex-direction: column; }
+  .mr-in { min-height: 0; margin: auto; width: 100%; max-width: 440px; gap: 10px; padding-top: 24px; padding-bottom: 24px; }
+  .mr-in .mr-gos, .mr-in .mr-btns { margin-top: 4px; }
+  .card:has(> .mining.enc), .card:has(> .mining.eva:not(.eva-play)), .card:has(> .mining.coffee) { max-width: min(72rem, 96vw); }
+  .mining.enc h1, .mining.eva:not(.eva-play) h1, .mining.coffee h1 { font-size: 40px; }
+}
+@media (min-width: 760px) and (min-height: 760px) { .mr-in, .mining.enc, .mining.eva:not(.eva-play), .mining.coffee { zoom: 1.2; } }
+@media (min-width: 900px) and (min-height: 860px) { .mr-in, .mining.enc, .mining.eva:not(.eva-play), .mining.coffee { zoom: 1.35; } }
+@media (min-width: 1100px) and (min-height: 1000px) { .mr-in, .mining.enc, .mining.eva:not(.eva-play), .mining.coffee { zoom: 1.55; } }
+@media (min-width: 1500px) and (min-height: 1250px) { .mr-in, .mining.enc, .mining.eva:not(.eva-play), .mining.coffee { zoom: 1.8; } }
 .fcat { display: inline-block; font: 700 8px var(--f-mono); letter-spacing: .06em; padding: 0 4px; border-radius: 3px; margin-right: 4px; color: #0a0e1c; vertical-align: 1px; }
 .fpantry { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; background: linear-gradient(135deg, rgba(88,224,160,0.12), #0d1224 60%); border: 1px solid #58e0a0; border-radius: 12px; padding: 8px 10px; margin: 6px 0; text-align: left; }
 .fdays b { display: block; font: 900 28px/1 var(--f-display); color: #58e0a0; } .fdays small { display: block; font: 700 8.5px var(--f-mono); letter-spacing: .1em; color: #8a93ab; text-transform: uppercase; }
