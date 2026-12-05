@@ -1834,10 +1834,10 @@ details.act > .limits { margin: 0 0 8px; }
   const upgActive = () => upgOn && !daily && !match && !tut && !run;
   const upgLevel = id => upgActive() ? upg[id] : 0;
   const perk = id => run ? run.perks[id] || 0 : 0;
-  function safeVy() { return SAFE_VY + STRUT_BONUS[upgLevel('struts')] + 0.3 * perk('struts') + ship().legs + (mission && mission.cop === 'O' ? 0.3 : 0); }
+  function safeVy() { return SAFE_VY + STRUT_BONUS[upgLevel('struts')] + 0.3 * perk('struts') + ship().legs + (copHas('O') ? 0.3 : 0); }
   function safeVx() { return SAFE_VX + 0.4 * perk('feet'); }
   function safeAng() { return SAFE_ANG + 4 * perk('steady'); }
-  const burnMul = () => (1 - 0.08 * upgLevel('thrust')) * (1 - 0.1 * perk('engine')) * ship().burn * (mission && mission.cop === 'N' ? 0.85 : 1) * (mission && mission.carrying && mission.def.foodRun ? 1 + 0.05 * (mission.def.crates || 0) : 1);
+  const burnMul = () => (1 - 0.08 * upgLevel('thrust')) * (1 - 0.1 * perk('engine')) * ship().burn * (copHas('N') ? 0.85 : 1) * (mission && mission.carrying && mission.def.foodRun ? 1 + 0.05 * (mission.def.crates || 0) : 1);
   const tankMul = () => 1 + 0.1 * upgLevel('tank');
   let hangarSel = { kind: 'hull', id: 'standard' };
   // ---- The fleet: three landers that fly differently. Each one keeps its own paint, flame and flag. ----
@@ -4344,7 +4344,7 @@ details.act > .limits { margin: 0 0 8px; }
     : [{ type: 'land', pad: d.pads.length === 1 ? d.pads[0].id : 'LZ' }];
   const currentGoal = () => { if (!mission) return null; const g = goalsOf(mission.def)[mission.stage]; const rd = mission.redirect; return g && rd && g.pad === rd.from && (g.type === 'land' || g.type === 'drop') ? { ...g, pad: rd.to } : g; };
   const isGoalPad = p => { const g = currentGoal(); return !!g && (g.pad === p.id || (!!g.pads && g.pads.includes(p.id))); };
-  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && (!ship().hauler || mission.def.foodRun) ? (mission.def.foodRun && ship().hauler ? (1 + mission.def.mass) / 2 : (mission.def.mass || 0.8)) : 1) * (mission && mission.cop === 'X' ? 1.12 : 1);
+  const thrustMul = () => (mission && mission.carrying && !mission.def.sling && (!ship().hauler || mission.def.foodRun) ? (mission.def.foodRun && ship().hauler ? (1 + mission.def.mass) / 2 : (mission.def.mass || 0.8)) : 1) * (copHas('X') ? 1.12 : 1);
   const rotMul = () => mission && mission.carrying && !mission.def.sling && !ship().hauler ? 0.8 : 1;
   // the pause card during a mission: what you're doing now, and how the three stars are going
   function pauseMissionHtml() {
@@ -4627,7 +4627,7 @@ details.act > .limits { margin: 0 0 8px; }
   Object.defineProperty(COPILOTS.F, 'go', { get: () => questDone('q-dottie') ? 'Flight plan filed. I slept eight hours. I feel like a new woman. A calm one. Let’s fly.' : 'Flight plan filed. Checklist complete. Try to stay on schedule.' });
   const copAvail = () => COP_ORDER.filter(w => romMet[w] && romMet[w]());
   const cop = () => (mission && mission.cop) || null;
-  const copHas = w => cop() === w;
+  const copHas = w => cop() === w && !crewHungry();
   // a radio line from your co-pilot (partners get a little extra, exes a little less)
   function copSay(kind) {
     const w = cop(); if (!w || mode !== 'flying' && mode !== 'touchdown') return;
@@ -4791,7 +4791,7 @@ details.act > .limits { margin: 0 0 8px; }
     const C = cur && COPILOTS[cur];
     return `<div class="coppick"><span class="eyebrow">Co-pilot</span>
       <div class="coprow"><button class="copb${cur ? '' : ' on'}" data-cop="" aria-pressed="${!cur}" aria-label="Fly solo">Solo</button>${av.map(w => `<button class="copb${w === cur ? ' on' : ''}" data-cop="${w}" aria-pressed="${w === cur}" aria-label="${SIGN[w]}">${faceTag(w, '')}</button>`).join('')}</div>
-      <p class="copwhat">${C ? `<b>${SIGN[cur]} · ${C.perk}:</b> ${C.what}` : 'Flying solo. Pick a crewmate to bring a perk along.'}</p></div>`;
+      <p class="copwhat">${C ? `<b>${SIGN[cur]} · ${C.perk}:</b> ${C.what}` : 'Flying solo. Pick a crewmate to bring a perk along.'}</p>${crewHungry() ? `<p class="copwhat" style="color:#ff6b5e">${hungryLine()}</p>` : ''}</div>`;
   }
   // ---- Mission surprises: something unexpected happens on about half of all flights ----
   //   reroute    Dottie diverts you to the ALT pad on approach (+30 when you land there)
@@ -6207,7 +6207,7 @@ details.act > .limits { margin: 0 0 8px; }
     const shield = perk('shield') ? 0.5 : 1;
     const s = t + windSeed;
     const gust = 0.55 + 0.35 * Math.sin(s * 0.45) + 0.25 * Math.sin(s * 1.6 + 1.3);
-    return world.wind * windDir * gust * (mission && (mission.legWind ?? mission.def.windMul) || 1) * shield * (mission && mission.cop === 'W' ? 0.5 : 1);
+    return world.wind * windDir * gust * (mission && (mission.legWind ?? mission.def.windMul) || 1) * shield * (copHas('W') ? 0.5 : 1);
   }
 
   // ---- Lander ----
@@ -15099,6 +15099,8 @@ details.act > .limits { margin: 0 0 8px; }
     if (fx.chance) { const [p, good, bad] = fx.chance, ok = Math.random() < p; return encApply(ok ? good : bad, notes), ok; }
     if (fx.note) notes.push(fx.note);
     if (fx.credits) { credits = Math.max(0, credits + fx.credits); saveCosmetics(); notes.push(`${fx.credits > 0 ? '+' : '−'}${fmt(Math.abs(fx.credits))} credits`); }
+    if (fx.meals) { const n = Math.min(-fx.meals, pantryTotal()); eatMeals(n); saveGarden(); notes.push(`−${n} meals from the pantry`); }
+    if (fx.pantry) for (const [id, n] of Object.entries(fx.pantry)) { const got = pantryAdd(id, n); const sd = FOOD_SEEDS.find(x => x.id === id); notes.push(`+${got} ${sd ? sd.icon + ' ' + sd.name.toLowerCase() : id} in the pantry`); }
     if (fx.fuel) { encFuel += fx.fuel; notes.push(`${fx.fuel > 0 ? '+' : '−'}${Math.abs(fx.fuel)} kg fuel on this landing`); }
     if (fx.hearts) for (const [w, n] of Object.entries(fx.hearts)) if (crewIn(w)) { addHearts(w, n); notes.push(`${SIGN[w]} ♥`); }
     if (fx.crew) { const ws = ROM_WHO.filter(crewIn); ws.forEach(w => addHearts(w, fx.crew)); notes.push('The whole crew ♥'); }
@@ -15115,7 +15117,7 @@ details.act > .limits { margin: 0 0 8px; }
         <canvas id="encCv" width="512" height="200" aria-hidden="true"></canvas>
         <p class="sub">${E.text}</p>
         <div class="radio quote">${faceTag(E.who, SIGN[E.who])}<div class="said"><span class="who" style="color:${SPEAKERS[E.who].color}">${SPEAKERS[E.who].name}</span><p>${E.say}</p></div></div>
-        <div class="enc-choices">${E.choices.filter(ch => (!ch.fx.crumb || crumbHome()) && (!ch.need || crewIn(ch.need))).map((ch, k) => `<button class="enc-ch" data-k="${E.choices.indexOf(ch)}"><b>${ch.label}</b><small>${ch.hint}</small></button>`).join('')}</div>
+        <div class="enc-choices">${E.choices.filter(ch => (!ch.fx.crumb || crumbHome()) && (!ch.need || crewIn(ch.need)) && (!ch.can || ch.can())).map((ch, k) => `<button class="enc-ch" data-k="${E.choices.indexOf(ch)}"><b>${ch.label}</b><small>${ch.hint}</small></button>`).join('')}</div>
       </div>`;
       paintFaces(card); encArt();
       card.querySelectorAll('.enc-ch').forEach(b => b.addEventListener('click', () => { sfx.click(); renderEncounter('out', +b.dataset.k); }));
@@ -18750,6 +18752,7 @@ details.act > .limits { margin: 0 0 8px; }
       <p class="zsay" aria-live="polite">${esc(msg || 'What can I get you, love? Everything’s fresh. Well. Everything except the pie.')}</p>
       <div class="ztrades">
         <button class="ztrade" data-bk="pastry"${left <= 0 || credits < 45 ? ' disabled' : ''}><span>🥐 Moonbase Pim pastry<br><small>${left > 0 ? `${left} left today` : 'Sold out until tomorrow'}</small></span><i aria-hidden="true">·</i><b>45 cr</b></button>
+        ${breadBtn(b)}
         <button class="ztrade" data-bk="buns"${b.buns || !party.length || credits < 80 ? ' disabled' : ''}><span>⭐ Star buns for the table<br><small>${party.length ? `${party.map(w => SIGN[w]).join(' and ')} ♥ +12` : 'Bring a crewmate ashore'}${b.buns ? ' · had them today' : ''}</small></span><i aria-hidden="true">·</i><b>80 cr</b></button>
       </div>
       <p class="zhave">You have ${fmt(credits)} cr · 🥐 ${garden.basket.pastry || 0} in your gift basket</p>
@@ -18757,6 +18760,7 @@ details.act > .limits { margin: 0 0 8px; }
     paintFaces(el); el.hidden = false;
     el.querySelectorAll('[data-bk]').forEach(btn => btn.addEventListener('click', () => {
       const k = btn.dataset.bk, d = bakeDay();
+      if (k === 'bread') { bakeBread(); return; }
       if (k === 'pastry') { if (d.n >= 2 || credits < 45) return; credits -= 45; d.n++; garden.basket.pastry = (garden.basket.pastry || 0) + 1; saveGarden(); saveCosmetics(); store.set('ds-pimBake', JSON.stringify(d)); sfx.coin(); openBakery(pick1(['One pastry, into your basket. It’s the crunchy kind. They’re all the crunchy kind.', 'There you go. That one has extra glaze. Don’t tell Pim, she counts the glaze.', 'Wrapped and ready. Whoever gets that will like you very much.'])); }
       if (k === 'buns') { if (d.buns || !party.length || credits < 80) return; credits -= 80; d.buns = true; saveCosmetics(); store.set('ds-pimBake', JSON.stringify(d)); party.forEach(w => addHearts(w, 12)); sfx.coin();
         const w = party[0]; openBakery(`Star buns for the table! ${SIGN[w]}: “${({ G: 'I’m going to cry. These are perfect.', F: 'I’ve decided this counts as a working lunch. It does not.', R: 'Mmm. Mmm! Oh, darling. Darling.', W: 'Haven’t had one of these in thirty years. Still the best thing on the Moon.', Z: 'Zib will trade anything for the recipe! Zib has been told no! With a bun!', H: 'Seven folds. I knew it. I KNEW it.' })[w] || 'This was a good idea. Thank you.'}”`); }
@@ -22739,7 +22743,7 @@ details.act > .limits { margin: 0 0 8px; }
     const tiles = [];
     if (nTx) tiles.push(`<button class="mr-tile" data-mr="texts"><span class="mr-go">READ ›</span><span class="mr-h" style="color:#c8a2ff">Overnight</span><div class="mr-av">${pend.slice(0, 3).map(w => F(w)).join('')}</div><small><b>${nTx} ${nTx === 1 ? 'text' : 'texts'}</b>${deepFrom ? ` · one from ${esc(SIGN[deepFrom])} that matters` : ''}</small></button>`);
     if (foodLive()) { const ld = lastDinner(), dd = daysOfFood(), miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
-      tiles.push(`<button class="mr-tile" data-mr="galley"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#58e0a0">Pantry</span><div class="mr-big"><span style="color:${dd < 2 ? '#ff6b5e' : dd < 4 ? '#ffb547' : '#58e0a0'}">${dd}</span><small>days of<br>food</small></div><small>${ld && ld.day === shipDay ? `Last night: <b>${TIER_NAME[ld.tier]}</b>` : ''}${miss.length && pantryTotal() ? `${ld && ld.day === shipDay ? ' · ' : ''}needs ${miss.join(' & ')}` : ''}</small></button>`); }
+      tiles.push(`<button class="mr-tile" data-mr="galley"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#58e0a0">Pantry</span><div class="mr-big"><span style="color:${dd < 2 ? '#ff6b5e' : dd < 4 ? '#ffb547' : '#58e0a0'}">${dd}</span><small>days of<br>food</small></div><small>${ld && ld.day === shipDay ? `Last night: <b>${TIER_NAME[ld.tier]}</b>${crewHungry() ? ' · <b style="color:#ff6b5e">perks off today</b>' : ''}` : ''}${miss.length && pantryTotal() ? `${ld && ld.day === shipDay ? ' · ' : ''}needs ${miss.join(' & ')}` : ''}</small></button>`); }
     if (heat > 0) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ff6b5e">Mars heat</span><div class="mr-pips">${[1, 2, 3].map(k => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</div><small>${heat >= 3 ? 'Agent Pell is on Main Street today' : heat === 2 ? 'Apex drones are watching the docks' : 'Apex has your face on file. Lie low.'}</small>${heat >= 3 ? '<span class="mr-stamp">WANTED</span>' : ''}</div>`);
     if (emerg || (days != null && crashCount)) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#58e0a0">Ship</span>${emerg ? '<small><b style="color:#ff6b5e">Emergency</b> · fix it on a spacewalk in the hangar before you fly</small>' : `<div class="mr-big"><span style="color:${days === 0 ? '#ff6b5e' : '#58e0a0'}">${days}</span><small>days since<br>incident</small></div><small>${days === 0 ? 'Gus says it’s “fine”.' : days >= 5 ? 'Gus is baking a cake about it.' : 'Gus is cautiously optimistic.'}</small>`}</div>`);
     if (ready.length || thirsty.length) tiles.push(`<button class="mr-tile" data-mr="garden"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#9fe0b8">Garden</span><div class="mr-crops">${ready.slice(0, 4).map(b => `<span>${seedOf(b).icon}</span>`).join('')}${thirsty.length ? '<span class="mr-drop">💧</span>' : ''}</div><small>${ready.length ? `${ready.length} ready` : ''}${ready.length && thirsty.length ? ' · ' : ''}${thirsty.length ? `${thirsty.length} thirsty` : ''}</small></button>`);
@@ -22779,9 +22783,10 @@ details.act > .limits { margin: 0 0 8px; }
     { id: 'beans', name: 'Beans', icon: '🫘', cost: 12, grow: 5, meals: 2, cat: 'protein', food: true, leaf: '#3a7a40', fruit: '#a8523a', dish: 'bean' },
     { id: 'chilli', name: 'Chillies', icon: '🌶️', cost: 8, grow: 4, meals: 2, cat: 'spice', food: true, leaf: '#3a8a40', fruit: '#ff3b2a', dish: 'chilli' },
     { id: 'mushroom', name: 'Mushrooms', icon: '🍄', cost: 10, grow: 4, meals: 2, cat: 'protein', food: true, cellar: true, leaf: '#c8b8a0', fruit: '#e8dcc8', dish: 'mushroom' },
-    { id: 'kelp', name: 'Ice-kelp', icon: '🌊', cost: 14, grow: 4, meals: 2, cat: 'veg', food: true, gany: true, leaf: '#3a8a9a', fruit: '#7fd6e8', dish: 'ice-kelp' }
+    { id: 'kelp', name: 'Ice-kelp', icon: '🌊', cost: 14, grow: 4, meals: 2, cat: 'veg', food: true, gany: true, leaf: '#3a8a9a', fruit: '#7fd6e8', dish: 'ice-kelp' },
+    { id: 'bread', name: 'Ines’ bread', icon: '🍞', cost: 0, grow: 0, meals: 0, cat: 'staple', food: true, bake: true, leaf: '#c8a060', fruit: '#e8c080', dish: 'Ines’ fresh bread' }
   ];
-  SEEDS.push(...FOOD_SEEDS);
+  SEEDS.push(...FOOD_SEEDS.filter(s => !s.bake));
   SEEDS.forEach(s => { if (!s.food) s.cat = 'lux'; });
   const CAT = { staple: ['STAPLE', '#ffd27a'], veg: ['VEG', '#58e0a0'], protein: ['PROTEIN', '#ff8fb8'], spice: ['SPICE', '#ff6b5e'], lux: ['LUXURY', '#c8a2ff'] };
   const catTag = c => `<span class="fcat" style="background:${CAT[c][1]}">${CAT[c][0]}</span>`;
@@ -22852,10 +22857,12 @@ details.act > .limits { margin: 0 0 8px; }
     const plan = dinnerPlan(), crew = eaters();
     let tier = plan.tier, cost = 0;
     if (tier === 'empty') { const need = plan.n; cost = need * RATION_PRICE; if (credits >= cost) { credits -= cost; saveCosmetics(); tier = 'rations'; if (apSting()) notes.push('🍫 Apex RationBars again.' + apSting()); } else cost = 0; }
+    const breadNight = (garden.pantry.bread || 0) > 0 && ['feast', 'hearty', 'plain'].includes(tier);
+    if (breadNight) notes.push('🍞 Ines’ bread on the table. Everyone had seconds.');
     const dish = tier === 'rations' ? 'Apex RationBars. They taste like cardboard and corporate policy.' : dishName(tier);
     if (tier !== 'rations' && tier !== 'empty') { eatMeals(plan.n); if (tier === 'feast') { if (store.get('ds-feastNext', '') === '1') store.set('ds-feastNext', ''); else { const s = top('spice'); if (s) pantryTake(s.id, 1); } } }
     else if (tier === 'thin') eatMeals(plan.n);
-    const pts0 = { feast: 8, hearty: 4, plain: 0, thin: -4, rations: -2, empty: -8 }[tier], pts = pts0 < 0 && foodGrace() ? 0 : pts0;
+    const pts0 = { feast: 8, hearty: 4, plain: 0, thin: -4, rations: -2, empty: -8 }[tier], pts = (pts0 < 0 && foodGrace() ? 0 : pts0) + (breadNight ? 2 : 0);
     if (pts0 < 0 && !pts) notes.push('Bao’s grace days: nobody minds a lean dinner yet. From the fourth day, they will.');
     for (const w of crew) { if (pts > 0) addHearts(w, pts); else if (pts < 0) hearts[w] = Math.max(0, (hearts[w] || 0) + pts); }
     // special diets
@@ -22865,7 +22872,7 @@ details.act > .limits { margin: 0 0 8px; }
     // Bao's ask runs out
     const ask = baoAsk(); if (ask && !ask.done && shipDay > ask.due) { store.set('ds-baoAsk', ''); notes.push(`Bao’s ${FOOD_SEEDS.find(s => s.id === ask.id).name.toLowerCase()} request ran out.`); }
     saveGarden(); saveBond();
-    store.set('ds-lastDinner', JSON.stringify({ day: shipDay, tier, dish, n: plan.n, cost, notes }));
+    store.set('ds-lastDinner', JSON.stringify({ day: shipDay, tier, dish, n: plan.n, cost, notes, grace: foodGrace() }));
   }
   const lastDinner = () => { try { return JSON.parse(store.get('ds-lastDinner', 'null')); } catch (e) { return null; } };
   const RATION_PRICE = 25;
@@ -23082,7 +23089,7 @@ details.act > .limits { margin: 0 0 8px; }
   function frSettle(kind, v, ang) {
     const a = frActive(); if (!a) return null; if (a.settled) return a.out;
     const j = a.job, P = frJobPlace(j), n = a.crates.length, deliver = j.kind === 'deliver';
-    const give = mission && mission.cop === 'S' ? 0.3 : 0;
+    const give = copHas('S') ? 0.3 : 0;
     let broke = n;
     if (kind === 'landed') { broke = v < 0.8 + give ? 0 : v < 1.4 + give ? 1 : 2; if (ang > 8) broke++; broke = Math.min(n, broke); }
     const kept = a.crates.slice(0, n - broke), t0 = deliver ? frTrust(P.id) : 0;
@@ -23544,6 +23551,50 @@ details.act > .limits { margin: 0 0 8px; }
         ['F', 'Half a percent. Every night. Every credit we pay now is one she can’t charge us for later.'],
         ['W', 'Pay her off and she can’t touch our jobs either. Sable only bullies people who owe her.'],
         ['F', 'Pilot, payments go through the Apex file. Whenever we’ve got credits to spare. Which is never. But still.']] }
+  );
+  // ==== Food loose ends: Ines' bread, food traders on the way, and a hungry crew flies worse ====
+  // ---- a hungry crew: after a thin or empty dinner (past the grace days), co-pilot perks are off for the day ----
+  function crewHungry() {
+    try { const ld = lastDinner(); return !!ld && ld.day === shipDay && (ld.tier === 'thin' || ld.tier === 'empty') && !ld.grace; } catch (e) { return false; }
+  }
+  const hungryLine = () => { const ld = lastDinner(); return `😩 Hungry crew: co-pilot perks are off today after last night’s ${ld && ld.tier === 'empty' ? 'empty' : 'thin'} dinner. Feed them tonight.`; };
+  // ---- bread: Ines bakes your wheat into more meals than it went in as, and bread night warms everyone up ----
+  const BREAD = { wheat: 10, out: 16, cost: 40 };
+  function breadBtn(b) {
+    if (!foodLive()) return '';
+    const w = garden.pantry.wheat || 0, room = PANTRY_CAP - pantryTotal() >= BREAD.out - BREAD.wheat;
+    const ok = !b.bread && w >= BREAD.wheat && credits >= BREAD.cost && room;
+    const why = b.bread ? 'baked today · back tomorrow' : w < BREAD.wheat ? `needs ${BREAD.wheat} Mars wheat in your pantry (you have ${w})` : !room ? 'your pantry is too full' : `${BREAD.wheat} 🌾 wheat in, ${BREAD.out} loaves out · counts as a staple`;
+    return `<button class="ztrade" data-bk="bread"${ok ? '' : ' disabled'}><span>🍞 Bake your wheat into bread<br><small>${why}</small></span><i aria-hidden="true">·</i><b>${BREAD.cost} cr</b></button>`;
+  }
+  function bakeBread() {
+    const d = bakeDay();
+    if (d.bread || (garden.pantry.wheat || 0) < BREAD.wheat || credits < BREAD.cost) return false;
+    pantryTake('wheat', BREAD.wheat); credits -= BREAD.cost; d.bread = true;
+    const got = pantryAdd('bread', BREAD.out);
+    saveCosmetics(); saveGarden(); store.set('ds-pimBake', JSON.stringify(d)); sfx.coin();
+    openBakery(`There. ${got} loaves, still warm, boxed up for Bao. Mars wheat makes a lovely crust. Don’t tell the Martians I said so. Bread night does wonders for a crew, love.`);
+    return true;
+  }
+  // ---- food traders on the way to a job ----
+  ENCOUNTERS.push(
+    { id: 'hungry-freighter', title: 'A hungry freighter', art: 'derelict', who: 'H', can: () => foodLive() && pantryTotal() >= 10,
+      text: 'An ore freighter is limping along on half an engine. Their galley ran dry two days ago. Their fuel tanks, on the other hand, are full.',
+      say: 'They’re offering fuel for food. Fair trade, pilot. And I can hear their stomachs from here.',
+      choices: [
+        { label: 'Trade them 20 meals for fuel', hint: '−20 meals from the pantry · +60 kg fuel this landing · Bao ♥', can: () => pantryTotal() >= 20, fx: { meals: -20, fuel: 60, hearts: { H: 12 } }, out: 'You pass over two crates. They pump across sixty kilos of fuel and give you a round of applause over the radio.', react: ['H', 'Twenty meals, sixty kilos. I call that dinner well spent.'] },
+        { label: 'Give them 10 meals, no charge', hint: '−10 meals from the pantry · the whole crew ♥', fx: { meals: -10, crew: 8 }, out: 'You send over a crate with a note from Bao: “Heat gently. Eat slowly. You’re welcome.”', react: ['F', 'We can’t afford that. …I’m glad we did it anyway.'] },
+        { label: 'Keep flying', hint: 'No cost.', fx: {}, out: 'They wave you off. Their stomachs do not.', react: ['H', 'I’ll be thinking about them all through dinner. All through it.'] }
+      ] },
+    { id: 'grocer-barge', title: 'A floating grocer', art: 'bazaar', who: 'G', can: () => foodLive(),
+      text: 'A rusty barge drifts alongside, strung with fairy lights and nets of vegetables. A hand-painted sign says FRESH(ISH). FUEL ACCEPTED.',
+      say: 'They’ll swap veg for fuel, or sell it. I’d haggle, but they’ve got a parrot and it scares me.',
+      choices: [
+        { label: 'Swap 40 kg of fuel for greens and beans', hint: '−40 kg fuel this landing · +10 greens, +10 beans in the pantry', can: () => PANTRY_CAP - pantryTotal() >= 20, fx: { fuel: -40, pantry: { greens: 10, beans: 10 } }, out: 'Two nets of veg come over on a line. The parrot says something rude about your landing gear.', react: ['G', 'Veg! And I only lost a little dignity to the parrot.'] },
+        { label: 'Buy 20 meals of potatoes for 120 cr', hint: '−120 credits · +20 potatoes in the pantry', can: () => credits >= 120 && PANTRY_CAP - pantryTotal() >= 20, fx: { credits: -120, pantry: { potato: 20 } }, out: 'Two sacks of potatoes, slightly sprouting. “Bonus plants,” says the grocer.', react: ['G', 'Bao’s going to make the face. The happy face.'] },
+        { label: 'Buy a crate of chillies for 50 cr', hint: '−50 credits · +10 chillies (spice for feasts)', can: () => credits >= 50 && PANTRY_CAP - pantryTotal() >= 10, fx: { credits: -50, pantry: { chilli: 10 } }, out: 'A crate of chillies, glowing faintly red. The grocer wears gloves to hand it over.', react: ['G', 'Ten feasts in a box. Don’t touch your eyes.'] },
+        { label: 'Wave and keep going', hint: 'No cost.', fx: {}, out: 'The barge drifts off, fairy lights blinking. The parrot keeps shouting for a while.', react: ['G', 'Bye, parrot. I’m not scared of you. I am a bit.'] }
+      ] }
   );
   function shoreHello(kind) {
     if (deck.scene) return;
