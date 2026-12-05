@@ -533,6 +533,49 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .cledger { width: 100%; max-width: 22rem; border-top: 1px solid #1b2340; padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
 .cback { width: 100%; max-width: 22rem; margin-top: 6px; border: 1px dashed #4a8a5a; border-radius: 8px; padding: 8px 10px; background: #0c1a18; font: 400 11px var(--f-mono); line-height: 1.45; text-align: left; }
 .cback b { color: #9fe0b8; } .cback .btns { margin-top: 6px; }
+.ap-wrap { width: 100%; max-width: 30rem; display: flex; flex-direction: column; gap: 8px; }
+.ap-sofar { text-align: left; border: 1px solid #3a4568; border-radius: 10px; background: #0d1224; padding: 9px 11px; display: grid; grid-template-columns: 38px 1fr; gap: 9px; align-items: center; }
+.ap-sofar.hot { border-color: #ff6b7a; background: linear-gradient(135deg, rgba(255,107,122,.12), #0d1224 65%); }
+.ap-sofar canvas { width: 38px; height: 38px; border-radius: 6px; }
+.ap-sofar .h, .ap-skip .h, .ap-detail .h, .ap-ledger .h { display: block; font: 700 10px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; }
+.ap-sofar .h { color: #8a93ab; } .ap-sofar.hot .h { color: #ff6b7a; }
+.ap-sofar p { margin: 2px 0 0; font: 11.5px/1.45 var(--f-mono); color: #e8e2ea; }
+.ap-skip { text-align: left; border: 1px dashed #ffb547; border-radius: 10px; background: #1a1408; padding: 9px 11px; }
+.ap-skip .h { color: #ffb547; } .ap-skip p { margin: 4px 0 0; font: 11.5px/1.5 var(--f-mono); color: #f2ead8; } .ap-skip small { display: block; margin-top: 5px; font: 10px var(--f-mono); color: #8a7a5a; }
+.ap-mr { display: flex; flex-direction: column; gap: 8px; }
+.ap-news, .ap-debt { position: relative; text-align: left; background: #0d1224; border: 1px solid #ff6b7a; border-radius: 10px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; }
+.ap-debt { border-color: #232a44; }
+.ap-news .mr-h, .ap-debt .mr-h { color: #ff6b7a; }
+.ap-news ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ap-news li { font: 11px/1.4 var(--f-mono); color: #e8e2ea; display: flex; gap: 6px; } .ap-news li b { color: #ff6b7a; flex: none; }
+.ap-debt .big { font: 800 24px var(--f-display); color: #ff6b7a; display: block; margin-top: 2px; } .ap-debt .big.ok { color: #58e0a0; }
+.ap-debt small { font: 10px var(--f-mono); color: #8a93ab; }
+.ap-debt .bar, .ap-ledger .bar { height: 6px; border-radius: 3px; background: #1b2340; margin-top: 5px; overflow: hidden; } .ap-debt .bar i, .ap-ledger .bar i { display: block; height: 100%; background: #58e0a0; }
+.cjob.cut { position: relative; opacity: .85; } .cjob.cut b, .cjob.cut .cp { text-decoration: line-through; text-decoration-color: #ff6b7a; }
+.cjob.cut small { grid-column: 2 / 3; padding-right: 4px; }
+.cjob .stamp { position: absolute; right: 8px; top: 50%; margin-top: -11px; transform: rotate(-8deg); border: 2px solid #ff6b7a; color: #ff6b7a; font: 800 10px var(--f-display); letter-spacing: .12em; padding: 2px 6px; border-radius: 4px; background: rgba(10,14,28,.85); }
+.apfile { position: fixed; inset: 0; z-index: 75; background: #070a16; overflow-y: auto; display: flex; flex-direction: column; }
+.ap-in { margin: auto; width: 100%; max-width: 390px; box-sizing: border-box; padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--f-mono); }
+.ap-in .eb { font: 10px var(--f-mono); letter-spacing: .2em; color: #8a93ab; text-transform: uppercase; }
+.ap-in h2 { margin: 0; font: 800 26px var(--f-display); color: #ffb547; letter-spacing: .05em; text-transform: uppercase; }
+.ap-cork { position: relative; width: 362px; height: 430px; border-radius: 8px; border: 6px solid #5a3a20; background: #a8743f; box-shadow: inset 0 0 30px rgba(0,0,0,.45); overflow: hidden; flex: none; }
+.ap-cork canvas.bg, .ap-cork canvas.str { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.ap-pin { position: absolute; width: 74px; background: #f4efe2; padding: 4px 4px 3px; border: 0; box-shadow: 2px 3px 0 rgba(0,0,0,.35); text-align: center; transform: rotate(var(--r)); cursor: pointer; }
+.ap-pin canvas { width: 66px; height: 66px; display: block; background: #1b2340; }
+.ap-pin small { display: block; font: 700 8.5px/1.15 var(--f-mono); color: #2a2018; margin-top: 3px; }
+.ap-pin::before { content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #e8323c; box-shadow: 0 1px 0 #7a1018; }
+.ap-pin.unk { cursor: default; } .ap-pin.unk small { color: #7a6a58; }
+.ap-pin.sel { outline: 3px solid #ffb547; outline-offset: 2px; }
+.ap-note { position: absolute; background: #ffe58a; color: #3a2a10; font: 700 9px/1.2 var(--f-mono); padding: 5px 6px; box-shadow: 2px 2px 0 rgba(0,0,0,.3); transform: rotate(var(--r)); width: 82px; pointer-events: none; }
+.ap-detail, .ap-ledger { width: 362px; box-sizing: border-box; border: 1px solid #ffb547; border-radius: 10px; background: #0d1224; padding: 9px 11px; text-align: left; }
+.ap-ledger { border-color: #ff6b7a; } .ap-ledger .h { color: #ff6b7a; } .ap-detail .h { color: #ffb547; }
+.ap-detail b { display: block; font: 800 15px var(--f-display); color: #fff; margin: 2px 0; }
+.ap-ledger b { display: block; font: 800 24px var(--f-display); color: #ff6b7a; margin: 2px 0; } .ap-ledger b.ok { color: #58e0a0; }
+.ap-detail p { margin: 0; font: 11.5px/1.5 var(--f-mono); color: #d8dce8; }
+.ap-detail small, .ap-ledger small { display: block; margin-top: 5px; color: #8a93ab; font-size: 10px; }
+.ap-detail .btns, .ap-ledger .btns { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; } .ap-ledger .btns .btn { flex: 1; padding: 8px 6px; font-size: 12px; }
+@media (min-width: 760px) and (min-height: 860px) { .ap-in { zoom: 1.25; } }
+@media (min-width: 1100px) and (min-height: 1000px) { .ap-in { zoom: 1.4; } }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -6881,6 +6924,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (d.legs) steps.push('One flight, several stops: fuel carries over. Crash after a stop and you can retry from the last stop you reached');
       if (d.foodRun) html = frBriefHtml(); else html = `<span class="eyebrow">${missionLabel(missionSel)}${d.side ? '' : ` of ${MISSIONS.length}`} · ${world.name} · ${d.label || KIND_LABEL[d.kind]}</span>
         <h1 class="good">${d.name}</h1>
+        ${apBriefHtml(d)}
         <p>${d.brief}</p>
         <ol class="goals">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
         <div class="starlist">
@@ -7078,7 +7122,7 @@ details.act > .limits { margin: 0 0 8px; }
     const nx = $('next');
     if (nx) nx.addEventListener('click', () => openMission(missionSel + 1));
     const ep = $('epilogue');
-    if (ep) ep.addEventListener('click', () => { const [lines, ch] = EPILOGUES[ALL[missionSel].id]; playStory(lines, ch, () => setMode('missions')); });
+    if (ep) ep.addEventListener('click', () => { const [lines, ch] = EPILOGUES[ALL[missionSel].id]; apEpPending = { id: ALL[missionSel].id, lines }; playStory(lines, ch, () => setMode('missions')); });
     card.querySelectorAll('[data-perk]').forEach(b => b.addEventListener('click', () => runChoose(b.dataset.perk)));
     const lb = $('logBtn');
     if (lb) lb.addEventListener('click', () => { const st = STORY[ALL[missionSel].id]; playStory(st.intro, chapterFor(missionSel), () => setMode('brief')); });
@@ -7615,6 +7659,7 @@ details.act > .limits { margin: 0 0 8px; }
     ['R', 'I’m recording all of this. For the movie.']
   ], { label: 'Act 4', title: 'Around Jupiter', cine: 'slingshot' }];
   function playStory(lines, chapter, after) {
+    try { apScene = apSceneOf(lines); } catch (e) {}
     if (chapter && chapter.cine && !chapter.cined) { const ch2 = Object.assign({}, chapter, { cined: true }); playCine(chapter.cine, () => playStory(lines, ch2, after)); return; }
     const people = [...new Set(lines.map(l => l[0]).filter(w => w !== 'P' && onStage(w)))];
     if (!people.length) { story = { lines, chapter, after, i: 0, typing: false, timer: 0 }; setMode('story'); return; }
@@ -7636,7 +7681,7 @@ details.act > .limits { margin: 0 0 8px; }
     </div>`;
     paintFaces(card);
     $('storyNext').addEventListener('click', storyNext);
-    $('storySkip').addEventListener('click', storyEnd);
+    $('storySkip').addEventListener('click', () => { try { apMarkSkip(); } catch (e) {} storyEnd(); });
     // the speaker blinks now and then
     clearInterval(s.blinker);
     if (!reduceMotion) s.blinker = setInterval(() => {
@@ -11360,6 +11405,7 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="btns">
         ${kind === 'bridge' ? '<button class="btn" id="shipMissions">Flight deck</button>' : ''}
         ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button><button class="btn ghost" id="shipCargo">📦 Cargo board</button>' : ''}
+        ${kind === 'bridge' && apFileOpen() ? '<button class="btn ghost" id="shipApex">📌 The Apex file</button>' : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
@@ -11371,6 +11417,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const gm = $('ganyMapBtn'); if (gm) gm.addEventListener('click', () => { sfx.click(); openGanyMap(); }); }
     { const sm = $('shipMap'); if (sm) sm.addEventListener('click', () => { sfx.click(); mapSel = null; setMode('sysmap'); }); }
     { const sc = $('shipCargo'); if (sc) sc.addEventListener('click', () => { sfx.click(); openCargoBoard(); }); }
+    { const sa2 = $('shipApex'); if (sa2) sa2.addEventListener('click', () => { sfx.click(); openApexFile(); }); }
     const smb = $('shipMissions'); if (smb) smb.addEventListener('click', () => { sfx.click(); flightsFrom = 'bridge'; setMode('flights'); });
     const cv = $('shipCv'), from = walkEnter; walkEnter = null;
     let start;
@@ -14110,7 +14157,7 @@ details.act > .limits { margin: 0 0 8px; }
     requestAnimationFrame(loop);
     $('dateCv').addEventListener('pointerdown', () => { if (s.phase === 'intro') { s.t0 = performance.now() - 2500; } });
     $('dateNext').addEventListener('click', dateNext);
-    $('dateSkip').addEventListener('click', dateEnd);
+    $('dateSkip').addEventListener('click', () => { try { if (dateS && dateS.key === 'story') apMarkSkip(); } catch (e) {} dateEnd(); });
     setTimeout(() => { const b = $('dateNext'); if (b) b.focus({ preventScroll: true }); }, 0);
   }
   function dateLine() {
@@ -22701,6 +22748,7 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="mr-who">${F(tw, tl)}<p>${esc(tl)} <span>— ${esc(SIGN[tw])}</span></p></div>
       ${y ? `<span class="mr-sec">Yesterday</span><div class="mr-stats">${yStats}</div>` : ''}
       <span class="mr-sec">Today</span>
+      ${apMorningHtml()}
       ${tiles.length ? `<div class="mr-grid">${tiles.join('')}</div>` : ''}
       ${quiet ? '<div class="mr-quiet"><b>ALL QUIET</b><span>No texts · no requests · no fires</span></div>' : ''}
       ${gos ? `<div class="mr-gos"><div class="mr-fx">${gos.about.map(w => F(w)).join('<i>×</i>')}</div><div><span class="mr-h">💬 Gossip</span><q>${esc(gos.t)}</q><span class="mr-via">${F(gos.via)}heard from ${esc(SIGN[gos.via])}</span></div></div>` : ''}
@@ -22710,7 +22758,7 @@ details.act > .limits { margin: 0 0 8px; }
     const close = then => { sfx.click(); el.classList.remove('show'); setTimeout(() => el.remove(), reduceMotion ? 0 : 260); if (then) setTimeout(then, reduceMotion ? 0 : 280); };
     $('mrGo').addEventListener('click', () => close()); $('mrGo').focus({ preventScroll: true });
     const tx = $('mrTx'); if (tx) tx.addEventListener('click', () => close(() => openPhone()));
-    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
+    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'apex') { walkEnter = 'hall'; setMode('bridge'); setTimeout(() => openApexFile(), 450); return; } if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
   if (!store.get('ds-daySnap', '')) setTimeout(() => { try { mrSnap(); } catch (e) {} }, 0);
@@ -22785,6 +22833,7 @@ details.act > .limits { margin: 0 0 8px; }
   function foodOvernight() {
     const notes = [];
     try { frTidy(); } catch (e) { console.error(e); }
+    try { apexOvernight(); } catch (e) { console.error(e); }
     // the supply crate, every fourth day
     if (store.get('ds-crate', '0') === '1' && shipDay % 4 === 0) {
       if (credits >= CRATE.cost) { credits -= CRATE.cost; saveCosmetics(); let got = 0; for (const [id, n] of Object.entries(CRATE.items)) got += pantryAdd(id, n); notes.push(`📦 Juno’s supply crate arrived: ${got} meals, ${CRATE.cost} cr.`); }
@@ -22792,7 +22841,7 @@ details.act > .limits { margin: 0 0 8px; }
     }
     const plan = dinnerPlan(), crew = eaters();
     let tier = plan.tier, cost = 0;
-    if (tier === 'empty') { const need = plan.n; cost = need * RATION_PRICE; if (credits >= cost) { credits -= cost; saveCosmetics(); tier = 'rations'; } else cost = 0; }
+    if (tier === 'empty') { const need = plan.n; cost = need * RATION_PRICE; if (credits >= cost) { credits -= cost; saveCosmetics(); tier = 'rations'; if (apSting()) notes.push('🍫 Apex RationBars again.' + apSting()); } else cost = 0; }
     const dish = tier === 'rations' ? 'Apex RationBars. They taste like cardboard and corporate policy.' : dishName(tier);
     if (tier !== 'rations' && tier !== 'empty') { eatMeals(plan.n); if (tier === 'feast') { if (store.get('ds-feastNext', '') === '1') store.set('ds-feastNext', ''); else { const s = top('spice'); if (s) pantryTake(s.id, 1); } } }
     else if (tier === 'thin') eatMeals(plan.n);
@@ -22827,7 +22876,7 @@ details.act > .limits { margin: 0 0 8px; }
     const miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
     return `<h3>The pantry</h3>
       <div class="fpantry"><div class="fdays"><b>${daysOfFood()}</b><small>days of food</small></div><div>${['staple', 'veg', 'protein', 'spice'].map(bar).join('')}<small class="fsub">${n} mouths (${n - 1} crew and you) · ${n} meals a day · ${tot} of ${PANTRY_CAP} stored</small></div></div>
-      <div class="fmeal fm-${plan.tier}"><span class="fh">Tonight, if nothing changes</span><b>${TIER_NAME[plan.tier]}</b><small>${esc(plan.tier === 'empty' ? `Empty shelves. Dottie will panic-buy Apex RationBars at ${RATION_PRICE} cr a meal.` : dishName(plan.tier))}</small>
+      <div class="fmeal fm-${plan.tier}"><span class="fh">Tonight, if nothing changes</span><b>${TIER_NAME[plan.tier]}</b><small>${esc(plan.tier === 'empty' ? `Empty shelves. Dottie will panic-buy Apex RationBars at ${RATION_PRICE} cr a meal.${apSting()}` : dishName(plan.tier))}</small>
         <div class="ftiers">${TIERS.map(x => `<span class="${x === plan.tier ? 'on' : ''}">${TIER_NAME[x]}</span>`).join('')}</div>
         <small class="ffx">${TIER_FX[plan.tier]}${miss.length && plan.tier !== 'empty' && plan.tier !== 'thin' ? ` · needs ${miss.join(' & ')} for Hearty` : plan.tier === 'hearty' ? ' · add a spice for a Feast' : ''}</small></div>
       ${ld ? `<p class="gnote">Last night: <b>${TIER_NAME[ld.tier]}</b>. ${esc(ld.dish)}${ld.cost ? ` (${ld.cost} cr)` : ''}</p>` : ''}
@@ -22971,6 +23020,7 @@ details.act > .limits { margin: 0 0 8px; }
       const c = cols.splice(Math.floor(r() * cols.length), 1)[0];
       jobs.push({ id: 'd' + k, kind: 'deliver', col: c.id, need: 20 + 10 * Math.floor(r() * 3), pay: Math.round(c.pay * (0.9 + 0.25 * r())), seed: Math.floor(r() * 1e9) });
     }
+    if (apDebtActive() && jobs.length > 1 && r() < 0.4) jobs[Math.floor(r() * 2)].apex = true;
     if (farms.length) { const f = farms[Math.floor(r() * farms.length)]; jobs.push({ id: 'p0', kind: 'pickup', farm: f.id, need: 20 + 10 * Math.floor(r() * 3), pay: f.cost, seed: Math.floor(r() * 1e9) }); }
     b = { day: shipDay, jobs, done: [] };
     store.set('ds-cargo', JSON.stringify(b));
@@ -23097,11 +23147,12 @@ details.act > .limits { margin: 0 0 8px; }
       el.innerHTML = `<div class="qnew-card zstall cargo"><span class="eyebrow">Cargo board</span><b>Food runs</b><p class="zsay">The cargo board is dark. Juno runs it from the mothership dock. Finish Red Dock and she’ll start sending you jobs.</p><div class="btns"><button class="btn ghost" id="cbBye">Close</button></div></div>`;
       el.hidden = false; $('cbBye').addEventListener('click', () => { sfx.click(); el.hidden = true; }); return;
     }
-    const b = cargoBoard(), left = b.jobs.filter(j => !b.done.includes(j.id));
-    if (!frSel || !b.jobs.find(j => j.id === frSel.job) || b.done.includes(frSel.job)) frSel = left.length ? { job: left[0].id, crates: [] } : null;
+    const b = cargoBoard(), left = b.jobs.filter(j => !b.done.includes(j.id) && !j.apex);
+    if (!frSel || !b.jobs.find(j => j.id === frSel.job && !j.apex) || b.done.includes(frSel.job)) frSel = left.length ? { job: left[0].id, crates: [] } : null;
     const j = frSel && b.jobs.find(x => x.id === frSel.job), P = j && frJobPlace(j);
     const jobRow = x => { const Q = frJobPlace(x), done = b.done.includes(x.id), dl = x.kind === 'deliver';
-      const tag = dl ? (Q.cat === 'any' ? '<span class="fcat" style="--c:#c9cfdc">ANY</span>' : catTag(Q.cat)) : '<span class="fcat" style="--c:#7fd6ff">BUY</span>';
+      if (x.apex) return `<button class="cjob cut" disabled><span class="ci">${Q.icon}</span><b>${esc(Q.name)}</b><span class="cp">${x.pay} cr</span><small>Undercut by 2 cr a meal.<br>“Voss sends her regards.”</small><span class="stamp">TAKEN BY APEX</span></button>`;
+      const tag = dl ? (Q.cat === 'any' ? '<span class="fcat" style="background:#c9cfdc">ANY</span>' : catTag(Q.cat)) : '<span class="fcat" style="background:#7fd6ff">BUY</span>';
       return `<button class="cjob${frSel && frSel.job === x.id ? ' sel' : ''}" data-job="${x.id}" ${done ? 'disabled' : ''}><span class="ci">${Q.icon}</span><b>${esc(Q.name)} ${tag}</b><span class="cp">${dl ? Math.round(x.pay * (1 + 0.1 * frTrust(Q.id))) : x.pay} cr<small>${dl ? 'per meal' : 'per meal, you pay'}</small></span><small>${done ? 'Flown today ✓' : dl ? `${worldName(Q.world)} · wants ${x.need} meals · ${esc(Q.blurb)} · trust ${frStars(frTrust(Q.id))}` : `${worldName(Q.world)} · ${x.need} meals of ${frSeed(Q.crop).name.toLowerCase()} · ${esc(Q.blurb)}`}</small></button>`; };
     let detail = '';
     if (j && j.kind === 'deliver') {
@@ -23197,6 +23248,225 @@ details.act > .limits { margin: 0 0 8px; }
     }));
   }
   MEM_LINES.push(['J', () => store.get('ds-colTrust', '') !== '', 'Food runs are the most honest work we do. Nobody’s ever been unhappy to see a crate of potatoes.'], ['F', () => store.get('ds-colTrust', '') !== '', 'Juno’s cargo board is the only line in my accounts that goes up. Please don’t crash into it.']);
+  // ==== The Apex file: keep Sable Voss in view. Story-so-far lines, skipped-scene recaps, Apex News, the debt, and Dottie's corkboard ====
+  // what's going on before each story mission (who = whose face), and what its opening scene said
+  const AP_STORY = {
+    'final-notice': ['F', 'Descent Systems is broke. Dottie runs it, Gus fixes things, and the bank keeps sending “final” notices.', 'Dottie hired you. The bank wants its money, the Second Wind hasn’t flown in six years, and the first job is a survey team to Tranquility. Paid on landing.'],
+    'scrap-run': ['F', 'To get the Second Wind flying again you need repairs, and repairs need money.', 'The mothership’s hull is full of holes. Old wrecks out on the plain have plating nobody has claimed. Load it up and bring it back to the hangar.'],
+    'the-neighbor': ['G', 'The hull is patched. Next up: the engine.', 'The Second Wind needs an engine bell. Wren, the grumpy retired pilot next door, has one, and she’ll lend it if you fly it over yourself. Dent it, and she dents you.'],
+    'star-client': ['F', 'Wren’s engine bell is in. Repairs still cost money, so Dottie takes every job going.', 'Movie star Rex Valor is filming on a crater rim and pays very well. He gets dizzy: no spinning, no tipping, and nothing over 6 m/s.'],
+    'dark-side': ['G', 'The ship still needs a navigation computer.', 'A dead weather satellite on the far side has the navigation computer you need. Land, let Crumb the rover drive out for the pieces, and watch his battery.'],
+    'moonquake': ['F', 'The Second Wind is coming together, one job at a time.', 'A moonquake trapped three of Pim’s miners at the bottom of a crater. Drop everything and get them out.'],
+    'apex-calling': ['F', 'The Second Wind is almost ready to fly. Not everybody is happy about that.', 'Kestrel, the ace pilot of Apex Landings, landed on your pad. Her boss, Sable Voss, wants to buy the Second Wind for scrap. Dottie said no, so Kestrel raced you for a survey contract.'],
+    'test-fire': ['Q', 'Apex Landings, the biggest carrier in the system, tried to buy the Second Wind for scrap. Dottie said no.', 'Time to fire the engines for the first time in six years. Wren wants guidance markers out on the plain first, just in case.'],
+    'all-systems-go': ['Q', 'Apex wants the Second Wind. The engines fired. Nearly time to leave the Moon.', 'Final checklist before liftoff: fuel, Apogee the cat, and Gus’s lucky wrench.'],
+    'liftoff': ['Q', 'Apex wants the Second Wind. The sooner she’s flying, the better.', 'The moonquake dropped boulders all over the launch path. Lift them clear so the Second Wind can take off.'],
+    'first-port': ['Q', 'The Second Wind is flying. Apex Landings, the company that wanted her for scrap, owns most of the routes out here.', 'Your first paying job off the Moon: supply crates to a relief station on Earth. One of the crates is making noises.'],
+    'red-dock': ['Q', 'You fly for a living now, in a system where Apex owns most of the docks.', 'Juno runs the last independent dock on Mars. Apex bought all the others. Land on her spire and the berth is yours.'],
+    'dust-bowl': ['J', 'Juno, the last dock owner on Mars that Apex hasn’t bought, gave you a berth.', 'A dust storm is rolling in. The clinic past the ridge needs medical supplies before it hits.'],
+    'stone-patient': ['J', 'Business is picking up. Apex is still out there, buying everything.', 'Brix, a very slow, very polite rock creature on Vesta, needs his 4,000-year-old pet rock moved before a quake. Show it the view, then set it down gently.'],
+    'overdue': ['Q', 'Apex Landings tried to buy the Second Wind for scrap, and their pilot Kestrel raced you for a contract. Dottie told Apex no. Word for word.', 'Sable Voss, the CEO of Apex Landings, was waiting in Juno’s office. She’s bought all of Descent’s loans. You owe Apex 40,000 credits in ten days, or she takes the Second Wind and the crew works for her. Wren knows her. They did not hug.'],
+    'sun-side': ['U', 'Sable Voss bought Descent’s loans. You owe Apex 40,000 credits, and the clock is ticking.', 'A job came in with no name on it: one crate to Mercury’s sun side for exactly 40,000 credits. Wren says nobody pays that for a crate. Gus has a “small, safe idea” for the fuel.'],
+    'storm-front': ['U', 'The Mercury job pays the 40,000 credits Sable wants, as soon as you’re home. Nobody knows who sent it.', 'A huge solar storm is minutes out. Kit is on the hull and the spare fuel cell is on the pad. You only have time to reach one.'],
+    'dead-air': ['U', 'The storm killed the Second Wind’s engine. She’s drifting away from the Sun, and Sable’s deadline hasn’t moved.', 'Drifting past Venus with a dead engine. A sky resort below is evacuating, leaving a power coupler, fuel and food behind, and Kit’s escape pod is pinging from there.'],
+    'catch': ['U', 'Drifting outward with a dead engine, a crew to feed, and a debt to Sable Voss.', 'Juno’s dock is firing supply pods into your path. Catch six before they hit the dust.'],
+    'market-day': ['U', 'Still drifting. Still owing Apex. You need engine parts and you can’t pay for them.', 'You’ve drifted to Jupiter. Zib runs a floating market on Ganymede with engine parts. You can’t pay, so you deliver ice for Zib instead.'],
+    'under-the-ice': ['U', 'Still drifting. Still owing Apex.', 'Nerri went exploring Europa’s geyser field and cracked her water tank. Get her out before she dries out.'],
+    'left-behind': ['U', 'Still drifting, still owing Sable. Nobody knows who sent the Mercury job.', 'An Apex courier, Dash, is stranded on Ganymede. Apex told her to wait. That was three days ago. Nobody gets left behind. Not even Apex.'],
+    'the-overdrive': ['X', 'Dash, the Apex courier you rescued, says the Mercury job came from Apex. Sable knew the storm was coming. She wanted the ship broken so you’d have to sell.', 'There’s an old mining rig between Io’s lava vents with engine parts. Gus has gone very quiet.'],
+    'still-crew': ['G', 'Gus confessed: his secret booster, the Overdrive, is what burned out the engine in the storm.', 'Nobody has talked to Gus for two days. Fly him through a Europa ice cave, just the two of you. And Europa has a port: anyone who wants off can leave.'],
+    'lantern-light': ['U', 'The crew forgave Gus. Sable set the trap; he just stepped in it. Now you need a shipyard.', 'You’ve drifted to Saturn. Ollo’s lantern colony will guide you down through Titan’s haze to a shipyard. Stay in the light.'],
+    'the-envoys': ['U', 'A shipyard on Titan could rebuild the engine. Sable is still waiting for her money.', 'The shipyard can build your parts, but its two halves aren’t speaking. Carry envoys Kael and Lyra’s messages between the docks before the talks collapse.'],
+    'cold-storage': ['G', 'The shipyard is building the parts. The engine still needs one more.', 'The engine needs a reactor regulator from a collapsing ice station on Pluto. Brix holds the door while Crumb drives in.'],
+    'patchwork': ['G', 'Every part is aboard. Gus needs somewhere very quiet to put the engine together.', 'Eris, the edge of the map. Lower the rebuilt engine section on a cable and set it down gently so Gus can bolt it in.'],
+    'the-buyout': ['U', 'The engine burns blue again. But you’re at the edge of the map, broke, and you still owe Sable Voss 40,000 credits.', 'Sable Voss flew all the way to Eris. Her offer: sign the Second Wind over to Apex and she’ll tow everyone home, with jobs for all. Dottie wants to answer her in person.'],
+    'wrens-old-partner': ['U', 'The crew voted on Sable’s offer, and Dottie told her no. You’re flying home yourselves.', 'Wren came clean: Sable was her co-pilot 30 years ago. Sable sold their agency, ships and routes out from under her, and that’s how Apex started. Wren wants a word.'],
+    'first-burn': ['W', 'Wren had her word with Sable. Now it’s time to head home.', 'The engine’s first big burn back toward the Sun. Drop guidance beacons on Pluto’s three peaks by flying low over each one.'],
+    'sulfur-stop': ['U', 'Heading home, with Sable betting you won’t make it past Jupiter.', 'The slingshot needs a lot of fuel. Refuel at Io’s two old depots, then hop the lava vent.'],
+    'ice-for-the-road': ['U', 'Heading home, with Sable betting you won’t make it past Jupiter.', 'Nerri’s people on Europa are giving you ice for reaction mass, and singing you off.'],
+    'the-slingshot': ['U', 'Fuel and ice aboard. One swing around Jupiter throws you home. Sable said you’d never make it.', 'Biscuit flies ahead through swinging guidance rings so the Second Wind can slingshot around Jupiter.'],
+    'homecoming': ['U', 'You made it back to the inner system under your own power. Sable still wants her 40,000.', 'Back at Mars under your own power. Juno’s old dock is throwing a party, with a cake shaped like Biscuit.'],
+    'earth-contract': ['U', 'One big contract could pay off Sable’s debt for good.', 'Earth’s big supply route pays off everything. Kestrel is bidding for Apex. Same race as on the Moon: three markers, then the pad.'],
+    'the-rescue': ['Q', 'You were about to win the Earth contract, and your freedom from Apex.', 'Kestrel’s escape pod is falling. If Biscuit leaves the pad, you forfeit the contract. Dottie says go get her.'],
+    'home': ['F', 'You gave up the Earth contract to save Kestrel. Time to go home.', 'The Moon, the base, and the hangar where it all started. One last landing.']
+  };
+  const AP_EP = {
+    'liftoff': 'Moving day: everybody packed up the base and moved aboard the Second Wind.',
+    'storm-front': 'The storm killed the engine. No thrust, no steering: the Second Wind is drifting outward, away from the Sun.',
+    'dead-air': 'Drifting past the Moon, the crew saw the old base through the window. You can’t stop, or even slow down.',
+    'left-behind': 'Dash says the Mercury job came from Apex, through a fake company. Sable knew the solar storm was coming. She wanted the Second Wind broken and drifting, so you’d have no choice but to sell.',
+    'the-overdrive': 'Gus confessed: before Mercury, he secretly bolted on an experimental booster, the Overdrive. When the storm hit, it burned out the whole drive.',
+    'still-crew': 'The crew forgave Gus. Apex set the trap; he just stepped in it. Nobody got off at the port.',
+    'patchwork': 'The rebuilt engine lit up and burned blue. The Second Wind can fly again.',
+    'the-buyout': 'The crew voted on Sable’s offer. The answer was no: you’re flying home yourselves. Sable says you won’t make it past Jupiter.',
+    'the-slingshot': 'The slingshot worked. The engine held, and the Second Wind is on her way home.',
+    'home': 'Rex filmed Kestrel’s rescue and it went everywhere. A fund paid the debt, Wren released Sable’s old flight logs, Dash and Kestrel told the news everything, and the bank cancelled the loans. Apex’s board removed Sable Voss.'
+  };
+  // ---- which scenes were skipped ----
+  let apEpPending = null, apScene = null;
+  const apSkipped = () => { try { return JSON.parse(store.get('ds-apSkip', '[]')) || []; } catch (e) { return []; } };
+  function apSceneOf(lines) {
+    if (apEpPending && apEpPending.lines === lines) return 'ep:' + apEpPending.id;
+    const id = Object.keys(STORY).find(k => STORY[k] && STORY[k].intro === lines);
+    return id || null;
+  }
+  function apMarkSkip() {
+    const id = apScene; if (!id) return;
+    const s = apSkipped(); if (!s.includes(id)) { s.push(id); store.set('ds-apSkip', JSON.stringify(s)); }
+    if (id.startsWith('ep:')) { const k = id.slice(3); const t = k === 'the-buyout' && buyoutLeavers().length ? `${AP_EP[k]} ${nameList(buyoutLeavers())} took Sable’s offer and left on her ship.` : AP_EP[k]; if (t) setTimeout(() => apRecapCard(t), 400); }
+  }
+  function apRecapCard(text) {
+    let el = $('apRecap');
+    if (!el) { el = document.createElement('div'); el.id = 'apRecap'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); document.body.appendChild(el); }
+    el.innerHTML = `<div class="qnew-card"><div class="ap-skip"><span class="h">📼 You skipped the scene · here’s what happened</span><p>${esc(text)}</p><small>Replay it from the Radio log, or pin by pin on Dottie’s corkboard (bridge)</small></div><div class="btns"><button class="btn" id="apRecapOk">Got it</button></div></div>`;
+    el.hidden = false; $('apRecapOk').addEventListener('click', () => { sfx.click(); el.hidden = true; }); $('apRecapOk').focus({ preventScroll: true });
+  }
+  // the brief's story box: what's going on, and a recap if you skipped the opening scene
+  function apBriefHtml(d) {
+    const s = AP_STORY[d.id]; if (!s || d.side) return '';
+    const skipped = apSkipped().includes(d.id) && !storyDone(d.id);
+    const hot = s[0] === 'U' || s[0] === 'Q';
+    return `<div class="ap-wrap"><div class="ap-sofar${hot ? ' hot' : ''}">${faceTag(s[0], '')}<div><span class="h">The story so far</span><p>${esc(s[1])}</p></div></div>
+      ${skipped ? `<div class="ap-skip"><span class="h">📼 You skipped the scene · here’s what happened</span><p>${esc(s[2])}</p><small>Replay it any time: Radio log${sableKnown() ? ' · or Dottie’s corkboard on the bridge' : ''}</small></div>` : ''}</div>`;
+  }
+  // ---- the debt ----
+  const AP_DEBT0 = 40000;
+  function apDebt() {
+    let d = null; try { d = JSON.parse(store.get('ds-apDebt', 'null')); } catch (e) {}
+    if (!d && sableKnown() && !storyDone('home')) { d = { owed: AP_DEBT0, paid: 0, start: shipDay, int: 0 }; store.set('ds-apDebt', JSON.stringify(d)); }
+    return d;
+  }
+  const apDebtSave = d => store.set('ds-apDebt', JSON.stringify(d));
+  const apDebtActive = () => { const d = apDebt(); return !!d && d.owed > 0 && !d.cancelled; };
+  function apexOvernight() {
+    const d = apDebt(); if (!d) return;
+    if (storyDone('home') && !d.cancelled && d.owed > 0) { d.cancelled = shipDay; apDebtSave(d); apNewsPush('The bank cancels Descent Systems’ loans. Apex says it is “reviewing its options”. Apex’s options say nothing.'); return; }
+    if (d.owed > 0 && !d.cancelled) { const i = Math.max(1, Math.round(d.owed * 0.005)); d.owed += i; d.int = i; apDebtSave(d); }
+  }
+  function apPay(n) {
+    const d = apDebt(); if (!d || d.owed <= 0 || d.cancelled) return;
+    n = Math.min(n, d.owed, credits); if (n <= 0) return;
+    credits -= n; d.owed -= n; d.paid += n; saveCosmetics(); sfx.coin();
+    if (d.owed <= 0) {
+      d.owed = 0; d.paidOff = shipDay; apDebtSave(d); addHearts('F', 60);
+      apNewsPush('Tiny carrier pays Apex in full. Voss “delighted”. Sources say she broke a pen.');
+      setTimeout(() => celebrate('Paid in full', 'Not one credit owed to Apex', 'Sable Voss has nothing on us now. Dottie framed the receipt.', null, null, { n: 80 }), 300);
+    } else { apDebtSave(d); if (n >= 2000) apNewsPush(`Small carrier pays Apex ${fmt(n)} cr. Voss “unmoved”. Her accountant, quietly, moved.`); }
+  }
+  // ---- Apex News ----
+  const apNewsPush = t => { let q = []; try { q = JSON.parse(store.get('ds-apNews', '[]')) || []; } catch (e) {} q.unshift({ t, day: shipDay }); store.set('ds-apNews', JSON.stringify(q.slice(0, 6))); };
+  function apNewsPool() {
+    const S = id => storyDone(id), L = [];
+    if (S('home')) return ['Apex’s new boss, known only as “The Chair”, has not been photographed. Or heard. Or confirmed to have a face.', 'Former Apex CEO Sable Voss seen on Floor 99 “collecting a plant”. It was a very large plant.', 'Apex announces a “friendlier Apex”. Small carriers are not reassured.', 'Kestrel, formerly of Apex, now flies freelance. Apex calls it “a loss”. Kestrel calls it “a Tuesday”.'];
+    if (!S('apex-calling')) return L;
+    L.push('Apex Landings posts record profits. CEO Sable Voss: “We land everything. Eventually, we own everything we land on.”', 'Apex launches 40 new landers this month. Small carriers launch two. Both of them are held together with tape.');
+    if (S('red-dock')) L.push('Apex buys another Mars dock. Juno’s is now the last independent dock on the planet. Juno: “Come and try it.”');
+    if (S('overdue')) L.push('Voss: small carriers are “a safety concern, a tax concern, and frankly an aesthetic concern.”', 'Apex buys up loans from struggling carriers. Voss: “We’re not vultures. Vultures wait.”', 'Apex buys the Tharsis Dig water contract. Tharsis now pays Apex for water. Tharsis is thrilled.');
+    if (S('storm-front') && !S('patchwork')) L.push('Small carrier Second Wind reported drifting after a solar storm. Apex says it is “ready to help”. Apex has a tow cable and a contract.', 'Apex shares rise 4% on rumours of a “Second Wind acquisition”.');
+    if (S('left-behind') && !S('home')) L.push('Apex denies leaving courier stranded on Ganymede. Courier, from a rival ship, does not deny it.');
+    if (S('the-buyout')) L.push('Voss returns from Eris “disappointed”. Apex staff told to stop asking why.');
+    if (S('wrens-old-partner')) L.push('Old flight logs suggest Apex was founded on “borrowed” routes. Apex: “Everyone borrowed routes in those days.” Nobody did.');
+    if (S('the-rescue')) L.push('Apex’s star pilot Kestrel quits live on air: “Tell Sable she can have her badge back. It’s in the bin.”');
+    return L;
+  }
+  function apNews() {
+    let q = []; try { q = JSON.parse(store.get('ds-apNews', '[]')) || []; } catch (e) {}
+    const fresh = q.filter(x => shipDay - x.day <= 1).map(x => x.t), pool = apNewsPool();
+    const out = fresh.slice(0, 2);
+    for (let k = 0; out.length < 2 && pool.length && k < 6; k++) { const t = pool[Math.floor(lvHash('apn' + shipDay + ':' + k) * pool.length)]; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  function apMorningHtml() {
+    const news = apNews(), d = apDebt(), parts = [];
+    if (news.length) parts.push(`<button class="ap-news" data-mr="apex"><span class="mr-go">FILE ›</span><span class="mr-h">📰 Apex News</span><ul>${news.map((t, k) => `<li><b>${k ? '“' : '▲'}</b>${esc(t)}</li>`).join('')}</ul></button>`);
+    if (d && (d.owed > 0 || d.paidOff === shipDay || d.paidOff === shipDay - 1) && !(d.cancelled && shipDay - d.cancelled > 1)) {
+      const pct = Math.min(100, Math.round(d.paid / (d.paid + d.owed) * 100));
+      parts.push(`<button class="ap-debt" data-mr="apex"><span class="mr-go">PAY ›</span><span class="mr-h">Owed to Apex</span>${d.cancelled ? '<span class="big ok">CANCELLED</span><small>The bank tore up the loans. Sable gets nothing.</small>' : d.owed <= 0 ? '<span class="big ok">PAID IN FULL</span><small>Not one credit owed to Sable Voss.</small>' : `<span class="big">${fmt(d.owed)} cr</span><small>Paid ${fmt(d.paid)} so far${d.int ? ` · Sable added ${fmt(d.int)} cr of interest overnight` : ''}</small><div class="bar"><i style="width:${pct}%"></i></div>`}</button>`);
+    }
+    return parts.length ? `<div class="ap-mr">${parts.join('')}</div>` : '';
+  }
+  const apSting = () => sableKnown() && !storyDone('home') ? ' Every bar is money in Sable Voss’s pocket.' : '';
+  // ---- Dottie's corkboard: the Apex file ----
+  const AP_PINS = [
+    { id: 'apex-calling', who: 'Q', t: 'Kestrel’s offer', w: 'Moon', s: 'Apex’s ace pilot, Kestrel, landed on our pad with an offer from her boss, Sable Voss: sell the Second Wind for scrap. Dottie said no. Word for word.' },
+    { id: 'red-dock', who: 'J', t: 'Apex bought the docks', w: 'Mars', s: 'Apex has bought every dock on Mars except Juno’s. She gave us a berth anyway. She doesn’t like Apex either.' },
+    { id: 'overdue', who: 'U', t: 'Sable buys our loans', w: 'Mars', s: 'Sable Voss turned up in Juno’s office and bought every loan Descent owes. 40,000 credits in ten days, or the Second Wind is hers. Wren knows her from before. Wren wouldn’t say how.' },
+    { id: 'sun-side', who: 'F', t: 'The Mercury job', w: 'Mercury', s: 'A job with no name on it paid exactly 40,000 credits: what we owe Sable. Then the solar storm hit and killed the engine.' },
+    { id: 'left-behind', who: 'X', t: 'Dash talks', w: 'Ganymede', ep: true, s: AP_EP['left-behind'] },
+    { id: 'the-buyout', who: 'U', t: 'The offer at Eris', w: 'Eris', ep: true, s: 'Sable flew to the edge of the map to offer us a tow home, if we signed the Second Wind over to Apex. The crew voted. The answer was no.' },
+    { id: 'wrens-old-partner', who: 'W', t: 'Thirty years ago', w: 'Pluto', s: 'Sable was Wren’s co-pilot. They started an agency together. Sable sold it, the ships and the routes out from under her. That’s how Apex started.' },
+    { id: 'the-rescue', who: 'Q', t: 'Kestrel falls', w: 'Earth', s: 'Sable left her best pilot falling out of the sky. We gave up the Earth contract to catch her. Kestrel quit Apex.' },
+    { id: 'home', who: 'CH', t: 'Sable is gone', w: 'Moon', ep: true, s: `${AP_EP.home} Apex has a new boss nobody has seen: The Chair.` }
+  ];
+  const apFileOpen = () => storyDone('apex-calling');
+  let apSel = null;
+  function openApexFile(sel) {
+    let el = $('apexFile');
+    if (!el) { el = document.createElement('div'); el.id = 'apexFile'; el.className = 'apfile'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Dottie’s corkboard'); document.body.appendChild(el); }
+    const found = AP_PINS.filter(p => storyDone(p.id));
+    if (sel !== undefined) apSel = sel;
+    if (apSel == null || !storyDone(AP_PINS[apSel].id)) apSel = found.length ? AP_PINS.indexOf(found[found.length - 1]) : null;
+    const P = apSel != null ? AP_PINS[apSel] : null, d = apDebt();
+    const notes = [];
+    if (storyDone('sun-side') && !storyDone('left-behind')) notes.push(['WHO SENT THE MERCURY JOB??', 98, 118, 6]);
+    if (storyDone('left-behind') && !storyDone('home')) notes.push(['IT WAS HER.', 108, 122, -4]);
+    if (d && d.owed > 0 && !d.cancelled) notes.push([`${fmt(d.owed)} cr!!!`, 256, 126, -6]);
+    if (storyDone('overdue') && !storyDone('wrens-old-partner')) notes.push(['Wren knew her?', 14, 262, 5]);
+    const debtHtml = !d ? '' : d.cancelled ? '<div class="ap-ledger"><span class="h">Owed to Apex</span><b class="ok">CANCELLED</b><small>The bank tore up the loans. Sable gets nothing.</small></div>'
+      : d.owed <= 0 ? '<div class="ap-ledger"><span class="h">Owed to Apex</span><b class="ok">PAID IN FULL</b><small>Dottie framed the receipt. It’s above her bunk.</small></div>'
+      : `<div class="ap-ledger"><span class="h">Owed to Apex</span><b>${fmt(d.owed)} cr</b><small>Paid ${fmt(d.paid)} so far · Sable adds 0.5% interest every night · paying it off stops her undercutting our jobs</small>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(d.paid / (d.paid + d.owed) * 100))}%"></i></div>
+        <div class="btns">${[500, 2000].map(n => `<button class="btn ghost" data-pay="${n}" ${credits >= n ? '' : 'disabled'}>Pay ${fmt(n)}</button>`).join('')}<button class="btn" data-pay="${d.owed}" ${credits >= d.owed ? '' : 'disabled'}>Pay it all</button></div>
+        <small>You have ${fmt(credits)} cr</small></div>`;
+    el.innerHTML = `<div class="ap-in"><span class="eb">The bridge · Dottie’s corkboard</span><h2>The Apex file</h2>
+      <div class="ap-cork"><canvas class="bg" width="181" height="215" aria-hidden="true"></canvas><canvas class="str" width="724" height="860" aria-hidden="true"></canvas></div>
+      ${P ? `<div class="ap-detail"><span class="h">Pin ${apSel + 1} · ${esc(STORY_PLAN.find(x => x[0] === P.id) ? STORY_PLAN.find(x => x[0] === P.id)[1] : P.t)} · ${esc(P.w)}</span><b>${esc(P.t)}</b><p>${esc(P.s)}</p><small>${found.length} of ${AP_PINS.length} pins found</small>
+        <div class="btns"><button class="btn ghost" id="apReplay">▶ Replay the scene</button></div></div>` : '<div class="ap-detail"><p>Nothing pinned yet.</p></div>'}
+      ${debtHtml}
+      <div class="btns"><button class="btn" id="apClose">Back to the bridge</button></div></div>`;
+    const cork = el.querySelector('.ap-cork');
+    const pos = [[14, 14, -4], [138, 8, 3], [262, 16, -2], [20, 146, 5], [140, 150, -3], [264, 156, 4], [20, 282, -3], [140, 288, 2], [262, 284, -5]];
+    AP_PINS.forEach((p, k) => {
+      const on = storyDone(p.id), [x, y, r] = pos[k], b = document.createElement('button');
+      b.className = 'ap-pin' + (on ? '' : ' unk') + (k === apSel ? ' sel' : ''); b.style.cssText = `left:${x}px;top:${y}px;--r:${r}deg`;
+      b.innerHTML = (on ? faceTag(p.who, '') : '<canvas width="32" height="32"></canvas>') + `<small>${on ? esc(p.t) : '???'}</small>`;
+      if (on) b.addEventListener('click', () => { sfx.click(); openApexFile(k); }); else b.disabled = true;
+      cork.appendChild(b);
+    });
+    notes.forEach(([t, x, y, r]) => { const n = document.createElement('div'); n.className = 'ap-note'; n.style.cssText = `left:${x}px;top:${y}px;--r:${r}deg`; n.textContent = t; cork.appendChild(n); });
+    paintFaces(cork);
+    cork.querySelectorAll('.ap-pin.unk canvas').forEach(c => { const x = c.getContext('2d'); x.fillStyle = '#2a2a36'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#55556a'; x.font = 'bold 20px monospace'; x.fillText('?', 10, 23); });
+    const bg = cork.querySelector('canvas.bg').getContext('2d'); bg.fillStyle = '#a8743f'; bg.fillRect(0, 0, 181, 215);
+    for (let i = 0; i < 900; i++) { bg.fillStyle = ['#9a6834', '#b8844a', '#8e5f2e'][i % 3]; bg.fillRect((i * 37) % 181, (i * 53) % 215, 1, 1); }
+    const st = cork.querySelector('canvas.str').getContext('2d'); st.strokeStyle = '#e8323c'; st.lineWidth = 4;
+    const ctr = k => [(pos[k][0] + 37) * 2, (pos[k][1] + 4) * 2], on = AP_PINS.map((p, k) => storyDone(p.id) ? k : -1).filter(k => k >= 0);
+    for (let k = 1; k < on.length; k++) { const A = ctr(on[k - 1]), B = ctr(on[k]); st.beginPath(); st.moveTo(...A); st.quadraticCurveTo((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 30, ...B); st.stroke(); }
+    el.hidden = false; requestAnimationFrame(() => el.classList.add('show'));
+    const close = () => { sfx.click(); el.classList.remove('show'); el.hidden = true; };
+    $('apClose').addEventListener('click', close);
+    el.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => { apPay(+b.dataset.pay); openApexFile(); }));
+    const rp = $('apReplay');
+    if (rp && P) rp.addEventListener('click', () => {
+      sfx.click(); el.hidden = true;
+      const back = () => { walkEnter = 'missions'; setMode('bridge'); setTimeout(() => openApexFile(apSel), 450); };
+      if (P.ep && EPILOGUES[P.id]) { const [lines, ch] = EPILOGUES[P.id]; playStory(lines, ch, back); }
+      else { const i = ALL.findIndex(x => x.id === P.id); playStory(STORY[P.id].intro, chapterFor(i), back); }
+    });
+    el.onkeydown = e => { if (e.key === 'Escape') close(); };
+  }
+  // ---- the crew talk about her ----
+  OVERHEARD.push(
+    { p: 'WF', when: () => sableKnown() && !storyDone('wrens-old-partner'), l: [['F', 'Wren. How do you know Sable Voss?'], ['W', 'Long story.'], ['F', 'We’ve got time.'], ['W', 'Not that much time.']] },
+    { p: 'GF', when: () => apDebtActive(), l: [['G', 'How much do we owe Apex now?'], ['F', 'Don’t.'], ['G', 'Ballpark.'], ['F', 'Gus, I will put you out of the airlock. Ballpark.']] },
+    { p: 'RW', when: () => sableKnown() && !storyDone('home'), l: [['R', 'Apex sponsored me, once. Sable sent a fruit basket.'], ['W', 'Was it poisoned?'], ['R', 'Worse. It was all grapefruit.']] },
+    { p: 'XF', when: () => storyDone('left-behind') && !storyDone('home'), l: [['X', 'She’ll do it again, you know. To someone else, if not you.'], ['F', 'Then we stop her.'], ['X', 'With a lander called Biscuit.'], ['F', 'With a lander called Biscuit.']] },
+    { p: 'JF', when: () => apDebtActive(), l: [['J', 'Apex underbid me on three contracts this week. Two credits a meal. Two.'], ['F', 'She’s squeezing everyone we work with.'], ['J', 'Then we squeeze back.']] }
+  );
+  MEM_LINES.push(
+    ['F', () => apDebtActive(), 'I keep the Apex bill on my desk, face down. It still knows I’m there.'],
+    ['W', () => storyDone('wrens-old-partner') && !storyDone('home'), 'Thirty years I didn’t say her name. Now I can’t stop. It’s exhausting.'],
+    ['G', () => { const d = apDebt(); return !!d && d.paidOff; }, 'Dottie framed the Apex receipt. PAID IN FULL. She salutes it on the way to bed.']
+  );
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
