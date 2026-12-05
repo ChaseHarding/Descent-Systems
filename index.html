@@ -576,6 +576,11 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .ap-detail .btns, .ap-ledger .btns { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; } .ap-ledger .btns .btn { flex: 1; padding: 8px 6px; font-size: 12px; }
 @media (min-width: 760px) and (min-height: 860px) { .ap-in { zoom: 1.25; } }
 @media (min-width: 1100px) and (min-height: 1000px) { .ap-in { zoom: 1.4; } }
+.pc-new { background: linear-gradient(135deg, rgba(127,214,255,.12), #0d1224 65%); border: 1px solid #7fd6ff; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.pc-new .mr-h { color: #7fd6ff; }
+.pc-item b { font: 800 12.5px var(--f-display); color: #fff; letter-spacing: .03em; } .pc-item small { margin-left: 6px; font: 10px var(--f-mono); color: #7fd6ff; }
+.pc-item p { margin: 2px 0 0; font: 11px/1.4 var(--f-mono); color: #c9cfdc; }
+.pc-dot { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #7fd6ff; color: #0a0e1c; font: 800 9px var(--f-mono); letter-spacing: .08em; font-style: normal; vertical-align: 2px; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -11134,7 +11139,7 @@ details.act > .limits { margin: 0 0 8px; }
   const rsHere = w => deck && SHORE_KINDS.includes(deck.kind) ? onShoreHere(w) : w === 'K' || (romMet[w] && romMet[w]() && !isLost(w));
   function roomSceneFor(kind) {
     const seen = rsSeen();
-    return ROOM_SCENES.find(s => s.room === kind && (s.quest ? questStep(s.quest[0]) === s.quest[1] : s.after === true || storyDone(s.after)) && !(s.until && storyDone(s.until)) && !seen.includes(s.id)
+    return ROOM_SCENES.find(s => s.room === kind && (!s.when || s.when()) && (s.quest ? questStep(s.quest[0]) === s.quest[1] : s.after === true || storyDone(s.after)) && !(s.until && storyDone(s.until)) && !seen.includes(s.id)
       && (!s.need || s.need.every(rsHere)) && s.cast.filter(([w]) => rsHere(w)).length >= (s.need ? 1 : Math.min(2, s.cast.length)));
   }
   // ---- Crew moments: little unscripted scenes you sometimes walk in on between missions ----
@@ -11404,8 +11409,8 @@ details.act > .limits { margin: 0 0 8px; }
       ${gdn ? '<div class="gpanel" id="gardenPanel" aria-live="polite"></div>' : ''}${gal ? '<div class="gpanel" id="galleyPanel" aria-live="polite"></div>' : ''}${eng ? '<div class="gpanel" id="enginePanel"></div>' : ''}${lift ? '<div class="gpanel" id="liftPanel" aria-live="polite"></div>' : ''}
       <div class="btns">
         ${kind === 'bridge' ? '<button class="btn" id="shipMissions">Flight deck</button>' : ''}
-        ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button><button class="btn ghost" id="shipCargo">📦 Cargo board</button>' : ''}
-        ${kind === 'bridge' && apFileOpen() ? '<button class="btn ghost" id="shipApex">📌 The Apex file</button>' : ''}
+        ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button>' : ''}${kind === 'bridge' && pcOpen('cargo') ? `<button class="btn ghost" id="shipCargo">📦 Cargo board${pcNewTag('cargo')}</button>` : ''}
+        ${kind === 'bridge' && pcOpen('apexfile') ? `<button class="btn ghost" id="shipApex">📌 The Apex file${pcNewTag('apexfile') || pcNewTag('debt')}</button>` : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
@@ -12937,7 +12942,7 @@ details.act > .limits { margin: 0 0 8px; }
       try { dramaOvernight(); admirerOvernight(); couplesOvernight(); } catch (e) {}
       try { foodOvernight(); } catch (e) { console.error(e); }
       try { textsOvernight(); } catch (e) {}
-      setTimeout(() => { try { openMorning(); } catch (e) { console.error(e); } }, reduceMotion ? 300 : 1500);
+      if (!inBase()) setTimeout(() => { try { openMorning(); } catch (e) { console.error(e); } }, reduceMotion ? 300 : 1500);
     };
     setTimeout(wake, reduceMotion ? 50 : 1300);
     setTimeout(() => fade.remove(), reduceMotion ? 1600 : 3000);
@@ -15473,11 +15478,12 @@ details.act > .limits { margin: 0 0 8px; }
     const box = $('galleyPanel'); if (!box) return;
     if (cook) return;   // the stirring game owns the panel while it runs
     const have = n => garden.basket[n] || 0;
-    box.innerHTML = pantryHtml() + `<h3>The stove</h3><p>Pick a recipe. Each one uses two crops from your basket. Meals are the best gifts on the ship: everyone loves a home-cooked meal.</p>
+    if (foodLive()) pcMark('pantry');
+    box.innerHTML = (foodLive() ? pantryHtml() : '') + `<h3>The stove</h3><p>Pick a recipe. Each one uses two crops from your basket. Meals are the best gifts on the ship: everyone loves a home-cooked meal.</p>
       <div class="seeds">${RECIPES.map(r => `<button class="seed" data-cook="${r.id}"${canCook(r) ? '' : ' disabled'}><span aria-hidden="true">${giftIcon(r.id)}</span><b>${giftName(r.id)}</b><small>${recipeLocked(r) ? (baoMet() ? `Bao teaches you at ${r.bao.slice(1)} ♥` : 'A recipe from the new cook') : r.needs.map(n => `${giftIcon(n)}${have(n) ? '' : ' ✗'}`).join(' + ')}</small></button>`).join('')}</div>
       <p class="gbasket">${Object.values(garden.basket).some(n => n > 0) ? `Basket: ${Object.entries(garden.basket).filter(([, n]) => n > 0).map(([id, n]) => `${giftIcon(id)}×${n}`).join(' ')}` : 'Your basket is empty. Grow crops in the garden to cook with.'}</p>`;
     box.querySelectorAll('[data-cook]').forEach(b => b.addEventListener('click', () => { const r = RECIPES.find(x => x.id === b.dataset.cook); if (canCook(r)) startCooking(r); }));
-    wirePantry(box); paintFaces(box);
+    if (foodLive()) wirePantry(box); paintFaces(box);
   }
   function startCooking(r) {
     const box = $('galleyPanel'); if (!box) return;
@@ -15825,7 +15831,7 @@ details.act > .limits { margin: 0 0 8px; }
   const GUIDE = [
     { id: 'sleep', name: 'Sleep to end the day', where: 'Your Pad · 🌙 Sleep', what: 'A new ship day: chat and gift again, the crew move around, the garden can be watered.', open: () => true, tried: () => shipDay > 1, hi: ['F', 'When you’re done for the day, press 🌙 Sleep in your Pad. Everyone resets for a fresh day of chats and gifts.'] },
     { id: 'friends', name: 'Chat and give gifts', where: 'Anyone you meet · Menu → Crew ♥', what: 'One chat and one gift per person per day grows your hearts.', open: () => true, tried: () => Object.keys(bond.gift || {}).length > 0, hi: ['G', 'Psst! Tap anyone on the ship to chat, and bring them a gift from Menu → Crew ♥. Hearts unlock hangouts and their rooms.'] },
-    { id: 'garden', name: 'Grow crops', where: 'Deck 2 · GARDEN door', what: 'Plant seeds; they grow with every landing. Harvest them as gifts or cooking ingredients.', open: () => !inBase(), tried: () => store.get('ds-gardenSeen', '') === '1', hi: ['G', 'The garden’s open! Plant a few seeds, land a few times, and you’ll have homegrown gifts.'] },
+    { id: 'garden', name: 'Grow crops', where: 'Deck 2 · GARDEN door', what: 'Plant seeds; they grow with every landing and every watering. Food crops feed the crew through the pantry; coffee, tea, cacao and flowers make gifts.', open: () => !inBase(), tried: () => store.get('ds-gardenSeen', '') === '1', hi: ['G', 'The garden’s open! Plant a few seeds, land a few times, and you’ll have homegrown gifts.'] },
     { id: 'projects', name: 'Fund ship repairs', where: 'Deck 2 · the board over the bench', what: 'Chip in credits to fix the lights, add sprinklers, a jukebox, and reopen the dome.', open: () => !inBase(), tried: () => Object.keys(projPaid).length > 0, hi: ['G', 'I put a project board up in the hallway. Chip in a few credits and we’ll fix this ship up together. The dome’s the big one!'] },
     { id: 'wardrobe', name: 'Dress your pilot', where: 'Menu → Journal → Wardrobe', what: 'Outfits and hats that show everywhere, from the hallway to your license.', open: () => stats.landings >= 3, tried: () => wardOwned.size > 0, hi: ['F', 'You’ve been wearing the same flight suit for days. The wardrobe is in Menu → Journal. Treat yourself.'] },
     { id: 'galley', name: 'Cook meals', where: 'Deck 2 · GALLEY door', what: 'Two crops make a meal. Meals are the best gifts on the ship.', open: () => Object.keys(garden.basket).length > 0 || store.get('ds-galleySeen', '') === '1', tried: () => store.get('ds-galleySeen', '') === '1', hi: ['G', 'You’ve got crops in your basket! Take them to the galley at the end of the hallway and cook something. Meals are the best gifts there are.'] },
@@ -15850,7 +15856,7 @@ details.act > .limits { margin: 0 0 8px; }
   function guideHtml() {
     const done = GUIDE.filter(g => g.tried()).length;
     return `<p class="limits">${done} of ${GUIDE.length} tried. Things still locked show what opens them.</p>
-      <div class="guide">${GUIDE.map(g => { const open = g.open(), tried = g.tried(); return `<div class="gitem${tried ? ' done' : ''}${open ? '' : ' locked'}"><i aria-hidden="true">${tried ? '✓' : open ? '•' : '🔒'}</i><div><b>${g.name}</b><small>${open ? g.where : g.id === 'dome' ? 'Fund the dome repair on the project board' : g.id === 'quarters' ? 'Reach 3 hearts with someone' : g.id === 'hangout' ? 'Reach 3 hearts with someone' : g.id === 'salvage' ? 'Finish a round trip to meet Crumb' : g.id === 'galley' ? 'Harvest something in the garden' : 'Land a few more times'}</small><p>${g.what}</p></div></div>`; }).join('')}</div>`;
+      <div class="guide">${GUIDE.map(g => { const open = g.open(), tried = g.tried(); return `<div class="gitem${tried ? ' done' : ''}${open ? '' : ' locked'}"><i aria-hidden="true">${tried ? '✓' : open ? '•' : '🔒'}</i><div><b>${g.name}</b><small>${open ? g.where : g.lock ? g.lock : g.id === 'dome' ? 'Fund the dome repair on the project board' : g.id === 'quarters' ? 'Reach 3 hearts with someone' : g.id === 'hangout' ? 'Reach 3 hearts with someone' : g.id === 'salvage' ? 'Finish a round trip to meet Crumb' : g.id === 'galley' ? 'Harvest something in the garden' : 'Land a few more times'}</small><p>${g.what}</p></div></div>`; }).join('')}</div>`;
   }
 
   // ---- The pilot wardrobe: outfits and hats bought with credits ----
@@ -19213,7 +19219,7 @@ details.act > .limits { margin: 0 0 8px; }
       <p class="zsay" aria-live="polite">${esc(msg || 'Everything’s a quarter off the catalogue price. Into your gift basket. Three things a day; the stalls run out.')}</p>
       <div class="ztrades">${MARS_GOODS.map(([id, why]) => `<button class="ztrade" data-mg="${id}"${left <= 0 || credits < price(id) ? ' disabled' : ''}><span>${giftIcon(id)} ${esc(giftName(id))}<br><small>${esc(why)}</small></span><i aria-hidden="true">·</i><b>${price(id)} cr</b></button>`).join('')}</div>
       <p class="zhave">You have ${fmt(credits)} cr · ${left > 0 ? `${left} left today` : 'The stalls are packing up. Come back tomorrow.'}</p>
-      <div class="btns"><button class="btn" id="mgFood">🥔 Bev’s food stall</button><button class="btn ghost" id="mgBye">Done</button></div></div>`;
+      <div class="btns"><button class="btn" id="mgFood">🥔 Bev’s food stall${pcNewTag('stall')}</button><button class="btn ghost" id="mgBye">Done</button></div></div>`;
     el.hidden = false;
     el.querySelectorAll('[data-mg]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.mg, d = marketDay(), p = price(id); if (d.n >= 3 || credits < p) return;
@@ -22731,7 +22737,7 @@ details.act > .limits { margin: 0 0 8px; }
       y.races ? stat(y.races, y.races === 1 ? 'race' : 'races') : stat(y.land, 'landings'), stat(y.crash, y.crash === 1 ? 'crash' : 'crashes', y.crash ? '#ff6b5e' : '#58e0a0')].join('') : '';
     const tiles = [];
     if (nTx) tiles.push(`<button class="mr-tile" data-mr="texts"><span class="mr-go">READ ›</span><span class="mr-h" style="color:#c8a2ff">Overnight</span><div class="mr-av">${pend.slice(0, 3).map(w => F(w)).join('')}</div><small><b>${nTx} ${nTx === 1 ? 'text' : 'texts'}</b>${deepFrom ? ` · one from ${esc(SIGN[deepFrom])} that matters` : ''}</small></button>`);
-    { const ld = lastDinner(), dd = daysOfFood(), miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
+    if (foodLive()) { const ld = lastDinner(), dd = daysOfFood(), miss = ['staple', 'veg', 'protein'].filter(c => !pantryCat(c));
       tiles.push(`<button class="mr-tile" data-mr="galley"><span class="mr-go">GO ›</span><span class="mr-h" style="color:#58e0a0">Pantry</span><div class="mr-big"><span style="color:${dd < 2 ? '#ff6b5e' : dd < 4 ? '#ffb547' : '#58e0a0'}">${dd}</span><small>days of<br>food</small></div><small>${ld && ld.day === shipDay ? `Last night: <b>${TIER_NAME[ld.tier]}</b>` : ''}${miss.length && pantryTotal() ? `${ld && ld.day === shipDay ? ' · ' : ''}needs ${miss.join(' & ')}` : ''}</small></button>`); }
     if (heat > 0) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ff6b5e">Mars heat</span><div class="mr-pips">${[1, 2, 3].map(k => `<i class="${k <= heat ? 'on' : ''}"></i>`).join('')}</div><small>${heat >= 3 ? 'Agent Pell is on Main Street today' : heat === 2 ? 'Apex drones are watching the docks' : 'Apex has your face on file. Lie low.'}</small>${heat >= 3 ? '<span class="mr-stamp">WANTED</span>' : ''}</div>`);
     if (emerg || (days != null && crashCount)) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#58e0a0">Ship</span>${emerg ? '<small><b style="color:#ff6b5e">Emergency</b> · fix it on a spacewalk in the hangar before you fly</small>' : `<div class="mr-big"><span style="color:${days === 0 ? '#ff6b5e' : '#58e0a0'}">${days}</span><small>days since<br>incident</small></div><small>${days === 0 ? 'Gus says it’s “fine”.' : days >= 5 ? 'Gus is baking a cake about it.' : 'Gus is cautiously optimistic.'}</small>`}</div>`);
@@ -22741,13 +22747,14 @@ details.act > .limits { margin: 0 0 8px; }
     if (race) tiles.push(`<div class="mr-tile"><span class="mr-h" style="color:#ffb547">Speedway</span><small><b>${esc(race.d.name)}</b> · ${race.gap > 0 ? `${race.gap.toFixed(1)} s behind ${esc(race.d.rival.name[0] + race.d.rival.name.slice(1).toLowerCase())}` : `best ${race.t.toFixed(1)} s · go for 3 stars`}</small><div class="mr-bar"><i style="width:${Math.max(8, Math.min(100, race.gap > 0 ? 100 - race.gap * 8 : 92))}%"></i></div></div>`);
     if (hd.length) { const sour = hd.find(([, d]) => d < 0), why = OP_WHY[store.get('ds-opWhyKey', '')];
       tiles.push(`<div class="mr-tile w"><span class="mr-h" style="color:#ff8fb8">Hearts yesterday</span><div class="mr-hearts">${hd.map(([w, d]) => `<div>${F(w)}<span class="${d > 0 ? 'up' : 'dn'}">♥ ${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div>`).join('')}<small>${sour ? `${esc(SIGN[sour[0]])} ${why ? `didn’t love ${why}` : 'is a bit cooler with you'}.` : 'A good day with the crew.'}</small></div></div>`); }
-    const quiet = !nTx && !asks.length && !(heat > 0) && !emerg && daysOfFood() >= 2;
+    const quiet = !nTx && !asks.length && !(heat > 0) && !emerg && (!foodLive() || daysOfFood() >= 2);
     const el = document.createElement('div'); el.id = 'morningRep'; el.className = 'mrep'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Morning report, day ${shipDay}`);
     el.innerHTML = `<div class="mr-in">
       <div class="mr-top"><div><span class="mr-eb">Morning report</span><b class="mr-day">DAY ${shipDay}</b><i class="mr-sun"></i></div><span class="mr-date">SHIP TIME 07:00<br>${esc(shipWhere())}</span></div>
       <div class="mr-who">${F(tw, tl)}<p>${esc(tl)} <span>— ${esc(SIGN[tw])}</span></p></div>
       ${y ? `<span class="mr-sec">Yesterday</span><div class="mr-stats">${yStats}</div>` : ''}
       <span class="mr-sec">Today</span>
+      ${pcNewHtml()}
       ${apMorningHtml()}
       ${tiles.length ? `<div class="mr-grid">${tiles.join('')}</div>` : ''}
       ${quiet ? '<div class="mr-quiet"><b>ALL QUIET</b><span>No texts · no requests · no fires</span></div>' : ''}
@@ -22834,6 +22841,8 @@ details.act > .limits { margin: 0 0 8px; }
     const notes = [];
     try { frTidy(); } catch (e) { console.error(e); }
     try { apexOvernight(); } catch (e) { console.error(e); }
+    if (!foodLive()) return;
+    if (!store.get('ds-foodStart', '')) store.set('ds-foodStart', String(shipDay));
     // the supply crate, every fourth day
     if (store.get('ds-crate', '0') === '1' && shipDay % 4 === 0) {
       if (credits >= CRATE.cost) { credits -= CRATE.cost; saveCosmetics(); let got = 0; for (const [id, n] of Object.entries(CRATE.items)) got += pantryAdd(id, n); notes.push(`📦 Juno’s supply crate arrived: ${got} meals, ${CRATE.cost} cr.`); }
@@ -22845,7 +22854,8 @@ details.act > .limits { margin: 0 0 8px; }
     const dish = tier === 'rations' ? 'Apex RationBars. They taste like cardboard and corporate policy.' : dishName(tier);
     if (tier !== 'rations' && tier !== 'empty') { eatMeals(plan.n); if (tier === 'feast') { if (store.get('ds-feastNext', '') === '1') store.set('ds-feastNext', ''); else { const s = top('spice'); if (s) pantryTake(s.id, 1); } } }
     else if (tier === 'thin') eatMeals(plan.n);
-    const pts = { feast: 8, hearty: 4, plain: 0, thin: -4, rations: -2, empty: -8 }[tier];
+    const pts0 = { feast: 8, hearty: 4, plain: 0, thin: -4, rations: -2, empty: -8 }[tier], pts = pts0 < 0 && foodGrace() ? 0 : pts0;
+    if (pts0 < 0 && !pts) notes.push('Bao’s grace days: nobody minds a lean dinner yet. From the fourth day, they will.');
     for (const w of crew) { if (pts > 0) addHearts(w, pts); else if (pts < 0) hearts[w] = Math.max(0, (hearts[w] || 0) + pts); }
     // special diets
     if (crew.includes('Z') && (garden.pantry.kelp || 0) > 0) { pantryTake('kelp', 1); addHearts('Z', 5); notes.push('🌊 Zib had ice-kelp. Zib glowed all through dinner.'); }
@@ -22897,6 +22907,7 @@ details.act > .limits { margin: 0 0 8px; }
   const SELL_LUX = [['coffee', 30], ['tea', 22], ['choc', 36], ['flowers', 26]];
   const priceOn = (id, base, day) => Math.max(2, Math.round(base * (0.7 + 0.6 * lvHash(day + '·price·' + id + '·' + day))));
   function openFoodStall(msg) {
+    pcMark('stall');
     let el = $('foodStall');
     if (!el) { el = document.createElement('div'); el.id = 'foodStall'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bev’s food stall'); document.body.appendChild(el); }
     const arrow = (a, b) => a > b * 1.15 ? '<i class="up">▲▲</i>' : a > b ? '<i class="up">▲</i>' : a < b / 1.15 ? '<i class="dn">▼▼</i>' : a < b ? '<i class="dn">▼</i>' : '<i>·</i>';
@@ -23147,6 +23158,7 @@ details.act > .limits { margin: 0 0 8px; }
       el.innerHTML = `<div class="qnew-card zstall cargo"><span class="eyebrow">Cargo board</span><b>Food runs</b><p class="zsay">The cargo board is dark. Juno runs it from the mothership dock. Finish Red Dock and she’ll start sending you jobs.</p><div class="btns"><button class="btn ghost" id="cbBye">Close</button></div></div>`;
       el.hidden = false; $('cbBye').addEventListener('click', () => { sfx.click(); el.hidden = true; }); return;
     }
+    pcMark('cargo');
     const b = cargoBoard(), left = b.jobs.filter(j => !b.done.includes(j.id) && !j.apex);
     if (!frSel || !b.jobs.find(j => j.id === frSel.job && !j.apex) || b.done.includes(frSel.job)) frSel = left.length ? { job: left[0].id, crates: [] } : null;
     const j = frSel && b.jobs.find(x => x.id === frSel.job), P = j && frJobPlace(j);
@@ -23401,6 +23413,7 @@ details.act > .limits { margin: 0 0 8px; }
   const apFileOpen = () => storyDone('apex-calling');
   let apSel = null;
   function openApexFile(sel) {
+    pcMark('apexfile');
     let el = $('apexFile');
     if (!el) { el = document.createElement('div'); el.id = 'apexFile'; el.className = 'apfile'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Dottie’s corkboard'); document.body.appendChild(el); }
     const found = AP_PINS.filter(p => storyDone(p.id));
@@ -23466,6 +23479,70 @@ details.act > .limits { margin: 0 0 8px; }
     ['F', () => apDebtActive(), 'I keep the Apex bill on my desk, face down. It still knows I’m there.'],
     ['W', () => storyDone('wrens-old-partner') && !storyDone('home'), 'Thirty years I didn’t say her name. Now I can’t stop. It’s exhausting.'],
     ['G', () => { const d = apDebt(); return !!d && d.paidOff; }, 'Dottie framed the Apex receipt. PAID IN FULL. She salutes it on the way to bed.']
+  );
+  // ==== Pacing: the newer systems arrive one at a time, each with a proper introduction ====
+  // food switches on once the Second Wind leaves the Moon, with three forgiving days to learn it
+  const foodLive = () => !inBase();
+  const foodGrace = () => { const d0 = +store.get('ds-foodStart', '0'); return !!d0 && shipDay - d0 < 3; };
+  const foodDays = () => { const d0 = +store.get('ds-foodStart', '0'); return d0 ? shipDay - d0 : -1; };
+  const pcFlag = k => store.get('ds-pc-' + k, '') === '1';
+  const pcMark = k => store.set('ds-pc-' + k, '1');
+  GUIDE.push(
+    { id: 'pantry', name: 'Feed the crew', where: 'Deck 2 · GALLEY · the pantry shelves', lock: 'Leave the Moon (finish Liftoff)', what: 'Everyone aboard eats every night. Grow food in the garden, keep the pantry stocked, and Bao turns it into dinner. A good dinner warms hearts; an empty pantry means expensive Apex RationBars.', open: () => foodLive(), tried: () => !!lastDinner() && pcFlag('pantry'), hi: ['H', 'Everybody eats now we’re flying. Come and look at my pantry, pilot. It’s in the galley. It’s emptier than I’d like.'] },
+    { id: 'stall', name: 'Buy and sell food', where: 'Mars · Rust Market · Bev’s food stall', lock: 'Reach Mars and run the pantry for a day', what: 'Bev’s prices change every morning. Buy when it’s cheap, sell your extra harvest when it isn’t.', open: () => marsOk() && foodDays() >= 1, tried: () => pcFlag('stall'), hi: ['H', 'Bev on Mars sells food by the crate. Her prices change every morning. Buy cheap, pilot. We’re poor.'] },
+    { id: 'cargo', name: 'Fly food runs', where: 'Bridge · 📦 Cargo board', lock: 'Finish Red Dock, then feed the crew for a couple of days', what: 'Juno’s cargo board: fly crates of food to hungry colonies, or cheap crops home. Heavy crates, soft landings, and colonies that remember.', open: () => junoMet() && foodDays() >= 2, tried: () => pcFlag('cargo'), hi: ['J', 'There’s a cargo board on the bridge now. Colonies need food, and they pay. Come and have a look.'] },
+    { id: 'apexfile', name: 'Read the Apex file', where: 'Bridge · 📌 The Apex file', lock: 'Finish Apex Calling', what: 'Dottie’s corkboard: everything we know about Apex Landings and Sable Voss, pin by pin. Replay any scene you missed.', open: () => apFileOpen() && !inBase(), tried: () => pcFlag('apexfile'), hi: ['F', 'I’ve started a file on Apex. It’s on the bridge. There’s string. Gus is not allowed to touch the string.'] },
+    { id: 'debt', name: 'Pay off Apex', where: 'Bridge · 📌 The Apex file', lock: 'Story: Overdue', what: 'Sable owns our loans and adds interest every night. Pay it down from the Apex file. Paid off, she can’t undercut our jobs.', open: () => apDebtActive(), tried: () => { const d = apDebt(); return !!d && d.paid > 0; }, hi: ['F', 'We owe Apex forty thousand, and it grows every night. Every credit we pay now is one she can’t charge us interest on.'] }
+  );
+  const pcG = id => GUIDE.find(g => g.id === id);
+  const pcOpen = id => { const g = pcG(id); return !!g && g.open(); };
+  const pcTried = id => { const g = pcG(id); return !!g && g.tried(); };
+  const pcNewTag = id => pcOpen(id) && !pcTried(id) ? ' <i class="pc-dot">NEW</i>' : '';
+  // the Morning Report lists what's newly open, at most two a day, so nothing arrives in a heap
+  function pcNewHtml() {
+    let shown = []; try { shown = JSON.parse(store.get('ds-pcNew', '[]')) || []; } catch (e) {}
+    const today = shown.filter(x => x.day === shipDay).map(x => x.id);
+    let items = GUIDE.filter(g => today.includes(g.id));
+    if (!items.length) {
+      const PRI = ['pantry', 'apexfile', 'debt', 'cargo', 'stall'], rank = g => { const k = PRI.indexOf(g.id); return k < 0 ? 99 : k; };
+      items = GUIDE.filter(g => !shown.some(x => x.id === g.id) && g.open() && !g.tried()).sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+      if (items.length) { shown.push(...items.map(g => ({ id: g.id, day: shipDay }))); store.set('ds-pcNew', JSON.stringify(shown.slice(-60))); }
+    }
+    if (!items.length) return '';
+    return `<div class="pc-new"><span class="mr-h">✨ New on the ship</span>${items.map(g => `<div class="pc-item"><b>${esc(g.name)}</b><small>${esc(g.where)}</small><p>${esc(g.what)}</p></div>`).join('')}</div>`;
+  }
+  // first-time introductions, played the first time you walk into the right room
+  ROOM_SCENES.push(
+    { id: 'pc-pantry', room: 'galley', after: 'liftoff', need: ['H'],
+      cast: [['H', 112, 120], ['F', 64, 122], ['G', 160, 122]],
+      lines: [['H', 'Right. Ship rules, now we’re flying. Everybody eats. Every night. Me included, before anyone asks.'],
+        ['F', 'And food costs money. Which we don’t have.'],
+        ['H', 'So. The garden grows it, the pantry holds it, and I turn it into dinner. Staple, veg and protein makes it hearty. Add a chilli and it’s a feast.'],
+        ['G', 'And if the pantry’s empty?'],
+        ['H', 'Then Dottie panic-buys Apex RationBars, everyone is sad, it costs a fortune, and I take it personally.'],
+        ['F', 'Every crewmate we pick up is another mouth. Keep an eye on those shelves, pilot. Bao will go easy on us for the first few days.'],
+        ['H', 'Three days. Then I start judging.']] },
+    { id: 'pc-apexfile', room: 'bridge', after: 'apex-calling', when: () => !inBase(), need: ['F'],
+      cast: [['F', 60, 128], ['G', 176, 126]],
+      lines: [['F', 'I’m starting a file. On Apex.'],
+        ['G', 'Is that a corkboard? With string? Dottie, that’s a detective corkboard.'],
+        ['F', 'It’s a business corkboard. Kestrel’s photo goes here. “Sable Voss sends her regards.” Fine. I’m keeping her regards. On a pin.'],
+        ['G', 'Can I do the string?'],
+        ['F', 'No. Pilot, if you ever lose track of who’s trying to scrap us, it’s all on here. The Apex file, right here on the bridge.']] },
+    { id: 'pc-cargo', room: 'bridge', after: 'red-dock', when: () => pcOpen('cargo'), need: ['J'],
+      cast: [['J', 182, 126], ['F', 60, 128]],
+      lines: [['J', 'Pilot! I’ve put a cargo board up on the bridge. Colonies all over the system need food flown in. And they pay.'],
+        ['F', 'Paid work. I like it already.'],
+        ['J', 'Load crates from our pantry, fly them down, land soft. Every crate that cracks, they remember. Every one that doesn’t, they trust us a bit more.'],
+        ['F', 'So we sell the food we grow to people who can’t grow it.'],
+        ['J', 'And now and then a farm sells cheap and we fly it home. It’s honest work. Nobody’s ever been sad to see a crate of potatoes.']] },
+    { id: 'pc-debt', room: 'bridge', after: 'overdue', when: () => apDebtActive() && !inBase(), need: ['F'],
+      cast: [['F', 60, 128], ['W', 176, 126]],
+      lines: [['F', 'Forty thousand. I’ve pinned it to the board so I stop pretending it isn’t there.'],
+        ['W', 'She’ll add interest. She always added interest. She once charged me interest on a sandwich.'],
+        ['F', 'Half a percent. Every night. Every credit we pay now is one she can’t charge us for later.'],
+        ['W', 'Pay her off and she can’t touch our jobs either. Sable only bullies people who owe her.'],
+        ['F', 'Pilot, payments go through the Apex file. Whenever we’ve got credits to spare. Which is never. But still.']] }
   );
   function shoreHello(kind) {
     if (deck.scene) return;
