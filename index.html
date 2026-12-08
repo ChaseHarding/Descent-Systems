@@ -657,49 +657,68 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .sl-tag { font: 800 8.5px var(--f-mono); letter-spacing: .14em; color: #0a0e1c; background: #7fd6ff; border-radius: 3px; padding: 1px 5px; align-self: flex-start; } .sl-tag.hot { background: #ffb547; }
 .sl-go { display: flex; gap: 8px; margin-top: 4px; } .sl-go .btn { flex: 1; margin: 0; }
 @media (min-width: 760px) and (min-height: 860px) { .sl-in { zoom: 1.25; } .fi-ban { zoom: 1.2; } }
+.mcaves { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 7px 10px; border: 1px solid #6a5530; border-radius: 10px; background: linear-gradient(135deg, rgba(255,181,71,.12), transparent 70%); }
+.mcaves .h { font: 800 10px var(--f-mono); letter-spacing: .18em; color: #ffb547; text-transform: uppercase; margin-right: 4px; }
+.mcavego { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 999px; border: 1px solid #ffb547; background: #0d1224; color: #fff; cursor: pointer; }
+.mcavego b { font: 800 12px var(--f-display); letter-spacing: .03em; } .mcavego small { font: 10px var(--f-mono); color: #ffb547; }
+.mcavego.used { border-color: #3a4462; } .mcavego.used small { color: #8a93ab; }
+.mtile .mcave { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; border: 1px solid #ffb547; color: #ffb547; font: 700 9.5px var(--f-mono); font-style: normal; letter-spacing: .04em; vertical-align: 1px; }
+.mtile .mcave .ci { width: 10px; height: 10px; vertical-align: -1px; }
+.mtile .mcave.used { border-color: #4a5470; color: #8a93ab; }
 .cv-offer { width: 100%; max-width: 30rem; box-sizing: border-box; text-align: left; border: 1px solid #ffb547; border-radius: 12px; background: linear-gradient(135deg, rgba(255,181,71,.14), #0d1224 60%); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .cv-offer .h { font: 800 10px var(--f-mono); letter-spacing: .2em; color: #ffb547; text-transform: uppercase; }
 .cv-offer b { font: 900 18px var(--f-display); color: #fff; letter-spacing: .03em; }
 .cv-offer p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #f2ead8; }
 .cv-offer .chips { display: flex; gap: 6px; flex-wrap: wrap; } .cv-offer .chips span { font: 800 10px var(--f-mono); color: #ffb547; border: 1px solid #6a5530; border-radius: 999px; padding: 2px 8px; }
 .cv-offer .btns { margin: 2px 0 0; }
-.cv-run { position: fixed; inset: 0; z-index: 85; background: #05070f; overflow-y: auto; font-family: var(--f-mono); touch-action: none; user-select: none; -webkit-user-select: none; }
+.cv-run { position: fixed; inset: 0; z-index: 85; background: #05070f; overflow-y: auto; font-family: var(--f-mono); user-select: none; -webkit-user-select: none; }
+.ci { width: 14px; height: 14px; image-rendering: pixelated; vertical-align: -2px; flex: none; } .ci.big { width: 24px; height: 24px; } .ci.sw { width: 30px; height: 30px; }
+.cv-play { position: fixed; inset: 0; display: flex; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); box-sizing: border-box; touch-action: none; }
+.cv-stage { position: relative; flex: 1; min-width: 0; min-height: 0; max-width: 1200px; margin: 0 auto; border: 2px solid #2a3458; border-radius: 12px; overflow: hidden; background: #000; }
+canvas.cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; cursor: crosshair; touch-action: none; }
+.cv-hud2 { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.cv-hud2 .fl { font: 800 11px var(--f-mono); color: var(--wc); border: 1px solid var(--wc); border-radius: 6px; padding: 4px 7px; background: rgba(5,7,15,.7); white-space: nowrap; }
+.cv-hud2 .o2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cv-hud2 .lab { font: 800 9px var(--f-mono); letter-spacing: .14em; color: #c8ccd8; text-shadow: 0 1px 2px #000; }
+.cv-o2 { height: 8px; border-radius: 4px; background: rgba(27,35,64,.85); overflow: hidden; border: 1px solid #2a3458; } .cv-o2 i { display: block; height: 100%; background: linear-gradient(90deg, #7fd6ff, #9fe0b8); transition: width .3s linear; } .cv-o2 i.low { background: linear-gradient(90deg, #ff6b5e, #ffb547); }
+.cv-hp { display: flex; gap: 3px; } .cv-hp i { width: 10px; height: 12px; border-radius: 2px; background: #ff6b7a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 1px 2px #000; } .cv-hp i.off { background: rgba(42,52,88,.9); box-shadow: none; }
+.cv-pz { pointer-events: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(201,207,220,.45); background: rgba(5,7,15,.7); display: flex; gap: 4px; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.cv-pz i { width: 4px; height: 12px; background: #e8ebf2; border-radius: 1px; }
+.cv-loot { position: absolute; left: 8px; top: 46px; display: flex; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 16px); pointer-events: none; }
+.cv-loot span { display: inline-flex; gap: 4px; align-items: center; padding: 3px 7px; border-radius: 999px; background: rgba(5,7,15,.72); border: 1px solid rgba(42,52,88,.9); font: 800 11px var(--f-mono); color: #e8ebf2; }
+.cv-say { position: absolute; left: 50%; top: 76px; width: min(420px, calc(100% - 16px)); transform: translate(-50%, -6px); box-sizing: border-box; display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid #2a3458; border-radius: 10px; background: rgba(10,14,30,.9); text-align: left; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+.cv-say.on { opacity: 1; transform: translate(-50%, 0); }
+.cv-say canvas { width: 32px; height: 32px; border-radius: 6px; } .cv-say p { margin: 0; font: 11px/1.4 var(--f-mono); color: #e8e2ea; } .cv-say b { color: #ffb547; }
+.cv-keys { position: absolute; left: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 20px); grid-template-rows: 20px 20px; gap: 2px; transition: opacity .8s; pointer-events: none; }
+.cv-keys span { display: flex; align-items: center; justify-content: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.45); border-radius: 3px; }
+.cv-keys .w { grid-column: 2; } .cv-keys .a { grid-column: 1; grid-row: 2; } .cv-keys .s { grid-column: 2; grid-row: 2; } .cv-keys .d { grid-column: 3; grid-row: 2; }
+.cv-mouse { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; align-items: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.35); border-radius: 6px; padding: 4px 7px; transition: opacity .8s; pointer-events: none; }
+.cv-mouse i { width: 10px; height: 14px; border: 1.5px solid #e8ebf2; border-radius: 6px; position: relative; } .cv-mouse i::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 6px; background: #ffb547; border-radius: 5px 0 0 0; }
+.cv-keys.fade, .cv-mouse.fade { opacity: 0; }
+.cv-stick { position: absolute; left: 14px; bottom: 14px; width: 92px; height: 92px; border-radius: 50%; background: rgba(10,14,28,.45); border: 2px solid rgba(201,207,220,.35); touch-action: none; }
+.cv-stick i { position: absolute; left: 29px; top: 29px; width: 34px; height: 34px; border-radius: 50%; background: rgba(232,236,244,.8); box-shadow: 0 2px 6px rgba(0,0,0,.5); pointer-events: none; }
+.cv-swing { position: absolute; right: 16px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; background: rgba(255,181,71,.88); border: 2px solid #ffe58a; box-shadow: 0 0 14px rgba(255,181,71,.5); touch-action: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+.cv-swing:active { transform: scale(.94); }
+.cv-ladder { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); } .cv-ladder .btn { margin: 0; padding: 9px 14px; font-size: 12px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.cv-pause { position: absolute; inset: 0; background: rgba(3,5,12,.78); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.cv-pause .box { width: min(340px, 100%); display: flex; flex-direction: column; gap: 8px; text-align: left; border: 1px solid #2a3458; border-radius: 14px; background: #0b1020; padding: 14px; }
+.cv-pause .eb { font: 700 10px var(--f-mono); letter-spacing: .22em; text-transform: uppercase; } .cv-pause h2 { margin: 0; font: 900 24px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; }
+.cv-pause p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #e8e2ea; } .cv-pause .ctl { color: #8a93ab; }
+.cv-pause .cv-btns { flex-direction: column; } 
 .cv-in { max-width: 400px; margin: 0 auto; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .cv-top { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
 .cv-top .eb { font: 700 10px var(--f-mono); letter-spacing: .22em; color: #8a93ab; text-transform: uppercase; }
 .cv-top h2 { margin: 2px 0 0; font: 900 22px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: inherit; }
 .cv-top .fl { font: 800 11px var(--f-mono); border: 1px solid currentColor; border-radius: 6px; padding: 4px 8px; }
-.cv-hud { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
-.cv-hud .lab { font: 800 9px var(--f-mono); letter-spacing: .18em; color: #8a93ab; }
-.cv-o2 { height: 10px; border-radius: 5px; background: #1b2340; overflow: hidden; border: 1px solid #2a3458; } .cv-o2 i { display: block; height: 100%; background: linear-gradient(90deg, #7fd6ff, #9fe0b8); transition: width .3s linear; } .cv-o2 i.low { background: linear-gradient(90deg, #ff6b5e, #ffb547); }
-.cv-hp { display: flex; gap: 3px; } .cv-hp i { width: 14px; height: 12px; border-radius: 2px; background: #ff6b7a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); } .cv-hp i.off { background: #2a3458; box-shadow: none; }
-.cv-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; max-width: 376px; }
-canvas.cv { width: 100%; height: 100%; image-rendering: pixelated; border: 2px solid #2a3458; border-radius: 10px; display: block; box-sizing: border-box; background: #000; cursor: crosshair; }
-.cv-keys { position: absolute; left: 8px; bottom: 8px; display: grid; grid-template-columns: repeat(3, 18px); grid-template-rows: 18px 18px; gap: 2px; transition: opacity .8s; pointer-events: none; }
-.cv-keys span { display: flex; align-items: center; justify-content: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.45); border-radius: 3px; }
-.cv-keys .w { grid-column: 2; } .cv-keys .a { grid-column: 1; grid-row: 2; } .cv-keys .s { grid-column: 2; grid-row: 2; } .cv-keys .d { grid-column: 3; grid-row: 2; }
-.cv-mouse { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; align-items: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.35); border-radius: 6px; padding: 4px 7px; transition: opacity .8s; pointer-events: none; }
-.cv-mouse i { width: 10px; height: 14px; border: 1.5px solid #e8ebf2; border-radius: 6px; position: relative; } .cv-mouse i::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 6px; background: #ffb547; border-radius: 5px 0 0 0; }
-.cv-keys.fade, .cv-mouse.fade { opacity: 0; }
-.cv-stick { position: absolute; left: 10px; bottom: 10px; width: 72px; height: 72px; border-radius: 50%; background: rgba(10,14,28,.45); border: 2px solid rgba(201,207,220,.35); touch-action: none; }
-.cv-stick i { position: absolute; left: 22px; top: 22px; width: 28px; height: 28px; border-radius: 50%; background: rgba(232,236,244,.8); box-shadow: 0 2px 6px rgba(0,0,0,.5); pointer-events: none; }
-.cv-swing { position: absolute; right: 12px; bottom: 14px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,181,71,.88); border: 2px solid #ffe58a; font-size: 24px; box-shadow: 0 0 14px rgba(255,181,71,.5); touch-action: none; padding: 0; }
-.cv-swing:active { transform: scale(.94); }
-.cv-ladder { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); } .cv-ladder .btn { margin: 0; padding: 8px 14px; font-size: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
-.cv-loot { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; min-height: 26px; }
-.cv-loot span { display: inline-flex; gap: 4px; align-items: center; padding: 4px 8px; border-radius: 999px; background: #0d1229; border: 1px solid #2a3458; font: 800 11px var(--f-mono); color: #e8ebf2; } .cv-loot em { font-style: normal; font-size: 14px; } .cv-loot .none { color: #6c7690; font-weight: 400; }
-.cv-weap { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; text-align: left; }
-.cv-weap b { font: 800 12px var(--f-display); color: #fff; letter-spacing: .04em; } .cv-weap small { font: 10px var(--f-mono); color: #8a93ab; }
-.cv-say { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; text-align: left; }
-.cv-say canvas { width: 40px; height: 40px; border-radius: 6px; } .cv-say p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #e8e2ea; } .cv-say b { color: #ffb547; }
+.cv-in .cv-say { position: static; transform: none; opacity: 1; width: 100%; grid-template-columns: 40px 1fr; padding: 8px 10px; background: #0d1224; } .cv-in .cv-say canvas { width: 40px; height: 40px; } .cv-in .cv-say p { font-size: 11.5px; }
 .cv-btns { width: 100%; display: flex; gap: 8px; } .cv-btns .btn { flex: 1; margin: 0; padding: 10px 6px; font-size: 12px; }
 .cv-haul { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .cv-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid #2a3458; border-radius: 9px; background: #0d1224; text-align: left; }
-.cv-row em { font-style: normal; font-size: 18px; } .cv-row b { font: 800 12px var(--f-display); color: #fff; } .cv-row small { display: block; font: 10px var(--f-mono); color: #8a93ab; } .cv-row .to { font: 800 10.5px var(--f-mono); color: #58e0a0; text-align: right; }
+.cv-row b { font: 800 12px var(--f-display); color: #fff; } .cv-row small { display: block; font: 10px var(--f-mono); color: #8a93ab; } .cv-row .to { font: 800 10.5px var(--f-mono); color: #58e0a0; text-align: right; }
 .cv-row.rare { border-color: #c8a2ff; background: linear-gradient(135deg, rgba(200,162,255,.14), #0d1224 60%); } .cv-row.rare .to { color: #c8a2ff; }
 .cv-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cv-stats div { border: 1px solid #2a3458; border-radius: 9px; background: #0d1224; padding: 6px; text-align: center; } .cv-stats b { display: block; font: 900 18px var(--f-display); color: #ffb547; } .cv-stats small { font: 9px var(--f-mono); color: #8a93ab; letter-spacing: .1em; }
 .cv-lost { margin: 0; width: 100%; font: 11.5px/1.45 var(--f-mono); color: #ff9a8a; text-align: left; }
+@media (min-width: 900px) { .cv-hud2 .fl, .cv-loot span { font-size: 13px; } .cv-hud2 .lab { font-size: 11px; } .cv-hp i { width: 14px; height: 16px; } .cv-say { top: 90px; } .cv-say p { font-size: 13px; } .cv-loot { top: 52px; } .ci { width: 18px; height: 18px; } }
 @media (min-width: 760px) and (min-height: 860px) { .cv-in { zoom: 1.3; } }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
@@ -7999,7 +8018,7 @@ details.act > .limits { margin: 0 0 8px; }
       <i class="orb" style="background:${w.orb}" aria-hidden="true"></i>
       <span class="mnum">${String(i + 1).padStart(2, '0')}</span>
       <b>${d.name}</b>
-      <span class="mtype">${!inBase() && d.world === shipAt() ? '📍 ' : ''}${w.name} · ${d.label || KIND_LABEL[d.kind]}</span>
+      <span class="mtype">${!inBase() && d.world === shipAt() ? '📍 ' : ''}${w.name} · ${d.label || KIND_LABEL[d.kind]}${open ? caveChip(d) : ''}</span>
       <span class="mstars">${open ? starHtml(st) : `<span class="mtype">${rest ? '💤 Sleep first' : 'Locked'}</span>`}</span>
     </button>`;
   }
@@ -8009,7 +8028,7 @@ details.act > .limits { margin: 0 0 8px; }
       <canvas class="face" width="32" height="32" data-who="${d.giver}" data-mood="${DEFAULT_MOOD[d.giver]}" aria-hidden="true"></canvas>
       <span class="mnum">${SPEAKERS[d.giver].name.split(' · ').pop()}</span>
       <b>${d.name}</b>
-      <span class="mtype">${!inBase() && d.world === shipAt() ? '📍 ' : ''}${w.name}${d.kind === 'trip' ? '' : ` · ${d.label}`}${d.legs ? ` · ${d.legs.length} stops` : ''}</span>
+      <span class="mtype">${!inBase() && d.world === shipAt() ? '📍 ' : ''}${w.name}${d.kind === 'trip' ? '' : ` · ${d.label}`}${d.legs ? ` · ${d.legs.length} stops` : ''}${open ? caveChip(d) : ''}</span>
       <span class="mstars">${open ? starHtml(st) : `<span class="mtype">${d.afterWorld ? `Land on ${WORLDS.find(x => x.id === d.afterWorld).name} in free flight` : `Unlocks after ${afterName(d)}`}</span>`}</span>
     </button>`;
   }
@@ -8108,9 +8127,10 @@ details.act > .limits { margin: 0 0 8px; }
     }
     card.innerHTML = `<h1 class="good">Missions</h1>
       <div class="mtabs" role="tablist">${tabs.map(([id, name, got, max]) => `<button role="tab" class="mtab${id === missionTab ? ' on' : ''}" data-tab="${id}" aria-selected="${id === missionTab}"><b>${name}${id !== missionTab && tabNew(id) ? '<i class="ndot" aria-label="new missions"></i>' : ''}</b><span>${got}/${max} ★</span></button>`).join('')}</div>
-      <div class="mbody">${body}</div>
+      ${caveStripHtml()}<div class="mbody">${body}</div>
       <p class="limits">Each new star pays credits, and star totals unlock exclusive cosmetics in Badges.</p>
       <button class="btn ghost" id="back">${missionsFrom === 'flights' ? 'Back to the flight deck' : 'Back to the ship'}</button>`;
+    card.querySelectorAll('.mcavego').forEach(b => b.addEventListener('click', () => { sfx.click(); openMission(+b.dataset.i); }));
     card.querySelectorAll('.mtile, .mup').forEach(b => b.addEventListener('click', () => { if (b.dataset.e) { sfx.click(); walkEnter = null; setMode('garage'); } else openMission(+b.dataset.i); }));
     // the ones shown on this tab count as seen now (they keep their chip until you leave)
     markSeen('ds-seenM', [...freshM].filter(id => tabOf(ALL.findIndex(d => d.id === id)) === missionTab));
@@ -24143,9 +24163,9 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 192;
+  const BUILD = 193;
   const SHIPLOG = [
-    { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Some Mars landings find a cave. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
+    { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24213,6 +24233,23 @@ details.act > .limits { margin: 0 0 8px; }
   const traderSeen = E => { if (E.id === 'hungry-freighter' || E.id === 'grocer-barge') fiMark('trader'); return ''; };
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
   const CAVE_ITEMS = { iron: { name: 'Iron ore', icon: '🪨', sell: 30 }, amethyst: { name: 'Amethyst', icon: '💎', sell: 120 } };
+  // little pixel icons for the cave, instead of emoji
+  const CV_ICO = {};
+  function caveIco(k, cls = 'ci') {
+    if (!CV_ICO[k]) {
+      const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+      ({ mush: () => { P(2, 2, 8, 4, '#ff6a5a'); P(3, 1, 6, 1, '#ff6a5a'); P(3, 2, 5, 1, '#ff9a8a'); P(4, 3, 1, 1, '#fff'); P(7, 4, 1, 1, '#fff'); P(5, 6, 2, 5, '#e8e0c8'); P(4, 10, 4, 1, '#c8b898'); },
+        iron: () => { P(2, 4, 8, 6, '#6a5e52'); P(3, 3, 6, 1, '#8a7a6a'); P(1, 6, 1, 3, '#5a4e44'); P(10, 6, 1, 3, '#5a4e44'); P(3, 5, 2, 1, '#c8b8a0'); P(7, 7, 2, 1, '#c8b8a0'); P(5, 8, 1, 1, '#e8ebf2'); P(2, 10, 8, 1, '#3a3028'); },
+        amethyst: () => { P(5, 1, 2, 10, '#9a7aff'); P(6, 1, 1, 4, '#d8c8ff'); P(2, 4, 2, 7, '#7a5acc'); P(3, 4, 1, 2, '#c8b0ff'); P(8, 3, 2, 8, '#7a5acc'); P(8, 3, 1, 2, '#c8b0ff'); P(1, 10, 10, 1, '#3a2a5a'); },
+        cell: () => { P(4, 1, 4, 1, '#c8ccd8'); P(3, 2, 6, 9, '#2a6a4a'); P(4, 3, 4, 7, '#58e0a0'); P(4, 3, 1, 7, '#9fe0b8'); P(5, 5, 2, 1, '#2a6a4a'); P(5, 7, 2, 1, '#2a6a4a'); },
+        cr: () => { P(3, 2, 6, 8, '#ffd23a'); P(2, 3, 8, 6, '#ffd23a'); P(4, 3, 4, 6, '#e0a820'); P(5, 4, 2, 4, '#ffe58a'); P(3, 2, 2, 1, '#fff3b0'); },
+        badge: () => { P(4, 0, 1, 4, '#c8502a'); P(7, 0, 1, 4, '#2a6aa0'); P(3, 4, 6, 6, '#a07a3a'); P(2, 5, 8, 4, '#a07a3a'); P(4, 5, 4, 4, '#c8a050'); P(5, 6, 2, 2, '#5a3a1a'); P(3, 10, 6, 1, '#5a3a1a'); },
+        wrench: () => { for (let k = 0; k < 6; k++) P(2 + k, 8 - k, 2, 2, '#e8ebf2'); P(7, 1, 4, 2, '#e8ebf2'); P(9, 3, 2, 2, '#e8ebf2'); P(8, 3, 1, 1, '#2a2a36'); P(1, 9, 3, 2, '#8a93ab'); },
+        lamp: () => { P(4, 0, 4, 1, '#8a93ab'); P(3, 1, 6, 1, '#8a93ab'); P(4, 2, 4, 6, '#ffd23a'); P(5, 3, 2, 3, '#fff3b0'); P(3, 8, 6, 2, '#8a93ab'); P(4, 10, 4, 1, '#5a6070'); } })[k]();
+      CV_ICO[k] = c.toDataURL();
+    }
+    return `<img class="${cls}" src="${CV_ICO[k]}" alt="" aria-hidden="true">`;
+  }
   let caveInv = (() => { try { return JSON.parse(store.get('ds-caveInv', '{}')) || {}; } catch (e) { return {}; } })();
   const caveInvSave = () => store.set('ds-caveInv', JSON.stringify(caveInv));
   const caveArtifacts = () => { try { return JSON.parse(store.get('ds-artifacts', '[]')) || []; } catch (e) { return []; } };
@@ -24221,30 +24258,52 @@ details.act > .limits { margin: 0 0 8px; }
       pal: { f1: '#4a2016', f2: '#521f15', fd: '#6e2c1c', fs: '#2c100b', wt: '#7a3826', wf: '#4a1c12', wl: '#a04a30', ws: '#2a0e09', dark: [10, 3, 2], lamp: [255, 190, 120], mote: '#ffcf9a' } }
   };
   // ---- the offer on the mission result ----
+  // each day, one or two open Mars missions have a cave near the pad; they're marked on the mission list
+  const caveUsed = () => { const v = store.get('ds-caveUsed', ''), [day, ids] = v.split('|'); return +day === shipDay ? (ids || '').split(',').filter(Boolean) : []; };
+  const caveUse = id => { const u = caveUsed(); if (!u.includes(id)) u.push(id); store.set('ds-caveUsed', shipDay + '|' + u.join(',')); };
+  function caveSites() {
+    if (inBase() || !ALL || !ALL.length) return [];
+    const pool = ALL.map((d, i) => i).filter(i => { const d = ALL[i]; return d.world === 'mars' && d.race == null && !d.smuggle && !d.foodRun && missionOpen(i) && !(i < MISSIONS.length && restLocked(i)); });
+    // a fixed shuffled order of the open Mars missions, walked through a day at a time, so each gets its turn
+    const key = i => { let h = (lvHash('cave-order:' + ALL[i].id) * 4294967296) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
+    const order = pool.sort((a, b) => key(a) - key(b)), n = order.length, k = n > 4 ? 2 : 1;
+    if (!n) return [];
+    return Array.from({ length: Math.min(k, n) }, (_, j) => ALL[order[(shipDay * k + j) % n]].id);
+  }
+  function caveChip(d) {
+    if (inBase() || d.world !== 'mars' || !caveSites().includes(d.id)) return '';
+    return caveUsed().includes(d.id) ? '<em class="mcave used">Cave explored</em>' : `<em class="mcave">${caveIco('lamp')} Cave today</em>`;
+  }
+  function caveStripHtml() {
+    const ids = caveSites(); if (!ids.length) return '';
+    const used = caveUsed();
+    return `<div class="mcaves"><span class="h">Caves today</span>${ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i]; return `<button class="mcavego${used.includes(id) ? ' used' : ''}" data-i="${i}"><b>${esc(d.name)}</b><small>${used.includes(id) ? 'explored' : 'Mars'}</small></button>`; }).join('')}</div>`;
+  }
   function caveOfferable() {
     const d = mission && mission.def;
     if (!d || d.foodRun || d.race != null || tut || inBase() || !CAVE_WORLDS[d.world] || mission.caveDone) return false;
-    return store.get('ds-caveForce', '') === '1' || lvHash('cave' + d.id + ':' + shipDay) < 0.45;
+    if (store.get('ds-caveForce', '') === '1') return true;
+    return caveSites().includes(d.id) && !caveUsed().includes(d.id);
   }
   function caveOfferHtml() {
     if (!caveOfferable()) return '';
     const W = CAVE_WORLDS[mission.def.world];
-    return `<div class="cv-offer"><span class="h">🔦 Something past the pad</span><b>A cave mouth in the ridge</b>
+    return `<div class="cv-offer"><span class="h">${caveIco('lamp')} Something past the pad</span><b>A cave mouth in the ridge</b>
       <p>Gus’s scanner pings ore down there, and something moving. Your suit has three minutes of air. Want a look?</p>
       <div class="chips"><span>FLOORS 1–${W.floors}</span><span>RUST CRABS</span><span>ORE · MUSHROOMS · SALVAGE</span></div>
       <div class="btns"><button class="btn" id="caveGo">Explore the cave</button><button class="btn ghost" id="caveNo">Not today</button></div></div>`;
   }
   function caveWire(card) {
     const go = $('caveGo'), no = $('caveNo');
-    if (go) go.addEventListener('click', () => { sfx.click(); caveStart(mission.def.world); });
+    if (go) go.addEventListener('click', () => { sfx.click(); caveUse(mission.def.id); caveStart(mission.def.world); });
     if (no) no.addEventListener('click', () => { sfx.click(); mission.caveDone = true; const o = card.querySelector('.cv-offer'); if (o) o.remove(); });
   }
   // ---- a run through the cave ----
   let cave = null;
-  const CT = 16, CW = 16, CH = 10;
+  const CT = 16; let CW = 16, CH = 10;   // the map turns tall on a phone held upright
   function caveGen(floor) {
     const g = Array.from({ length: CH }, () => Array(CW).fill('#'));
-    let x = 3 + Math.floor(Math.random() * 10), y = 2 + Math.floor(Math.random() * 6);
+    let x = 2 + Math.floor(Math.random() * (CW - 4)), y = 2 + Math.floor(Math.random() * (CH - 4));
     const sx = x, sy = y; let carved = 0, guard = 0;
     while (carved < 66 && guard++ < 4000) {
       if (g[y][x] === '#') { g[y][x] = '.'; carved++; }
@@ -24276,6 +24335,12 @@ details.act > .limits { margin: 0 0 8px; }
     return cave.map.items.some(o => o.solid && o.tx === tx && o.ty === ty);
   };
   const caveFree = (x, y, r = 4) => !caveSolidAt(x - r, y - 3) && !caveSolidAt(x + r, y - 3) && !caveSolidAt(x - r, y + 1) && !caveSolidAt(x + r, y + 1);
+  // is there rock between two points? (crabs can't see or pinch through walls)
+  function caveLOS(ax, ay, bx, by) {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
+    for (let k = 1; k < n; k++) { const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n, tx = Math.floor(x / CT), ty = Math.floor(y / CT); if (!cave.map.g[ty] || cave.map.g[ty][tx] !== '.') return false; }
+    return true;
+  }
   function caveMove(o, dx, dy) { if (caveFree(o.x + dx, o.y)) o.x += dx; if (caveFree(o.x, o.y + dy)) o.y += dy; }
   function caveFloor(n) {
     cave.floor = n; cave.deepest = Math.max(cave.deepest, n);
@@ -24290,33 +24355,53 @@ details.act > .limits { margin: 0 0 8px; }
     cave = { world, W, floor: 1, deepest: 1, o2: 180, o2Max: 180, hp: 5, hpMax: 5, loot: { mush: 0, iron: 0, amethyst: 0, cell: 0, cr: 0, badge: 0 }, kills: 0,
       me: { x: 0, y: 0, dir: 0, aim: 0, frame: 0, moving: false, swingT: 0, swingCd: 0, inv: 0, kx: 0, ky: 0 }, keys: {}, stick: null, mouse: null, pops: [], parts: [], shake: 0, t0: performance.now(), last: performance.now(), raf: 0, ended: false, touch: matchMedia('(pointer: coarse)').matches };
     const el = document.createElement('div'); el.id = 'caveRun'; el.className = 'cv-run'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', `${W.title} on ${W.where}`);
-    el.innerHTML = `<div class="cv-in">
-      <div class="cv-top" style="color:${W.col}"><div><span class="eb">${W.where} · ${esc(mission.def.name)}</span><h2>${W.title}</h2></div><span class="fl" id="cvFloor">FLOOR 1</span></div>
-      <div class="cv-hud"><div><span class="lab" id="cvO2t">SUIT O2 · 3:00</span><div class="cv-o2"><i id="cvO2"></i></div></div><div><span class="lab">SUIT</span><div class="cv-hp" id="cvHp"></div></div></div>
-      <div class="cv-stage"><canvas class="cv" id="cvCv" width="256" height="160"></canvas>
+    el.innerHTML = `<div class="cv-play"><div class="cv-stage" id="cvStage"><canvas class="cv" id="cvCv" width="170" height="106"></canvas>
+        <div class="cv-hud2" style="--wc:${W.col}"><span class="fl" id="cvFloor">FLOOR 1</span><div class="o2"><span class="lab" id="cvO2t">O2 3:00</span><div class="cv-o2"><i id="cvO2"></i></div></div><div class="cv-hp" id="cvHp" aria-label="Suit"></div><button class="cv-pz" id="cvPz" aria-label="Pause"><i></i><i></i></button></div>
+        <div class="cv-loot" id="cvLoot"></div>
+        <div class="cv-say" id="cvSay" aria-live="polite"></div>
         <div class="cv-keys" id="cvKeys"><span class="w">W</span><span class="a">A</span><span class="s">S</span><span class="d">D</span></div><div class="cv-mouse" id="cvMouse"><i></i>CLICK · SWING</div>
-        <div class="cv-stick" id="cvStick" hidden><i></i></div><button class="cv-swing" id="cvSwing" hidden aria-label="Swing">🔧</button>
-        <div class="cv-ladder" id="cvLadder" hidden><button class="btn" id="cvDown">Ladder down ↓</button></div></div>
-      <div class="cv-loot" id="cvLoot"></div>
-      <div class="cv-weap"><div><b>🔧 Gus’s wrench</b><br><small>${cave.touch ? 'Stick to walk · button to swing' : 'WASD to walk · click to swing toward the cursor'}</small></div><small>2 dmg</small></div>
-      <div class="cv-say" id="cvSay">${faceTag('G', '')}<p><b>GUS:</b> Lights on. Purple rock means money: whack it. Red crabs mean trouble: whack those too.</p></div>
-      <div class="cv-btns"><button class="btn ghost" id="cvUp">Head back up</button></div></div>`;
-    document.body.appendChild(el); paintFaces(el);
+        <div class="cv-stick" id="cvStick" hidden><i></i></div><button class="cv-swing" id="cvSwing" hidden aria-label="Swing">${caveIco('wrench', 'ci sw')}</button>
+        <div class="cv-ladder" id="cvLadder" hidden><button class="btn" id="cvDown">Down ↓</button></div>
+        <div class="cv-pause" id="cvPause" hidden><div class="box"><span class="eb" style="color:${W.col}">${W.where} · ${esc(mission.def.name)}</span><h2 style="color:${W.col}">${W.title}</h2><p id="cvPzInfo"></p>
+          <p class="ctl">${cave.touch ? 'Stick to walk. Swing button to hit whatever’s closest.' : 'WASD or arrows to walk. Click to swing toward the cursor. Space swings too. Esc pauses.'}</p>
+          <div class="cv-btns"><button class="btn" id="cvResume">Keep exploring</button><button class="btn ghost" id="cvUp">Head back up</button></div></div></div>
+      </div></div>`;
+    document.body.appendChild(el);
     if (cave.touch) { $('cvStick').hidden = false; $('cvSwing').hidden = false; $('cvKeys').hidden = true; $('cvMouse').hidden = true; }
-    caveFloor(1); caveWireInput(el);
+    { const r0 = $('cvCv').getBoundingClientRect(); if (r0.height > r0.width * 1.15) { CW = 10; CH = 16; } else { CW = 16; CH = 10; } }
+    caveFit(); caveFloor(1); caveWireInput(el);
+    caveSay(['G', 'Lights on. Purple rock means money: whack it. Red crabs mean trouble: whack those too.']);
     setTimeout(() => { const k = $('cvKeys'), m = $('cvMouse'); if (k) k.classList.add('fade'); if (m) m.classList.add('fade'); }, 6000);
     cave.raf = requestAnimationFrame(caveLoop);
   }
-  function caveSay(line) { if (!line) return; if (line[0] === 'C' && !crewIn('C')) line = ['G', line[2] || line[1]]; const s = $('cvSay'); if (!s) return; s.innerHTML = `${faceTag(line[0], '')}<p><b>${esc(SIGN[line[0]] || (line[0] === 'C' ? 'Kit' : line[0])).toUpperCase()}:</b> ${esc(line[1])}</p>`; paintFaces(s); }
+  function caveFit() {
+    const out = $('cvCv'); if (!out || !cave) return;
+    const r0 = out.getBoundingClientRect(), sw = r0.width, sh = r0.height; if (!sw || !sh) return;
+    const span = Math.min(150, Math.max(112, Math.min(sw, sh) / 5.2));   // world px across the short side: closer on a phone, wider on a big screen
+    const Z = Math.max(Math.min(sw, sh) / span, sw / (CW * CT), sh / (CH * CT), 1);
+    const vw = Math.max(40, Math.round(sw / Z)), vh = Math.max(40, Math.round(sh / Z));
+    if (out.width !== vw || out.height !== vh) { out.width = vw; out.height = vh; }
+    cave.vw = vw; cave.vh = vh;
+  }
+  // ---- pausing: Esc, the pause button, or leaving the app ----
+  function cavePause(on) {
+    const c = cave; if (!c || c.ended || c.paused === on) return;
+    c.paused = on; c.keys = {}; c.stick = null;
+    const p = $('cvPause'); if (!p) return; p.hidden = !on;
+    if (on) { const o2 = Math.max(0, c.o2); $('cvPzInfo').textContent = `Floor ${c.floor} · ${Math.floor(o2 / 60)}:${String(Math.floor(o2 % 60)).padStart(2, '0')} of air left · suit ${c.hp}/${c.hpMax}. The clock’s stopped.`; $('cvResume').focus({ preventScroll: true }); }
+    else c.last = performance.now();
+  }
+  function caveSay(line) { if (!line) return; if (line[0] === 'C' && !crewIn('C')) line = ['G', line[2] || line[1]]; const s = $('cvSay'); if (!s) return; s.innerHTML = `${faceTag(line[0], '')}<p><b>${esc(SIGN[line[0]] || (line[0] === 'C' ? 'Kit' : line[0])).toUpperCase()}:</b> ${esc(line[1])}</p>`; paintFaces(s);
+    s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); clearTimeout(cave.sayT); cave.sayT = setTimeout(() => s.classList.remove('on'), 4200 + line[1].length * 30); }
   function caveHud() {
     if (!cave) return;
     const f = $('cvFloor'); if (f) f.textContent = `FLOOR ${cave.floor}`;
     const o = $('cvO2'), ot = $('cvO2t'), pct = Math.max(0, cave.o2 / cave.o2Max);
     if (o) { o.style.width = `${pct * 100}%`; o.classList.toggle('low', cave.o2 < 30); }
-    if (ot) ot.textContent = `SUIT O2 · ${Math.floor(Math.max(0, cave.o2) / 60)}:${String(Math.floor(Math.max(0, cave.o2) % 60)).padStart(2, '0')}`;
+    if (ot) ot.textContent = `O2 ${Math.floor(Math.max(0, cave.o2) / 60)}:${String(Math.floor(Math.max(0, cave.o2) % 60)).padStart(2, '0')}`;
     const h = $('cvHp'); if (h) h.innerHTML = Array.from({ length: cave.hpMax }, (_, k) => `<i${k < cave.hp ? '' : ' class="off"'}></i>`).join('');
     const L = cave.loot, l = $('cvLoot');
-    if (l) l.innerHTML = [['🍄', L.mush, ''], ['🪨', L.iron, ' iron'], ['💎', L.amethyst, ' amethyst'], ['🔋', L.cell, ' cell'], ['🪙', L.cr, ' cr'], ['🏅', L.badge, ' badge']].filter(x => x[1]).map(([i, n, s]) => `<span><em>${i}</em>${n}${s}</span>`).join('') || '<span class="none">Nothing yet. Whack some rocks.</span>';
+    if (l) l.innerHTML = [['mush', L.mush], ['iron', L.iron], ['amethyst', L.amethyst], ['cell', L.cell], ['cr', L.cr], ['badge', L.badge]].filter(x => x[1]).map(([i, n]) => `<span>${caveIco(i)}${n}</span>`).join('');
   }
   function cavePop(x, y, text, col) { cave.pops.push({ x, y, text, col, t: 0 }); }
   function caveBurst(x, y, col, n = 8) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 40; cave.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, life: 0.4 + Math.random() * 0.3, col }); } }
@@ -24327,16 +24412,21 @@ details.act > .limits { margin: 0 0 8px; }
       if (!cave || cave.ended) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       const map = { w: 'u', arrowup: 'u', ArrowUp: 'u', s: 'd', ArrowDown: 'd', a: 'l', ArrowLeft: 'l', d: 'r', ArrowRight: 'r' };
+      if ((k === 'Escape' || k === 'p') && e.type === 'keydown') { e.preventDefault(); e.stopImmediatePropagation(); cavePause(!cave.paused); return; }
+      if (cave.paused) { if (map[k] || k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); } return; }
       if (map[k]) { cave.keys[map[k]] = e.type === 'keydown'; e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (e.type !== 'keydown') return;
       if (k === ' ' || k === 'Enter' || k === 'e') { e.preventDefault(); e.stopImmediatePropagation(); if (cave.onLadder) caveDescend(); else caveSwing(); return; }
-      if (k === 'Escape') { e.stopImmediatePropagation(); }
     };
     cave.keyFn = key; addEventListener('keydown', key, true); addEventListener('keyup', key, true);
+    cave.visFn = () => { if (document.hidden) cavePause(true); }; cave.blurFn = () => cavePause(true); cave.fitFn = () => caveFit();
+    document.addEventListener('visibilitychange', cave.visFn); addEventListener('blur', cave.blurFn); addEventListener('resize', cave.fitFn);
+    $('cvPz').addEventListener('click', () => { sfx.click(); cavePause(true); });
+    $('cvResume').addEventListener('click', () => { sfx.click(); cavePause(false); });
     const toWorld = e => { const r = cv.getBoundingClientRect(); return [cave.view.x + (e.clientX - r.left) / r.width * cave.view.w, cave.view.y + (e.clientY - r.top) / r.height * cave.view.h]; };
     cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && cave && cave.view) cave.mouse = toWorld(e); });
     cv.addEventListener('pointerdown', e => {
-      if (!cave || !cave.view) return;
+      if (!cave || !cave.view || cave.paused) return;
       if (e.pointerType === 'mouse') { cave.mouse = toWorld(e); caveSwing(); }
       else { cave.touch = true; $('cvStick').hidden = false; $('cvSwing').hidden = false; const p = toWorld(e); cave.me.aim = Math.atan2(p[1] - (cave.me.y - 8), p[0] - cave.me.x); caveSwing(true); }
     });
@@ -24348,11 +24438,11 @@ details.act > .limits { margin: 0 0 8px; }
     st.addEventListener('pointerup', stickEnd); st.addEventListener('pointercancel', stickEnd);
     $('cvSwing').addEventListener('pointerdown', e => { e.preventDefault(); caveSwing(true); });
     $('cvDown').addEventListener('click', () => caveDescend());
-    $('cvUp').addEventListener('click', () => { sfx.click(); caveEnd(false); });
+    $('cvUp').addEventListener('click', () => { sfx.click(); cave.paused = false; caveEnd(false); });
   }
   // ---- swinging the wrench ----
   function caveSwing(autoAim) {
-    const c = cave, m = c.me; if (!c || c.ended || m.swingCd > 0) return;
+    const c = cave, m = c.me; if (!c || c.ended || c.paused || m.swingCd > 0) return;
     if (c.mouse && !autoAim) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
     if (autoAim) { // on a phone, swing at whatever's closest in reach
       let best = null, bd = 30;
@@ -24361,7 +24451,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (best) m.aim = Math.atan2(best[1] - (m.y - 8), best[0] - m.x);
     }
     m.swingT = 0.18; m.swingCd = 0.36;
-    const hx = m.x, hy = m.y - 8, inArc = (x, y, r) => { const d = Math.hypot(x - hx, y - hy); if (d > r) return false; let a = Math.atan2(y - hy, x - hx) - m.aim; while (a > Math.PI) a -= 6.283; while (a < -Math.PI) a += 6.283; return Math.abs(a) < 1.15 || d < 7; };
+    const hx = m.x, hy = m.y - 8, inArc = (x, y, r) => { const d = Math.hypot(x - hx, y - hy); if (d > r) return false; if (d > 10 && !caveLOS(hx, hy, x, y) && !caveLOS(hx, hy + 6, x, y + 4)) return false; let a = Math.atan2(y - hy, x - hx) - m.aim; while (a > Math.PI) a -= 6.283; while (a < -Math.PI) a += 6.283; return Math.abs(a) < 1.15 || d < 7; };
     let hit = false;
     c.map.foes.forEach(f => {
       if (!inArc(f.x, f.y - 4, 22)) return;
@@ -24396,6 +24486,7 @@ details.act > .limits { margin: 0 0 8px; }
   // ---- the loop ----
   function caveLoop(now) {
     const c = cave; if (!c || c.ended) return;
+    if (c.paused) { c.last = now; c.raf = requestAnimationFrame(caveLoop); return; }
     const dt = Math.min(0.05, (now - c.last) / 1000); c.last = now;
     const m = c.me;
     // move
@@ -24415,14 +24506,15 @@ details.act > .limits { margin: 0 0 8px; }
     c.map.items.forEach(o => { if (o.k !== 'mush' || o.gone) return; if (Math.hypot(o.tx * CT + 8 - m.x, o.ty * CT + 10 - m.y) < 9) { o.gone = true; c.loot.mush++; sfx.coin(); cavePop(m.x, m.y - 26, '+MUSHROOM', '#ff9a8a'); caveHud(); } });
     // the ladder
     const onL = Math.floor(m.x / CT) === c.map.lad[0] && Math.floor((m.y - 2) / CT) === c.map.lad[1];
-    if (onL !== c.onLadder) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { lb.hidden = !onL; $('cvDown').textContent = c.floor >= c.W.floors ? 'Deepest floor · head back up ↑' : `Ladder down to floor ${c.floor + 1} ↓`; } }
+    if (onL !== c.onLadder) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { lb.hidden = !onL; $('cvDown').textContent = c.floor >= c.W.floors ? 'Deepest floor · go up ↑' : `Down to floor ${c.floor + 1} ↓`; } }
     // crabs
     c.map.foes.forEach(f => {
       f.hit = Math.max(0, f.hit - dt); f.cd = Math.max(0, f.cd - dt); f.t += dt;
       const d = Math.hypot(m.x - f.x, m.y - f.y);
-      if (f.wind > 0) { f.wind -= dt; if (f.wind <= 0) { if (d < 15 && m.inv <= 0) { c.hp--; m.inv = 1; const a = Math.atan2(m.y - f.y, m.x - f.x); m.kx = Math.cos(a) * 120; m.ky = Math.sin(a) * 120; c.shake = 0.25; sfx.thud(); cavePop(m.x, m.y - 28, 'PINCH!', '#ff6b7a'); caveHud(); if (c.hp === 2) caveSay(['F', 'Pilot, your suit’s reading two out of five. Don’t be a hero. Be a pilot.']); } f.cd = 1.1; } return; }
-      if (d < 70) f.state = 'chase';
-      if (f.state === 'chase' && d > 4) { const sp = 24 + c.floor * 1.5; caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt); if (d < 12 && f.cd <= 0) f.wind = 0.4; }
+      if (f.wind > 0) { f.wind -= dt; if (f.wind <= 0) { if (d < 15 && m.inv <= 0 && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) { c.hp--; m.inv = 1; const a = Math.atan2(m.y - f.y, m.x - f.x); m.kx = Math.cos(a) * 120; m.ky = Math.sin(a) * 120; c.shake = 0.25; sfx.thud(); cavePop(m.x, m.y - 28, 'PINCH!', '#ff6b7a'); caveHud(); if (c.hp === 2) caveSay(['F', 'Pilot, your suit’s reading two out of five. Don’t be a hero. Be a pilot.']); } f.cd = 1.1; } return; }
+      if (d < 70 && f.state !== 'chase' && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) f.state = 'chase';
+      if (f.state === 'chase' && d > 110) f.state = 'wander';
+      if (f.state === 'chase' && d > 4) { const sp = 24 + c.floor * 1.5; caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt); if (d < 12 && f.cd <= 0 && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) f.wind = 0.4; }
       else { if (f.t > 1.4) { f.t = 0; f.dir = Math.random() * 6.28; } caveMove(f, Math.cos(f.dir) * 10 * dt, Math.sin(f.dir) * 10 * dt); }
     });
     // air and suit
@@ -24441,8 +24533,8 @@ details.act > .limits { margin: 0 0 8px; }
   let caveCvs = null;
   function caveDraw(t) {
     const c = cave, out = $('cvCv'); if (!out) return;
-    const W = 256, H = 160, pal = c.W.pal;
-    if (!caveCvs) { const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; }; caveCvs = [mk(), mk()]; }
+    const W = CW * CT, H = CH * CT, pal = c.W.pal;
+    if (!caveCvs || caveCvs[0].width !== W || caveCvs[0].height !== H) { const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; }; caveCvs = [mk(), mk()]; }
     const [cv, dk] = caveCvs, x = cv.getContext('2d'), d = dk.getContext('2d'); x.imageSmoothingEnabled = false;
     const P = (px0, py0, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(px0), Math.round(py0), w, h); };
     const hash = (a, b) => { let h = a * 374761393 + b * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
@@ -24516,19 +24608,21 @@ details.act > .limits { margin: 0 0 8px; }
     c.pops.forEach(p => { const yy = p.y - p.t * 16; x.globalAlpha = 1 - p.t / 0.9; x.fillStyle = '#000'; x.fillText(p.text, p.x + 1, yy + 1); x.fillStyle = p.col; x.fillText(p.text, p.x, yy); }); x.globalAlpha = 1;
     if (c.mouse && !c.touch) { const [rx, ry] = c.mouse; x.strokeStyle = 'rgba(255,181,71,.8)'; x.lineWidth = 1; x.beginPath(); x.arc(rx, ry, 4, 0, 6.283); x.stroke(); }
     // a zoomed window that follows you
-    const vw = 170, vh = 106, sh = c.shake > 0 ? (Math.random() - 0.5) * 3 : 0;
-    const vx = Math.max(0, Math.min(W - vw, m.x - vw / 2)), vy = Math.max(0, Math.min(H - vh, m.y - 12 - vh / 2));
+    const vw = c.vw || 170, vh = c.vh || 106, sh = c.shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
+    const cam = (p, size, full) => full > size ? Math.round(Math.max(0, Math.min(full - size, p - size / 2))) : Math.round((full - size) / 2);
+    const vx = cam(m.x, vw, W), vy = cam(m.y - 12, vh, H);
     c.view = { x: vx, y: vy, w: vw, h: vh };
-    const o = out.getContext('2d'); o.imageSmoothingEnabled = false; o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
-    o.drawImage(cv, vx + sh, vy + sh, vw, vh, 0, 0, W, H);
-    const vg = o.createRadialGradient(128, 80, 60, 128, 80, 160); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); o.fillStyle = vg; o.fillRect(0, 0, W, H);
-    if (c.o2 < 30 && Math.floor(t / 400) % 2) { o.fillStyle = 'rgba(255,40,40,.08)'; o.fillRect(0, 0, W, H); }
+    const o = out.getContext('2d'); o.imageSmoothingEnabled = false; o.fillStyle = '#000'; o.fillRect(0, 0, vw, vh);
+    o.drawImage(cv, -vx + sh, -vy + sh);
+    const vg = o.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.4, vw / 2, vh / 2, Math.max(vw, vh) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); o.fillStyle = vg; o.fillRect(0, 0, vw, vh);
+    if (c.o2 < 30 && Math.floor(t / 400) % 2) { o.fillStyle = 'rgba(255,40,40,.08)'; o.fillRect(0, 0, vw, vh); }
   }
   // ---- coming back up: bank the haul ----
   function caveEnd(fainted) {
     const c = cave; if (!c || c.ended) return;
     c.ended = true; cancelAnimationFrame(c.raf);
     removeEventListener('keydown', c.keyFn, true); removeEventListener('keyup', c.keyFn, true);
+    document.removeEventListener('visibilitychange', c.visFn); removeEventListener('blur', c.blurFn); removeEventListener('resize', c.fitFn); clearTimeout(c.sayT);
     const L = c.loot, lost = {};
     if (fainted) for (const k of Object.keys(L)) { if (k === 'badge') continue; const keep = Math.floor(L[k] / 2); lost[k] = L[k] - keep; L[k] = keep; }
     const meals = L.mush ? pantryAdd('mushroom', L.mush * 2) : 0;
@@ -24540,23 +24634,23 @@ details.act > .limits { margin: 0 0 8px; }
     store.set('ds-caveRuns', String((+store.get('ds-caveRuns', '0')) + 1));
     store.set('ds-caveDeep', String(Math.max(+store.get('ds-caveDeep', '0'), c.deepest)));
     if (mission) mission.caveDone = true;
-    const row = (icon, title, sub, to, rare) => `<div class="cv-row${rare ? ' rare' : ''}"><em>${icon}</em><div><b>${title}</b><small>${sub}</small></div><span class="to">${to}</span></div>`;
+    const row = (icon, title, sub, to, rare) => `<div class="cv-row${rare ? ' rare' : ''}">${caveIco(icon, 'ci big')}<div><b>${title}</b><small>${sub}</small></div><span class="to">${to}</span></div>`;
     const rows = [
-      L.mush ? row('🍄', `${L.mush} cave mushroom${L.mush === 1 ? '' : 's'}`, 'protein · 2 meals each', `→ pantry<br>+${meals} meals`) : '',
-      L.iron ? row('🪨', `${L.iron} iron ore`, 'Bev buys it on Mars · Gus wants some too', `≈ ${fmt(L.iron * CAVE_ITEMS.iron.sell)} cr`) : '',
-      L.amethyst ? row('💎', `${L.amethyst} amethyst`, 'pretty, and pricey', `≈ ${fmt(L.amethyst * CAVE_ITEMS.amethyst.sell)} cr`) : '',
-      L.cell ? row('🔋', `${L.cell} fuel cell${L.cell === 1 ? '' : 's'}`, 'good for one flight each', `+${L.cell * 40} kg<br>next launch${L.cell > 1 ? 'es' : ''}`) : '',
-      L.cr ? row('🪙', `${fmt(L.cr)} loose credits`, 'found in a crate', `+${fmt(L.cr)} cr`) : '',
-      L.badge ? row('🏅', 'A rusted Apex badge', `found on floor ${c.deepest}. Why was Apex down here?`, '→ Dottie’s<br>Apex file', true) : ''
+      L.mush ? row('mush', `${L.mush} cave mushroom${L.mush === 1 ? '' : 's'}`, 'protein · 2 meals each', `→ pantry<br>+${meals} meals`) : '',
+      L.iron ? row('iron', `${L.iron} iron ore`, 'Bev buys it on Mars · Gus wants some too', `${fmt(L.iron * priceOn('iron', CAVE_ITEMS.iron.sell, shipDay))} cr today`) : '',
+      L.amethyst ? row('amethyst', `${L.amethyst} amethyst`, 'pretty, and pricey', `${fmt(L.amethyst * priceOn('amethyst', CAVE_ITEMS.amethyst.sell, shipDay))} cr today`) : '',
+      L.cell ? row('cell', `${L.cell} fuel cell${L.cell === 1 ? '' : 's'}`, 'good for one flight each', `+${L.cell * 40} kg<br>next launch${L.cell > 1 ? 'es' : ''}`) : '',
+      L.cr ? row('cr', `${fmt(L.cr)} loose credits`, 'found in a crate', `+${fmt(L.cr)} cr`) : '',
+      L.badge ? row('badge', 'A rusted Apex badge', `found on floor ${c.deepest}. Why was Apex down here?`, '→ Dottie’s<br>Apex file', true) : ''
     ].join('');
     const el = $('caveRun'); if (!el) return;
     const ln = fainted ? (crewIn('C') ? ['C', `I dragged you back to the lander! You were very heavy! You dropped some of the haul on the way. Sorry. Not sorry, you’re alive.`] : ['G', `I hauled you out on the winch line. You dropped half the haul on the way, but you’re breathing, so I’m calling it a win.`]) : L.badge ? ['F', 'An Apex badge. In a cave. On Mars. I’m pinning that to the board right now.'] : (caveInv.iron || 0) >= 10 ? ['G', 'That’s ten iron in the hold! Give me a bit and I could build you a rivet gun. Shoots from across the room. What could go wrong.'] : ['G', 'Bring me ten iron and I’ll build you a rivet gun. Shoots from across the room. What could go wrong.'];
-    el.querySelector('.cv-in').innerHTML = `<div class="cv-top" style="color:${c.W.col}"><div><span class="eb">${fainted ? (crewIn('C') ? 'Kit dragged you out' : 'Gus winched you out') : 'Back at the lander'}</span><h2>The haul</h2></div><span class="fl">DEEPEST: ${c.deepest}</span></div>
+    el.innerHTML = `<div class="cv-in"><div class="cv-top" style="color:${c.W.col}"><div><span class="eb">${fainted ? (crewIn('C') ? 'Kit dragged you out' : 'Gus winched you out') : 'Back at the lander'}</span><h2>The haul</h2></div><span class="fl">DEEPEST: ${c.deepest}</span></div>
       <div class="cv-stats"><div><b>${c.deepest}</b><small>FLOORS</small></div><div><b>${c.kills}</b><small>CRABS</small></div><div><b>${Math.floor(Math.max(0, c.o2) / 60)}:${String(Math.floor(Math.max(0, c.o2) % 60)).padStart(2, '0')}</b><small>O2 LEFT</small></div></div>
       ${fainted ? `<p class="cv-lost">${c.hp <= 0 ? 'Your suit gave out.' : 'You ran out of air.'} Half the haul stayed in the cave.</p>` : ''}
       <div class="cv-haul">${rows || '<p class="cv-lost">Empty pockets. The cave wins this one.</p>'}</div>
       <div class="cv-say">${faceTag(ln[0], '')}<p><b>${esc(ln[0] === 'C' ? 'KIT' : (SIGN[ln[0]] || '').toUpperCase())}:</b> ${esc(ln[1])}</p></div>
-      <div class="cv-btns"><button class="btn" id="cvDone">Back to the ship</button></div>`;
+      <div class="cv-btns"><button class="btn" id="cvDone">Back to the ship</button></div></div>`;
     paintFaces(el); sfx.coin();
     $('cvDone').addEventListener('click', () => { sfx.click(); el.remove(); cave = null; setMode('missionEnd'); });
     $('cvDone').focus({ preventScroll: true });
@@ -24565,17 +24659,17 @@ details.act > .limits { margin: 0 0 8px; }
   function caveFuelOnLaunch(d) {
     const n = +store.get('ds-fuelCells', '0'); if (n <= 0 || !lander || d.foodRun) return;
     store.set('ds-fuelCells', String(n - 1)); lander.fuel += 40;
-    setTimeout(() => showToast(`🔋 Cave fuel cell plugged in: +40 kg.${n - 1 ? ` ${n - 1} left.` : ''}`, 2400), 1200);
+    setTimeout(() => showToast(`Cave fuel cell plugged in: +40 kg.${n - 1 ? ` ${n - 1} left.` : ''}`, 2400), 1200);
   }
   // Bev buys ore
   function caveSellRows() {
     return Object.entries(CAVE_ITEMS).filter(([id]) => caveInv[id] > 0).map(([id, it]) => { const p = priceOn(id, it.sell, shipDay), y = priceOn(id, it.sell, shipDay - 1);
-      return `<div class="fprow lux"><span>${it.icon}</span><span><b>Your ${esc(it.name.toLowerCase())}</b><small>from the caves · you have ${caveInv[id]}</small></span><span class="fp">${p} cr ${p > y ? '<i class="up">▲</i>' : p < y ? '<i class="dn">▼</i>' : ''}</span><span></span><button class="fb s" data-ore="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('');
+      return `<div class="fprow lux"><span>${caveIco(id, 'ci big')}</span><span><b>Your ${esc(it.name.toLowerCase())}</b><small>from the caves · you have ${caveInv[id]}</small></span><span class="fp">${p} cr ${p > y ? '<i class="up">▲</i>' : p < y ? '<i class="dn">▼</i>' : ''}</span><span></span><button class="fb s" data-ore="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('');
   }
   function caveSellWire(el) {
     el.querySelectorAll('[data-ore]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.ore, p = priceOn(id, CAVE_ITEMS[id].sell, shipDay); if (!(caveInv[id] > 0)) return; caveInv[id]--; caveInvSave(); credits += p; saveCosmetics(); sfx.coin(); openFoodStall(id === 'amethyst' ? `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.` : `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
   }
-  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'After some Mars mission landings', lock: 'Leave the Moon, then land a mission on Mars', what: 'Climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
+  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Mars missions marked “Cave today” on the mission list', lock: 'Leave the Moon, then look for “Cave today” on a Mars mission', what: 'Each day one or two Mars missions have a cave by the pad. Land it, then climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
