@@ -611,6 +611,13 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .betcard.lost { border: 1px solid #ff6b5e; background: #1a0e10; } .betcard.lost .h { color: #ff6b5e; }
 .betbtns { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; } .betbtns .btn { padding: 7px 12px; font-size: 12px; margin: 0; }
 .balance.streakline { color: #ffb547; }
+.savehead { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 8px; background: #0d1229; border: 1px solid #2a3458; }
+.savehead b { font: 800 15px var(--f-display); color: #fff; letter-spacing: .03em; }
+.savehead small { font: 10.5px var(--f-mono); color: #c9cfdc; } .savehead .savewhen { color: #ffb547; }
+.savefound { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 8px; border: 1px solid #58e0a0; border-radius: 10px; background: #0c1a14; }
+.savebox .limits.bad { color: #ff6b5e; }
+.bk-nudge { position: relative; text-align: left; background: #0d1224; border: 1px solid #7fd6ff; border-radius: 10px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; }
+.bk-nudge .mr-h { color: #7fd6ff; } .bk-nudge small { font: 10.5px/1.4 var(--f-mono); color: #c9cfdc; }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -7265,14 +7272,7 @@ details.act > .limits { margin: 0 0 8px; }
         </div>
       </section>
       <section class="sset"${sec('save')}>
-        <h2 class="sect">Save backup</h2>
-        <div class="savebox">
-          <p class="limits">Everything (hearts, dates, your ship, your wardrobe) is saved in this browser. iPhone Safari can clear that if you don’t visit for a while, so keep a backup somewhere safe, like your Notes app.</p>
-          <div class="btns"><button class="btn" id="saveCopy">Copy save code</button><button class="btn ghost" id="saveFile">Download save file</button></div>
-          <textarea id="saveIn" rows="3" spellcheck="false" autocomplete="off" placeholder="To restore, paste a save code here" aria-label="Save code"></textarea>
-          <div class="btns"><button class="btn ghost" id="saveLoad">Restore from code</button><label class="btn ghost" for="saveFileIn">Load a save file</label><input type="file" id="saveFileIn" accept=".txt,text/plain" hidden></div>
-          <p class="limits" id="saveMsg" aria-live="polite"></p>
-        </div>
+        ${saveSectionHtml()}
         <h2 class="sect">New game</h2>
         <div class="savebox">
           <p class="limits">Start over from the very beginning. Everything is wiped, so back up your save code first if you might want it back.</p>
@@ -7373,42 +7373,139 @@ details.act > .limits { margin: 0 0 8px; }
       wipeAll();
     });
   }
+  // ---- Save backup v2: compressed codes with a checksum, a summary of what you're saving or restoring, undo, and a weekly nudge ----
+  function saveData() {
+    const data = {};
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ds-')) data[k] = localStorage.getItem(k); } } catch (e) {}
+    return data;
+  }
+  function saveHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  const sbB64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const sbUnB64 = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
+  async function streamBytes(bytes, T) { const st = new Blob([bytes]).stream().pipeThrough(T); return new Uint8Array(await new Response(st).arrayBuffer()); }
+  // DSAVE2: gzip + base64url, with a checksum of the save data. Falls back to the older DSAVE1 where gzip isn't available.
+  async function saveCode2() {
+    const data = saveData(), body = JSON.stringify(data);
+    if (typeof CompressionStream !== 'function') return saveCode();
+    const json = JSON.stringify({ v: 2, at: Date.now(), h: saveHash(body), data });
+    return 'DSAVE2:' + sbB64(await streamBytes(new TextEncoder().encode(json), new CompressionStream('gzip')));
+  }
+  async function readSaveAny(text) {
+    const s = String(text || '').replace(/\s+/g, '');
+    if (s.startsWith('DSAVE1:')) return readSave(s);
+    if (!s.startsWith('DSAVE2:')) throw new Error('not a save');
+    if (typeof DecompressionStream !== 'function') throw new Error('old browser');
+    let o;
+    try { o = JSON.parse(new TextDecoder().decode(await streamBytes(sbUnB64(s.slice(7)), new DecompressionStream('gzip')))); } catch (e) { throw new Error('cut off'); }
+    if (!o || typeof o.data !== 'object') throw new Error('empty');
+    if (o.h && saveHash(JSON.stringify(o.data)) !== o.h) throw new Error('cut off');
+    return o;
+  }
+  // what a save holds, in a few words
+  function saveFacts(data) {
+    const d = data || {};
+    let name = 'Pilot'; try { name = JSON.parse(d['ds-license'] || '{}').name || d['ds-p1'] || 'Pilot'; } catch (e) {}
+    let ms = {}; try { ms = JSON.parse(d['ds-missions'] || '{}') || {}; } catch (e) {}
+    const story = MISSIONS.filter(m => ms[m.id] > 0).length;
+    return { name, day: +d['ds-shipDay'] || 1, story, credits: +d['ds-credits'] || 0, style: +d['ds-styleBank'] || 0 };
+  }
+  function saveFactsHtml(f, when) {
+    return `<div class="savehead"><b>${esc(f.name)}</b><small>Ship day ${f.day} · story ${f.story} of ${MISSIONS.length} · ${fmt(f.credits)} credits${f.style ? ` · ${fmt(f.style)} style` : ''}</small>${when ? `<small class="savewhen">${esc(when)}</small>` : ''}</div>`;
+  }
+  const backupAt = () => +store.get('ds-backupAt', '0');
+  function backupAgo() {
+    const t = backupAt(); if (!t) return 'Never backed up';
+    const days = Math.floor((Date.now() - t) / 864e5);
+    return `Last backed up ${days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}`;
+  }
+  const markBackup = () => store.set('ds-backupAt', String(Date.now()));
+  // the Morning Report reminds you once a week (from ship day 5, or when you've never backed up)
+  function backupNudgeHtml() {
+    if (shipDay < 5 || store.get('ds-bkNudge', '') === String(shipDay)) return '';
+    const t = backupAt(); if (t && Date.now() - t < 7 * 864e5) return '';
+    store.set('ds-bkNudge', String(shipDay));
+    return `<button class="bk-nudge" data-mr="backup"><span class="mr-go">BACK UP ›</span><span class="mr-h">Save backup</span><small>${esc(backupAgo())}. iPhone Safari can clear saves it hasn’t seen in a while. One tap copies a code you can keep in Notes.</small></button>`;
+  }
+  function saveSectionHtml() {
+    const f = saveFacts(saveData()), undo = !!store.get('dsbak-undo', '');
+    return `<h2 class="sect">Save backup</h2>
+        <div class="savebox">
+          ${saveFactsHtml(f, backupAgo())}
+          <p class="limits">Everything (hearts, dates, your ship, your wardrobe) lives in this browser. iPhone Safari can clear it if you don’t visit for a while, so keep a backup somewhere safe, like your Notes app.</p>
+          <div class="btns"><button class="btn" id="saveCopy">Copy save code</button><button class="btn ghost" id="saveFile">Download save file</button></div>
+          <p class="limits" id="saveMsg" aria-live="polite"></p>
+        </div>
+        <h2 class="sect">Restore a save</h2>
+        <div class="savebox">
+          <textarea id="saveIn" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste a save code here (it starts with DSAVE)" aria-label="Save code"></textarea>
+          <div class="btns"><button class="btn ghost" id="saveLoad">Check this code</button><label class="btn ghost" for="saveFileIn">Load a save file</label><input type="file" id="saveFileIn" accept=".txt,text/plain" hidden></div>
+          <div id="savePreview" aria-live="polite"></div>
+          ${undo ? '<div class="btns"><button class="btn ghost" id="saveUndo">Undo the last restore</button></div>' : ''}
+        </div>`;
+  }
   function wireSaveBackup() {
-    const msg = $('saveMsg'), box = $('saveIn'); let pending = null;
+    const msg = $('saveMsg'), box = $('saveIn'), prev = $('savePreview');
     const say = t => { if (msg) msg.textContent = t; };
-    $('saveCopy').addEventListener('click', () => {
-      const code = saveCode();
-      const fallback = () => { box.value = code; box.focus(); box.select(); say('Your save code is in the box. Copy it and keep it somewhere safe.'); };
-      try { navigator.clipboard.writeText(code).then(() => { sfx.coin(); say('Save code copied. Paste it into your Notes app (or anywhere safe).'); }, fallback); } catch (e) { fallback(); }
+    let code = null; const ready = saveCode2().then(c => { code = c; }).catch(() => { code = saveCode(); });
+    $('saveCopy').addEventListener('click', async () => {
+      if (!code) await ready;
+      const fallback = () => { box.value = code; box.focus(); box.select(); markBackup(); say(`Your save code is in the box below (${fmt(code.length)} characters). Copy all of it and keep it somewhere safe.`); };
+      try { navigator.clipboard.writeText(code).then(() => { sfx.coin(); markBackup(); say(`Save code copied (${fmt(code.length)} characters). Paste it into your Notes app, or anywhere safe.`); }, fallback); } catch (e) { fallback(); }
     });
-    $('saveFile').addEventListener('click', () => {
+    $('saveFile').addEventListener('click', async () => {
+      if (!code) await ready;
       try {
         const a = document.createElement('a'), d = new Date();
-        a.href = URL.createObjectURL(new Blob([saveCode()], { type: 'text/plain' }));
+        a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
         a.download = `descent-systems-save-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        say('Save file downloaded. If nothing appeared, use Copy save code instead.');
+        markBackup(); say('Save file downloaded. If nothing appeared, use Copy save code instead.');
       } catch (e) { say('This browser won’t download files here. Use Copy save code instead.'); }
     });
-    const tryRestore = text => {
-      let o; try { o = readSave(text); } catch (e) { pending = null; say('That doesn’t look like a Descent Systems save code. It should start with DSAVE1:'); return; }
-      if (pending !== text) { pending = text; say(`Found: ${saveSummary(o)}. This replaces your current progress. Tap restore again to confirm.`); return; }
+    const check = async text => {
+      prev.innerHTML = '';
+      let o;
+      try { o = await readSaveAny(text); } catch (e) {
+        prev.innerHTML = `<p class="limits bad">${e.message === 'cut off' ? 'This code looks cut off or changed. Copy the whole thing, from DSAVE to the very last character, and try again.' : e.message === 'old browser' ? 'This browser is too old to open the newer save codes. Try Safari 16.4 or later, or another browser.' : 'That doesn’t look like a Descent Systems save code. It should start with DSAVE.'}</p>`;
+        return;
+      }
+      const f = saveFacts(o.data);
+      prev.innerHTML = `<div class="savefound">${saveFactsHtml(f, `Saved ${new Date(o.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`)}
+        <p class="limits">Restoring replaces your current progress (${esc(saveFacts(saveData()).name)}, ship day ${saveFacts(saveData()).day}). You can undo it afterwards.</p>
+        <div class="btns"><button class="btn" id="saveDo">Restore this save</button><button class="btn ghost" id="saveNo">Cancel</button></div></div>`;
+      $('saveNo').addEventListener('click', () => { sfx.click(); prev.innerHTML = ''; });
+      $('saveDo').addEventListener('click', () => {
+        try {
+          localStorage.setItem('dsbak-undo', JSON.stringify(saveData()));
+          const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ds-')) kill.push(k); }
+          kill.forEach(k => localStorage.removeItem(k));
+          Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('ds-')) localStorage.setItem(k, v); });
+        } catch (e) { prev.innerHTML = '<p class="limits bad">Couldn’t write the save here. Is private browsing on?</p>'; return; }
+        prev.innerHTML = '<p class="limits">Restored! Reloading…</p>'; setTimeout(() => location.reload(), 600);
+      });
+    };
+    $('saveLoad').addEventListener('click', () => { sfx.click(); check(box.value); });
+    box.addEventListener('paste', () => setTimeout(() => { if (/DSAVE[12]:/.test(box.value)) check(box.value); }, 50));
+    $('saveFileIn').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const rd = new FileReader(); rd.onload = () => { box.value = String(rd.result || '').trim(); check(box.value); }; rd.readAsText(f);
+    });
+    const un = $('saveUndo');
+    if (un) un.addEventListener('click', () => {
+      let data; try { data = JSON.parse(localStorage.getItem('dsbak-undo') || 'null'); } catch (e) {}
+      if (!data) return;
       try {
         const kill = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ds-')) kill.push(k); }
         kill.forEach(k => localStorage.removeItem(k));
-        Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('ds-')) localStorage.setItem(k, v); });
-      } catch (e) { say('Couldn’t write the save here. Is private browsing on?'); return; }
-      say('Restored! Reloading…'); setTimeout(() => location.reload(), 600);
-    };
-    $('saveLoad').addEventListener('click', () => tryRestore(box.value));
-    let sureNew = false;
-    $('saveNew').addEventListener('click', () => {
-      if (!sureNew) { sureNew = true; box.value = saveCode(); $('saveNew').textContent = 'Tap again to wipe and start over'; say('Your current save code is in the box above, in case you want it back. Tap again to wipe everything and start a new game.'); return; }
-      wipeAll();
+        Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v));
+        localStorage.removeItem('dsbak-undo');
+      } catch (e) { return; }
+      un.textContent = 'Undone! Reloading…'; setTimeout(() => location.reload(), 600);
     });
-    $('saveFileIn').addEventListener('change', e => {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      const rd = new FileReader(); rd.onload = () => { box.value = String(rd.result || '').trim(); tryRestore(box.value); }; rd.readAsText(f);
+    let sureNew = false;
+    $('saveNew').addEventListener('click', async () => {
+      if (!sureNew) { sureNew = true; if (!code) await ready; box.value = code; $('saveNew').textContent = 'Tap again to wipe and start over'; say('Your current save code is in the restore box, in case you want it back. Tap again to wipe everything and start a new game.'); return; }
+      wipeAll();
     });
   }
 
@@ -22827,6 +22924,7 @@ details.act > .limits { margin: 0 0 8px; }
       ${y ? `<span class="mr-sec">Yesterday</span><div class="mr-stats">${yStats}</div>` : ''}
       <span class="mr-sec">Today</span>
       ${pcNewHtml()}
+      ${backupNudgeHtml()}
       ${apMorningHtml()}
       ${tiles.length ? `<div class="mr-grid">${tiles.join('')}</div>` : ''}
       ${quiet ? '<div class="mr-quiet"><b>ALL QUIET</b><span>No texts · no requests · no fires</span></div>' : ''}
@@ -22837,7 +22935,7 @@ details.act > .limits { margin: 0 0 8px; }
     const close = then => { sfx.click(); el.classList.remove('show'); setTimeout(() => el.remove(), reduceMotion ? 0 : 260); if (then) setTimeout(then, reduceMotion ? 0 : 280); };
     $('mrGo').addEventListener('click', () => close(() => { try { guidedMorning(); } catch (e) { console.error(e); } })); $('mrGo').focus({ preventScroll: true });
     const tx = $('mrTx'); if (tx) tx.addEventListener('click', () => close(() => openPhone()));
-    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'apex') { walkEnter = 'hall'; setMode('bridge'); setTimeout(() => openApexFile(), 450); return; } if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
+    el.querySelectorAll('[data-mr]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mr; close(() => { if (k === 'backup') { setTab = 'save'; setMode('settings'); return; } if (k === 'apex') { walkEnter = 'hall'; setMode('bridge'); setTimeout(() => openApexFile(), 450); return; } if (k === 'texts') openPhone(); else if (k === 'garden') { walkEnter = 'hall'; setMode('garden'); } else if (k === 'galley') { walkEnter = 'hall'; setMode('galley'); } }); }));
     el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
   if (!store.get('ds-daySnap', '')) setTimeout(() => { try { mrSnap(); } catch (e) {} }, 0);
