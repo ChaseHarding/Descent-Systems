@@ -721,6 +721,13 @@ canvas.cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rende
 .cv-up .btn { margin: 0; padding: 8px 10px; font-size: 11px; } .cv-up .btn:disabled { opacity: .5; } .cv-up .done { font: 800 10px var(--f-mono); color: #58e0a0; letter-spacing: .1em; } .cv-up.got { border-color: #58e0a0; }
 .cv-note { margin: 0; width: 100%; font: 10.5px var(--f-mono); color: #8a93ab; text-align: center; }
 .cv-lockr { z-index: 86; }
+.site-card { display: flex; flex-direction: column; gap: 8px; text-align: left; } .site-card .sub { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #c8ccd8; }
+.site-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; }
+.site-row .ic { display: flex; align-items: center; justify-content: center; } .site-row b { font: 800 13px var(--f-display); color: #fff; } .site-row small { display: block; font: 10.5px var(--f-mono); color: #8a93ab; }
+.site-row em { display: inline-block; margin-top: 3px; font: 700 10px var(--f-mono); font-style: normal; color: #c8a2ff; } .site-row .btn { margin: 0; padding: 8px 12px; font-size: 11px; } .site-row .dn { font: 800 10px var(--f-mono); color: #8a93ab; letter-spacing: .08em; } .site-row.off { opacity: .7; }
+.city-ic { width: 22px; height: 18px; background: linear-gradient(#331812, #331812) 0 6px / 6px 12px no-repeat, linear-gradient(#2a1410, #2a1410) 7px 0 / 7px 18px no-repeat, linear-gradient(#331812, #331812) 15px 8px / 7px 10px no-repeat; position: relative; }
+.city-ic::after { content: ''; position: absolute; left: 9px; top: 3px; width: 2px; height: 2px; background: #ffd27a; box-shadow: 0 4px 0 #7fd6ff, 8px 8px 0 #ffd27a, -7px 8px 0 #ffd27a; }
+.cv-offer.city { border-color: #7fd6ff; background: linear-gradient(135deg, rgba(127,214,255,.14), #0d1224 60%); } .cv-offer.city .h { color: #7fd6ff; }
 .cv-boss { position: absolute; left: 50%; transform: translateX(-50%); top: 46px; width: min(320px, calc(100% - 90px)); display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
 .cv-boss span { font: 900 10px var(--f-mono); letter-spacing: .2em; color: #ff8a7a; text-align: center; text-shadow: 0 1px 3px #000; }
 .cv-boss .bar { height: 9px; border-radius: 5px; background: rgba(42,12,8,.9); border: 1px solid #ff6a5a; overflow: hidden; } .cv-boss .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c8202a, #ff8a3a); transition: width .2s; }
@@ -4237,7 +4244,7 @@ details.act > .limits { margin: 0 0 8px; }
   const ALL = MISSIONS.concat(SIDES);
   const RING_R = 7;
   const sideStars = () => SIDES.reduce((n, d) => n + (missionStars[d.id] || 0), 0);
-  const missionLabel = i => i < MISSIONS.length ? `Mission ${i + 1}` : 'Side mission';
+  const missionLabel = i => i < MISSIONS.length ? `Mission ${i + 1}` : ALL[i] && ALL[i].site ? 'Fly down' : 'Side mission';
   const afterName = d => (ALL.find(m => m.id === d.after) || {}).name || (STORY_PLAN.find(p => p[0] === d.after) || [])[1];
 
   const KIND_LABEL = { land: 'Precision', canyon: 'Canyon', cargo: 'Cargo', rescue: 'Rescue', route: 'Survey route', hop: 'Pad hopping', sling: 'Sling load', trip: 'Round trip' };
@@ -7197,7 +7204,7 @@ details.act > .limits { margin: 0 0 8px; }
           ${r.extra ? `<p class="balance">+<span data-count="${r.extra}">${fmt(r.extra)}</span> bonus credits from landings and pickups</p>` : ''}
           ${mission.streakCr ? `<p class="balance streakline">+${fmt(mission.streakCr)} credits · landing streak ${streak.n} (+${streakPct()}%)</p>` : ''}
           ${betEndHtml(true)}
-          ${caveOfferHtml()}
+          ${caveOfferHtml()}${cityOfferHtml()}
           <div class="btns">
             ${EPILOGUES[d.id] ? '<button class="btn" id="epilogue">Epilogue</button>' : hasNext ? '<button class="btn" id="next">Next mission</button>' : ''}
             <button class="btn${hasNext || EPILOGUES[d.id] ? ' ghost' : ''}" id="go">Fly again</button>
@@ -11729,6 +11736,7 @@ details.act > .limits { margin: 0 0 8px; }
         ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button>' : ''}${kind === 'bridge' && pcOpen('cargo') ? `<button class="btn ghost" id="shipCargo">📦 Cargo board${pcNewTag('cargo')}</button>` : ''}
         ${kind === 'bridge' && pcOpen('apexfile') ? `<button class="btn ghost" id="shipApex">📌 The Apex file${pcNewTag('apexfile') || pcNewTag('debt')}</button>` : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
+        ${kind === 'bridge' && siteOpen('cave') ? `<button class="btn" id="shipFly">🛬 Fly down${caveFirstPending() ? ' <i class="pc-dot">NEW</i>' : ''}</button>` : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
       </div>
@@ -11736,6 +11744,7 @@ details.act > .limits { margin: 0 0 8px; }
     $('back').addEventListener('click', () => kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? (deck && deck.cut && giCutEnd(), sfx.click(), gpad = null, walkEnter = kind, setMode('gany')) : SHORE_KINDS.includes(kind) ? shoreLeave() : setMode('shipmenu'));
     { const gb = $('ganyBookBtn'); if (gb) gb.addEventListener('click', () => { sfx.click(); openGlowBook(); }); }
     { const sa = $('shipAshore'); if (sa) sa.addEventListener('click', () => { sfx.click(); openShore(mapShore(shipAt())); }); }
+    { const sf = $('shipFly'); if (sf) sf.addEventListener('click', () => { sfx.click(); openSitePicker(); }); }
     { const gm = $('ganyMapBtn'); if (gm) gm.addEventListener('click', () => { sfx.click(); openGanyMap(); }); }
     { const sm = $('shipMap'); if (sm) sm.addEventListener('click', () => { sfx.click(); mapSel = null; setMode('sysmap'); }); }
     { const rb = $('runBtn'); if (rb) rb.addEventListener('click', e => { e.stopPropagation(); runOn = !runOn; store.set('ds-run', runOn ? '1' : ''); sfx.click(); rb.classList.toggle('on', runOn); rb.setAttribute('aria-pressed', String(runOn)); rb.querySelector('span').textContent = runOn ? 'RUN' : 'WALK'; const cv2 = $('shipCv'); if (cv2) cv2.focus({ preventScroll: true }); }); }
@@ -14985,7 +14994,7 @@ details.act > .limits { margin: 0 0 8px; }
   function emergAfterMission(d) {
     store.set('ds-emergCount', String(emergCount() + 1));
     if (emergActive()) return;
-    if (d.race != null || d.smuggle || d.foodRun) return;   // race days and Sprocket's runs are never interrupted
+    if (d.race != null || d.smuggle || d.foodRun || d.site) return;   // race days and Sprocket's runs are never interrupted
     if (d.id === 'dead-air' && !evaDone('eva-hull')) { emergStart('hull', 'eva-hull', 'after'); return; }
     if (d.id === 'the-overdrive' && !evaDone('eva-cargo')) { emergStart('cargo', 'eva-cargo', 'after'); return; }
     if (!emergEligible() || emergCount() - +store.get('ds-emergLast', '-9') < 3) return;
@@ -14993,7 +15002,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   // heading out: a smaller chance it happens right as you try to launch
   function emergBeforeMission(d) {
-    if (d && (d.race != null || d.smuggle || d.foodRun)) return false;
+    if (d && (d.race != null || d.smuggle || d.foodRun || d.site)) return false;
     if (emergActive() || !emergEligible() || emergCount() - +store.get('ds-emergLast', '-9') < 3) return false;
     if (Math.random() >= 0.07) return false;
     const kind = emergPickKind();
@@ -15402,7 +15411,7 @@ details.act > .limits { margin: 0 0 8px; }
   const encSeen = () => { try { return JSON.parse(store.get('ds-encSeen', '{}')) || {}; } catch (e) { return {}; } };
   // on the way to a mission on another world, once the ship has left the Moon, about one time in three
   function encBefore(i) {
-    const d = MISSIONS[i] || ALL[i]; if (!d || !emergEligible()) return false;
+    const d = MISSIONS[i] || ALL[i]; if (!d || d.site || !emergEligible()) return false;
     const last = store.get('ds-lastWorld', '');
     if (!last || last === d.world) return false;
     if (emergCount() - +store.get('ds-encLast', '-9') < 2) return false;
@@ -24093,7 +24102,7 @@ details.act > .limits { margin: 0 0 8px; }
   const betSave = b => store.set('ds-bet', JSON.stringify(b));
   // a bet is offered on the brief of an ordinary mission, at most once a ship day
   function betOffer(d) {
-    if (!d || d.foodRun || d.race != null || tut) return null;
+    if (!d || d.foodRun || d.site || d.race != null || tut) return null;
     let b = betToday();
     if (b && b.day === shipDay) return b.mid === d.id && !b.done ? b : null;
     if (lvHash('bet' + shipDay + d.id) > 0.4) return null;
@@ -24221,13 +24230,14 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 199;
+  const BUILD = 200;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
     { v: 196, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Cave gear', s: 'Upgrade your air tank and suit, build Gus’s rivet gun, and rope straight down to floor 5 once you’ve been there.' },
     { v: 197, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Gus’s cave scanner', s: 'Caves now show up in the landscape as you fly in. Today’s caves are in the Morning Report and on the new hangar wall screen.' },
     { v: 199, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'The Mars cave goes down to floor 20', s: 'Bigger floors, lava, air canisters, ropes to floors 5, 10 and 15, new finds and gear. And something huge at the bottom.' },
+    { v: 200, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Fly down', s: 'From the bridge: fly down to Tharsis Ridge for the cave (one trip a day), or to Juno’s dock in Mars City.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24354,12 +24364,50 @@ details.act > .limits { margin: 0 0 8px; }
       deep: { f1: '#2e100c', f2: '#36110b', fd: '#5a1e12', fs: '#1c0805', wt: '#5e2416', wf: '#33100a', wl: '#c0502a', ws: '#1a0604' },
       pal: { f1: '#4a2016', f2: '#521f15', fd: '#6e2c1c', fs: '#2c100b', wt: '#7a3826', wf: '#4a1c12', wl: '#a04a30', ws: '#2a0e09', dark: [10, 3, 2], lamp: [255, 190, 120], mote: '#ffcf9a' } }
   };
+  // ---- landing sites: short flights down to fixed places on Mars ----
+  const SITE_DEFS = {
+    cave: { id: 'site-cave', name: 'Tharsis Ridge', site: 'cave', side: true, giver: 'G', world: 'mars', kind: 'land', label: 'Cave run', noSurprise: true,
+      fuel: 260, credits: 0, stars: { fuel: 0, time: 999 }, spawn: { x: 34, y: 104, vx: 0 },
+      ground: [[0, 22], [26, 26], [52, 42], [78, 56], [96, 60], [112, 60], [126, 50], [146, 38], [168, 30], [186, 30], [206, 44], [240, 28]],
+      pads: [{ id: 'RIDGE', x1: 96, x2: 112, y: 60 }],
+      legs: [{ name: 'Land on RIDGE, by the cave mouth', goals: [{ type: 'land', pad: 'RIDGE' }] }],
+      brief: 'Gus’s cave on Tharsis Ridge. Land on RIDGE next to the cave mouth, then climb down. The cave settles overnight: one trip down a day.', pitch: '' },
+    city: { id: 'site-city', name: 'Mars City', site: 'city', side: true, giver: 'J', world: 'mars', kind: 'land', label: 'Fly down', noSurprise: true,
+      fuel: 240, credits: 0, stars: { fuel: 0, time: 999 }, spawn: { x: 30, y: 104, vx: 0 },
+      ground: [[0, 30], [40, 32], [70, 30], [104, 30], [128, 30], [150, 31], [190, 30], [240, 32]],
+      pads: [{ id: 'DOCK', x1: 104, x2: 128, y: 30 }],
+      legs: [{ name: 'Land on Juno’s pad, DOCK', goals: [{ type: 'land', pad: 'DOCK' }] }],
+      brief: 'Juno’s dock in Mars City. Land on DOCK and step out into the city: Main Street, the diner, the Rust Market.', pitch: '' }
+  };
+  ALL.push(SITE_DEFS.cave, SITE_DEFS.city);
+  const SITE_IDX = { cave: ALL.length - 2, city: ALL.length - 1 };
+  const siteOpen = k => k === 'cave' ? !inBase() : k === 'city' ? marsOk() : false;
+  function siteGo(k) { if (!siteOpen(k)) return; const p = $('sitePick'); if (p) p.hidden = true; openMission(SITE_IDX[k]); }
+  function openSitePicker() {
+    let el = $('sitePick'); if (!el) { el = document.createElement('div'); el.id = 'sitePick'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fly down'); document.body.appendChild(el); }
+    const used = caveUsed().includes('site-cave'), first = caveFirstPending(), hint = CAVE_HINTS[caveHint('site-cave')];
+    const row = (k, ico, name, sub, tag, ok, btn) => `<div class="site-row${ok ? '' : ' off'}"><span class="ic">${ico}</span><div><b>${name}</b><small>${sub}</small>${tag ? `<em>${tag}</em>` : ''}</div>${ok ? `<button class="btn" data-site="${k}">${btn}</button>` : `<span class="dn">${btn}</span>`}</div>`;
+    el.innerHTML = `<div class="qnew-card site-card"><span class="eyebrow">Bridge · Mars</span><b>Fly down</b>
+      <p class="sub">Short landings to places on Mars. Pick one, take the controls.</p>
+      ${row('cave', caveIco('lamp', 'ci big'), 'Tharsis Ridge · the cave', first ? 'Gus has something to show you down there.' : used ? 'The cave settles overnight. Back tomorrow.' : 'Land by the cave mouth and climb down.', first ? 'NEW' : used ? '' : `Scanner: ${esc(hint)}`, siteOpen('cave') && !used, used ? 'TOMORROW' : 'Fly down')}
+      ${row('city', '<span class="city-ic"></span>', 'Mars City · Juno’s dock', marsOk() ? 'Main Street, the diner, the Rust Market.' : 'Juno hasn’t given you a docking slot yet.', '', siteOpen('city'), marsOk() ? 'Fly down' : 'LOCKED')}
+      <div class="btns"><button class="btn ghost" id="siteNo">Not now</button></div></div>`;
+    el.hidden = false; paintFaces(el);
+    el.querySelectorAll('[data-site]').forEach(b => b.addEventListener('click', () => { sfx.click(); siteGo(b.dataset.site); }));
+    $('siteNo').addEventListener('click', () => { sfx.click(); el.hidden = true; });
+    setTimeout(() => { const b = el.querySelector('[data-site]') || $('siteNo'); if (b) b.focus({ preventScroll: true }); }, 50);
+  }
+  function cityOfferHtml() {
+    const d = mission && mission.def; if (!d || d.site !== 'city' || !marsOk()) return '';
+    return `<div class="cv-offer city"><span class="h">Mars City</span><b>Juno waves you in</b><p>“Nice landing. Welcome to Mars City. Mind the drones, they bite. Not literally. Mostly.”</p><div class="btns"><button class="btn" id="cityGo">Step out into the city</button></div></div>`;
+  }
   // ---- the offer on the mission result ----
   // each day, one or two open Mars missions have a cave near the pad; they're marked on the mission list
   const caveUsed = () => { const v = store.get('ds-caveUsed', ''), [day, ids] = v.split('|'); return +day === shipDay ? (ids || '').split(',').filter(Boolean) : []; };
   const caveUse = id => { const u = caveUsed(); if (!u.includes(id)) u.push(id); store.set('ds-caveUsed', shipDay + '|' + u.join(',')); };
   function caveSites(day = shipDay) {
     if (inBase() || !ALL || !ALL.length) return [];
+    return ['site-cave'];
     const pool = ALL.map((d, i) => i).filter(i => { const d = ALL[i]; return !!CAVE_WORLDS[d.world] && d.race == null && !d.smuggle && !d.foodRun && missionOpen(i) && !(i < MISSIONS.length && restLocked(i)); });
     // a fixed shuffled order of the open Mars missions, walked through a day at a time, so each gets its turn
     const key = i => { let h = (lvHash('cave-order:' + ALL[i].id) * 4294967296) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
@@ -24374,7 +24422,7 @@ details.act > .limits { margin: 0 0 8px; }
   function caveStripHtml() {
     const ids = caveSites(); if (!ids.length) return '';
     const used = caveUsed();
-    return `<div class="mcaves"><span class="h">Caves today</span>${ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i]; return `<button class="mcavego${used.includes(id) ? ' used' : ''}" data-i="${i}"><b>${esc(d.name)}</b><small>${used.includes(id) ? 'explored' : CAVE_WORLDS[d.world].where}</small></button>`; }).join('')}<button class="mcavego gear" id="mcGear"><b>Cave gear</b></button></div>`;
+    return `<div class="mcaves"><span class="h">Fly down</span>${ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i]; return `<button class="mcavego${used.includes(id) ? ' used' : ''}" data-i="${i}"><b>${esc(d.name)}</b><small>${used.includes(id) ? 'back tomorrow' : 'cave'}</small></button>`; }).join('')}${marsOk() ? `<button class="mcavego" data-i="${SITE_IDX.city}"><b>Mars City</b><small>city</small></button>` : ''}<button class="mcavego gear" id="mcGear"><b>Cave gear</b></button></div>`;
   }
   // Gus's scanner reads something about each cave; it changes what's down there
   const CAVE_HINTS = { amethyst: 'Strong amethyst reading', iron: 'Lots of iron on the scope', crowd: 'Something big moving down there', nest: 'Faint clicking: could be a nest' };
@@ -24382,8 +24430,8 @@ details.act > .limits { margin: 0 0 8px; }
   // the very first cave: Gus shows you one on your first Mars landing after Liftoff
   const caveFirstPending = () => !+store.get('ds-caveRuns', '0') && !store.get('ds-caveIntro', '');
   function caveHere(d) {
-    if (!d || d.foodRun || d.race != null || d.smuggle || tut || inBase() || !CAVE_WORLDS[d.world]) return false;
-    return caveFirstPending() || (caveSites().includes(d.id) && !caveUsed().includes(d.id));
+    if (!d || d.site !== 'cave' || tut || inBase()) return false;
+    return caveFirstPending() || !caveUsed().includes(d.id);
   }
   function caveOfferable() {
     const d = mission && mission.def;
@@ -24392,6 +24440,7 @@ details.act > .limits { margin: 0 0 8px; }
     return caveHere(d);
   }
   function caveOfferHtml() {
+    if (mission && mission.def && mission.def.site === 'cave' && !caveOfferable() && !mission.caveDone) return `<div class="cv-offer"><span class="h">${caveIco('lamp')} Tharsis Ridge</span><b>The cave is settling</b><p>Gus: “Rocks shift down there after every trip. Give it a night and it’ll be a whole new cave. Promise.”</p></div>`;
     if (!caveOfferable()) return '';
     const W = CAVE_WORLDS[mission.def.world];
     return `<div class="cv-offer"><span class="h">${caveIco('lamp')} Something past the pad</span><b>A cave mouth in the ridge</b>
@@ -24432,6 +24481,7 @@ details.act > .limits { margin: 0 0 8px; }
     for (let k = 0; k < 5; k++) P(76 + k * 8, 106 + (k % 2), 2, 1, '#3a140c');
   }
   function caveWire(card) {
+    { const cg = $('cityGo'); if (cg) cg.addEventListener('click', () => { sfx.click(); openShore('mars'); }); }
     if (caveFirstPending() && $('caveGo')) setTimeout(caveFirstScene, 700);
     const go = $('caveGo'), no = $('caveNo');
     if (go) go.addEventListener('click', () => { sfx.click(); caveUse(mission.def.id); caveStart(mission.def.world); });
@@ -25074,6 +25124,7 @@ details.act > .limits { margin: 0 0 8px; }
     return mission.caveMouth;
   }
   function caveMouthDraw(time) {
+    if (mission && mission.def && mission.def.site === 'city') { citySkyline(time); return; }
     const cm = caveMouthAt(); if (!cm) return;
     const wx = cm.x, top = surfaceAt(wx), X = sx(wx), s = scale, H = 7.5 * s, Wd = 6.4 * s, Y = sy(top) + H * 0.95;
     ctx.save();
@@ -25095,19 +25146,35 @@ details.act > .limits { margin: 0 0 8px; }
     ctx.fillStyle = '#ffb547'; ctx.fillText('CAVE', tx0, ty);
     ctx.restore();
   }
+  function citySkyline(time) {
+    const s = scale, base = surfaceAt(60);
+    ctx.save();
+    const B = [[8, 18, 9], [20, 30, 8], [30, 14, 12], [46, 40, 10], [60, 22, 14], [140, 34, 10], [154, 20, 16], [174, 46, 9], [186, 26, 12], [202, 16, 10], [214, 36, 12], [228, 24, 10]];
+    B.forEach(([x0, h, w], k) => { const X = sx(x0), Y = sy(base + h), Wd = w * s, Hd = h * s;
+      ctx.fillStyle = k % 2 ? '#2a1410' : '#331812'; ctx.fillRect(X, Y, Wd, Hd);
+      ctx.fillStyle = '#4a2418'; ctx.fillRect(X, Y, Wd, Math.max(1, s * 0.6));
+      for (let wy = 2; wy < h - 2; wy += 3) for (let wx = 1.5; wx < w - 1; wx += 3) { const on = Math.sin(k * 13 + wx * 7 + wy * 3 + Math.floor(time / 2400)) > 0.1; if (on) { ctx.fillStyle = (k + wy) % 3 ? 'rgba(255,200,120,.75)' : 'rgba(127,214,255,.7)'; ctx.fillRect(X + wx * s, Y + wy * s, Math.max(1, s), Math.max(1, s * 0.8)); } }
+    });
+    // the dock tower and a couple of drones
+    const tx = sx(132), ty = sy(base + 22); ctx.fillStyle = '#5a6070'; ctx.fillRect(tx, ty, 2 * s, 22 * s); ctx.fillStyle = Math.floor(time / 500) % 2 ? '#ff4a3a' : '#5a1a10'; ctx.fillRect(tx - s * 0.5, ty - s, 3 * s, 1.2 * s);
+    for (let k = 0; k < 3; k++) { const dx = sx(70 + k * 50 + Math.sin(time / 1500 + k) * 10), dy = sy(base + 50 + k * 6 + Math.sin(time / 700 + k) * 2); ctx.fillStyle = '#c8ccd8'; ctx.fillRect(dx, dy, 2 * s, 0.8 * s); ctx.fillStyle = Math.floor(time / 300 + k) % 2 ? '#58e0a0' : '#2a6a4a'; ctx.fillRect(dx + 0.7 * s, dy + 0.8 * s, 0.6 * s, 0.6 * s); }
+    ctx.restore();
+  }
   function caveOnLaunch(d) {
-    if (!mission || !caveHere(d)) return;
+    if (!mission || !d || !d.site) return;
+    if (d.site === 'city') { setTimeout(() => { if (mission && mode === 'flying') radio('J', 'Juno here. You’re cleared for DOCK. Nice and easy, the drones are watching.', 3600, true); }, 2600); return; }
     mission.caveMouth = { x: null };
+    if (!caveHere(d)) { setTimeout(() => { if (mission && mode === 'flying') radio('G', 'Cave’s still settling from this morning. We can look, but no climbing till tomorrow.', 3600); }, 2600); return; }
     const first = caveFirstPending();
-    setTimeout(() => { if (mission && mission.caveMouth && mode === 'flying') radio('G', first ? 'Huh. My scanner’s pinging something by the pad. Land clean and I’ll show you.' : 'I’m picking up a cave by the pad! Land clean and we’ll take a look.', 4200); }, 3200);
+    setTimeout(() => { if (mission && mission.caveMouth && mode === 'flying') radio('G', first ? 'There it is, see the glow on the ridge? Land clean on RIDGE and I’ll show you something.' : 'Cave’s on the ridge, right by the pad. Land clean and climb down.', 4200); }, 3200);
   }
   // ---- Gus's scanner in the Morning Report ----
   function caveMorningHtml() {
     if (inBase()) return '';
-    if (caveFirstPending()) return `<div class="mr-cave"><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>My scanner keeps pinging the Mars ridges. Land any Mars mission and I’ll show you what I found. Bring a wrench. I mean I’ll bring the wrench.</p></div></div>`;
+    if (caveFirstPending()) return `<div class="mr-cave"><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>My scanner found something on Tharsis Ridge. Fly down from the bridge and I’ll show you. Bring a wrench. I mean I’ll bring the wrench.</p></div></div>`;
     const ids = caveSites(); if (!ids.length) return '';
-    const used = caveUsed(), rows = ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="mr-cvrow${u ? ' used' : ''}"><i></i><div><b>${esc(d.name)}</b><small>${esc(CAVE_WORLDS[d.world].where)} · ${u ? 'explored today' : esc(CAVE_HINTS[caveHint(id)])}</small></div>${u ? '<span class="dn">DONE</span>' : `<button class="mr-cvgo" data-mr="cavego:${i}">FLY THERE ›</button>`}</div>`; }).join('');
-    const top = caveHint(ids[0]), line = { amethyst: 'One of today’s caves smells like amethyst. Don’t ask how I know what amethyst smells like.', iron: 'Heavy iron readings today. Bring me some. I have plans. Big, loud plans.', crowd: 'Something big is moving in one of today’s caves. I’m not saying don’t go. I’m saying go carefully.', nest: 'I can hear clicking on the scanner. Could be a nest. Could be my headphones. Probably a nest.' }[top];
+    const used = caveUsed(), rows = ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="mr-cvrow${u ? ' used' : ''}"><i></i><div><b>${esc(d.name)}</b><small>${u ? 'settling overnight' : 'Today’s reading: ' + esc(CAVE_HINTS[caveHint(id)])}</small></div>${u ? '<span class="dn">TOMORROW</span>' : `<button class="mr-cvgo" data-mr="cavego:${i}">FLY DOWN ›</button>`}</div>`; }).join('');
+    const top = caveHint(ids[0]), line = used.includes(ids[0]) ? 'The ridge cave’s settling after yesterday. Er, today. New reading in the morning.' : { amethyst: 'The ridge cave smells like amethyst today. Don’t ask how I know what amethyst smells like.', iron: 'Heavy iron readings on the ridge today. Bring me some. I have plans. Big, loud plans.', crowd: 'Something big is moving in the ridge cave today. I’m not saying don’t go. I’m saying go carefully.', nest: 'I can hear clicking on the scanner. Could be a nest. Could be my headphones. Probably a nest.' }[top];
     return `<div class="mr-cave"><button class="mr-go" data-mr="cavegear">CAVE GEAR ›</button><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>${esc(line)}</p></div>${rows}</div>`;
   }
   function caveMrGo(k) {
@@ -25121,10 +25188,10 @@ details.act > .limits { margin: 0 0 8px; }
     P(X - 1, Y - 1, Wd + 2, Hd + 2, '#2a3048'); P(X, Y, Wd, Hd, '#3a4462'); P(X + 2, Y + 2, Wd - 4, Hd - 7, '#070b18');
     c.fillStyle = '#4a1c12'; c.beginPath(); c.moveTo(X + 2, Y + Hd - 5); c.lineTo(X + 8, Y + 10); c.lineTo(X + 13, Y + 12); c.lineTo(X + 19, Y + 7); c.lineTo(X + 26, Y + 11); c.lineTo(X + Wd - 2, Y + 8); c.lineTo(X + Wd - 2, Y + Hd - 5); c.fill();
     const sites = caveSites(), pulse = (t / 900) % 1;
-    [[X + 13, Y + 11], [X + 26, Y + 10]].slice(0, Math.max(1, sites.length)).forEach(([px, py]) => { P(px - 1, py - 1, 2, 2, '#ffb547'); c.strokeStyle = `rgba(255,181,71,${0.9 - pulse * 0.8})`; c.lineWidth = 0.5; c.beginPath(); c.arc(px, py, 2 + pulse * 4, 0, 6.283); c.stroke(); });
+    [[X + 19, Y + 8]].forEach(([px, py]) => { P(px - 1, py - 1, 2, 2, '#ffb547'); c.strokeStyle = `rgba(255,181,71,${0.9 - pulse * 0.8})`; c.lineWidth = 0.5; c.beginPath(); c.arc(px, py, 2 + pulse * 4, 0, 6.283); c.stroke(); });
     P(X + Wd - 5, Y + Hd - 4, 2, 2, '#58e0a0'); P(X + 3, Y + Hd - 4, 14, 1, '#ffb547');
     c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(X + Wd / 2, Y + Hd / 2, 0, X + Wd / 2, Y + Hd / 2, 28); g.addColorStop(0, 'rgba(255,170,80,.22)'); g.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = g; c.beginPath(); c.arc(X + Wd / 2, Y + Hd / 2, 28, 0, 6.283); c.fill(); c.restore();
-    if (sites.length && +store.get('ds-scanSeen', '0') !== shipDay) { const b = Math.floor(t / 400) % 2; P(X + Wd / 2 - 1, Y - 9 - b, 2, 5, '#ffb547'); P(X + Wd / 2 - 1, Y - 3 - b, 2, 1, '#ffb547'); }
+    if (sites.length && !caveUsed().includes('site-cave') && +store.get('ds-scanSeen', '0') !== shipDay) { const b = Math.floor(t / 400) % 2; P(X + Wd / 2 - 1, Y - 9 - b, 2, 5, '#ffb547'); P(X + Wd / 2 - 1, Y - 3 - b, 2, 1, '#ffb547'); }
     if (!store.get('ds-scanIntro', '')) { store.set('ds-scanIntro', '1'); setTimeout(() => { try { garSay('G', 'See the new screen on the wall? Cave scanner! It shows where today’s caves are. Walk up to it.'); } catch (e) {} }, 300); }
   }
   // ---- floor surprises: a treasure pocket, a crab nest, or a crumbling ceiling ----
@@ -25239,12 +25306,12 @@ details.act > .limits { margin: 0 0 8px; }
     const recs = [['Deepest floor', +store.get('ds-caveDeep', '0') || '–'], ['Trips down', +store.get('ds-caveRuns', '0')], ['Cracked', +store.get('ds-caveKills', '0')], ['Best haul', best ? fmt(best) : '–']];
     const sites = caveSites(), used = caveUsed(), tomorrow = caveSites(shipDay + 1).length;
     const tabs = [['scanner', 'Scanner'], ['gear', 'Gear'], ['records', 'Records']];
-    const gusLine = caveTab === 'scanner' ? (caveFirstPending() ? 'Land any Mars mission and I’ll show you your first cave. I’ve been practising my tour-guide voice.' : sites.length ? 'Each ping’s a cave by a landing pad. Fly the mission, land clean, and climb down.' : 'Nothing pinging right now. The scanner only reaches Mars from here.')
+    const gusLine = caveTab === 'scanner' ? (caveFirstPending() ? 'Fly down to Tharsis Ridge and I’ll show you your first cave. I’ve been practising my tour-guide voice.' : sites.length ? 'That’s the ridge cave. The reading changes every morning, and so does what’s down there.' : 'Nothing pinging right now. The scanner only reaches Mars from here.')
       : caveTab === 'records' ? 'I keep a chart of your best runs on the fridge. Next to my chart of my best sandwiches.'
       : (rv === 'own' ? 'Rivet gun’s yours. Point it away from your face. That’s the whole manual.' : rv ? 'Working on it! It’ll be ready in the morning. Don’t look in the workshop. There was a small fire.' : have('shell') ? 'You got a shell! Bring me forty iron and three amethyst and I’ll build the gun overnight.' : 'Bigger tank, thicker suit, or save up for the rivet gun. I need a plated-crab shell for that one: floor four or deeper.');
     const scanner = `<canvas id="cvScan" class="cv-scan" width="256" height="112"></canvas>
-      <div class="cv-haul">${sites.length ? sites.map((id, k) => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="cv-up${u ? ' got' : ''}"><span>${caveIco('lamp', 'ci big')}</span><div><b>${esc(d.name)}</b><small>${esc(CAVE_WORLDS[d.world].where)} · ping ${'AB'[k]}</small><div class="costs"><span class="cost hint">${u ? 'Explored today' : esc(CAVE_HINTS[caveHint(id)])}</span></div></div>${u ? '<span class="done">DONE</span>' : `<button class="btn" data-fly="${i}">Fly there</button>`}</div>`; }).join('') : '<p class="cv-note">No pings today.</p>'}</div>
-      <div class="cv-stash"><span class="lab">TOMORROW</span><span>${tomorrow} new ping${tomorrow === 1 ? '' : 's'}</span><span>Deepest: ${+store.get('ds-caveDeep', '0') ? 'floor ' + store.get('ds-caveDeep', '0') : '–'}</span></div>`;
+      <div class="cv-haul">${sites.length ? sites.map((id, k) => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="cv-up${u ? ' got' : ''}"><span>${caveIco('lamp', 'ci big')}</span><div><b>${esc(d.name)}</b><small>Mars · the ridge cave</small><div class="costs"><span class="cost hint">${u ? 'Settling overnight · back tomorrow' : 'Today: ' + esc(CAVE_HINTS[caveHint(id)])}</span></div></div>${u ? '<span class="done">TOMORROW</span>' : `<button class="btn" data-fly="${i}">Fly down</button>`}</div>`; }).join('') : '<p class="cv-note">No pings today.</p>'}</div>
+      <div class="cv-stash"><span class="lab">TOMORROW</span><span>A new reading</span><span>Deepest: ${+store.get('ds-caveDeep', '0') ? 'floor ' + store.get('ds-caveDeep', '0') : '–'}</span></div>`;
     const gear = `<div class="cv-stash"><span class="lab">IN THE HOLD</span>${['iron', 'amethyst', 'copper', 'shell', 'glow', 'meat', 'tag'].filter(k => k === 'iron' || k === 'amethyst' || have(k)).map(k => `<span>${caveIco(k)}${have(k)}</span>`).join('')}${garden.basket.opal ? `<span>${caveIco('opal')}${garden.basket.opal}</span>` : ''}</div>
       <span class="cv-sub">Suit</span><div class="cv-haul">${rows}${gunRow}${rows2}</div>
       <span class="cv-sub">For your Pad</span><div class="cv-haul">${decor}</div>
@@ -25277,9 +25344,9 @@ details.act > .limits { margin: 0 0 8px; }
     x.fillStyle = '#3a1610'; x.beginPath(); x.moveTo(0, 112); ridge.forEach(([a, b]) => x.lineTo(a, b)); x.lineTo(256, 112); x.fill();
     x.strokeStyle = '#d26a3a'; x.lineWidth = 1.5; x.beginPath(); ridge.forEach(([a, b], k) => k ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke();
     const used = caveUsed();
-    sites.forEach((id, k) => { const [px, py] = [[80, 50], [176, 40]][k] || [128, 44], d = ALL.find(m => m.id === id), u = used.includes(id);
+    sites.forEach((id, k) => { const [px, py] = [[128, 42]][k] || [128, 42], d = ALL.find(m => m.id === id), u = used.includes(id);
       for (let r0 = 4; r0 <= 16; r0 += 6) { x.strokeStyle = `rgba(255,181,71,${u ? 0.25 : 0.9 - r0 / 20})`; x.beginPath(); x.arc(px, py, r0, 0, 6.283); x.stroke(); }
-      P(px - 2, py - 2, 4, 4, u ? '#8a93ab' : '#ffb547'); x.font = 'bold 8px monospace'; x.textAlign = 'center'; const lab = ('ABC'[k] + ' · ' + d.name).toUpperCase().slice(0, 22), w = x.measureText(lab).width + 8, lx = Math.max(w / 2 + 2, Math.min(254 - w / 2, px));
+      P(px - 2, py - 2, 4, 4, u ? '#8a93ab' : '#ffb547'); x.font = 'bold 8px monospace'; x.textAlign = 'center'; const lab = d.name.toUpperCase().slice(0, 22), w = x.measureText(lab).width + 8, lx = Math.max(w / 2 + 2, Math.min(254 - w / 2, px));
       P(lx - w / 2, py - 30, w, 12, 'rgba(5,7,15,.85)'); x.fillStyle = u ? '#8a93ab' : '#ffb547'; x.fillText(lab, lx, py - 21); });
     x.font = 'bold 7px monospace'; x.textAlign = 'left'; x.fillStyle = '#7fd6ff'; x.fillText(`MARS · DAY ${shipDay}${sites.length ? '' : ' · NO PINGS'}`, 6, 108);
   }
@@ -25534,7 +25601,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (it.bag) { if (!(garden.basket[id] > 0)) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; saveGarden(); } else { if (!(caveInv[id] > 0)) return; caveInv[id]--; caveInvSave(); }
       credits += p; saveCosmetics(); sfx.coin(); openFoodStall({ amethyst: `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.`, copper: `Bev bites it. “Copper. Real copper.” +${p} cr.`, meat: `Bev sniffs it. “Rust crab? Bao’s gonna be jealous.” +${p} cr.`, opal: `Bev goes very quiet. “Where did you GET this?” +${p} cr.` }[id] || `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
   }
-  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Gus’s scanner: Morning Report, hangar wall screen, or “Cave today” on Mars missions', lock: 'Leave the Moon, then look for “Cave today” on a Mars mission', what: 'Each day one or two Mars missions have a cave by the pad. Land it, then climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
+  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Bridge → Fly down → Tharsis Ridge (also from the Morning Report and the hangar wall screen)', lock: 'Leave the Moon, then fly down to Tharsis Ridge from the bridge', what: 'Fly down to Tharsis Ridge, land by the cave mouth, and climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
