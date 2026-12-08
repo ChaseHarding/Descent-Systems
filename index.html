@@ -1437,6 +1437,19 @@ body:has(.pz) .objective, body:has(.pz) .toast { visibility: hidden; }
 .sleepfade span { font-family: var(--f-mono); font-size: 13px; color: var(--regolith-dim); }
 .sleepfade .zz { font-family: var(--f-mono); font-size: 18px; letter-spacing: 0.4em; color: #8a93ab; animation: zz 1.6s ease-in-out infinite; }
 .sleepfade.still { animation: none; opacity: 1; }
+.cover { position: fixed; inset: 0; z-index: 90; background: #02030a; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: calc(44px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); box-sizing: border-box; transition: opacity .6s ease; overflow: hidden; }
+.cover.out { opacity: 0; pointer-events: none; }
+.cover-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: -2; }
+.cover::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 34%; background: linear-gradient(rgba(2,3,10,.85), transparent); z-index: -1; }
+.cover::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(transparent, rgba(2,3,10,.9) 60%); z-index: -1; }
+.cover-top { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cover-eye { font: 500 11px var(--f-mono); letter-spacing: .28em; text-transform: uppercase; color: #a8b0c4; }
+.cover-title { margin: 0; font: 700 clamp(46px, 14vw, 104px)/.9 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--flame, #ff9a3d); text-shadow: 0 4px 0 #6a2808, 0 0 34px rgba(255,150,60,.35); text-wrap: balance; }
+.cover-bot { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(340px, 100%); }
+.cover-go { width: 100%; margin: 0; font-size: 18px; padding: 16px 20px; letter-spacing: .12em; }
+.cover-meta { font: 12px/1.5 var(--f-mono); color: #a8b0c4; } .cover-alert { font: 12px var(--f-mono); color: #ff6b5e; }
+@media (min-aspect-ratio: 1/1) { .cover-title br { display: none; } .cover-title { font-size: clamp(40px, 7.4vw, 104px); } }
+@media (prefers-reduced-motion: reduce) { .cover { transition: none; } }
 .sleepfade.shot { justify-content: flex-end; padding: 0 20px calc(56px + env(safe-area-inset-bottom, 0px)); pointer-events: auto; cursor: pointer; text-align: center; }
 .sleepfade.shot .shotcv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: -1; }
 .sleepfade.shot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(transparent, rgba(2,3,10,.92) 55%); z-index: -1; pointer-events: none; }
@@ -24238,7 +24251,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 203;
+  const BUILD = 204;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24249,6 +24262,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 201, who: 'F', tag: 'NEW', sec: 'ship', t: 'Bigger rooms, real windows', s: 'Ship rooms fill more of the screen, and the bridge, hangar and dome windows show the world the ship is actually orbiting.' },
     { v: 202, who: 'G', tag: 'NEW', sec: 'ship', t: 'See the ship from outside', s: 'Going to sleep, waking up and setting a course now show the Second Wind out in space. She also got a fresh look everywhere: the map, the story scenes and the docking jobs. Tap to skip.' },
     { v: 203, who: 'G', tag: 'FIX', sec: 'cave', t: 'Sharper cave pop-ups, a proper first cave', s: 'Words like +3 IRON and DAZED are crisp and readable now. And the first trip into a cave starts with Gus and Dottie explaining why a landing company is suddenly spelunking. Gus also hands over his good wrench.' },
+    { v: 204, who: 'F', tag: 'NEW', sec: 'ship', t: 'A proper cover', s: 'The game now opens on the Second Wind cruising between worlds. Tap Continue and you wake up in your Pad.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24536,6 +24550,61 @@ details.act > .limits { margin: 0 0 8px; }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+  // ==== The cover: the Second Wind cruising between worlds, the title, and one button into the game ====
+  const COVER_ROUTE = ['earth', 'mars', 'jupiter', 'moon', 'saturn', 'europa', 'venus', 'titan'];
+  function coverDraw(c, W, H, t) {
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = '#02030a'; c.fillRect(0, 0, W, H);
+    // a soft nebula wash so the top of the screen isn't flat black
+    const g = c.createRadialGradient(W * 0.75, H * 0.12, 0, W * 0.75, H * 0.12, Math.max(W, H) * 0.7);
+    g.addColorStop(0, 'rgba(90,60,140,.22)'); g.addColorStop(0.5, 'rgba(40,40,90,.10)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    shotStars(c, W, H, t, reduceMotion ? 0 : 1.6, 1);
+    // worlds drift past underneath: each takes two legs to cross, so two are always in view
+    const LEG = 9000, k = reduceMotion ? 0.55 : t / LEG, wide = W > H;
+    for (let j = Math.floor(k) - 2; j <= Math.floor(k); j++) {
+      const id = COVER_ROUTE[((j % COVER_ROUTE.length) + COVER_ROUTE.length) % COVER_ROUTE.length];
+      const big = id === 'jupiter' || id === 'saturn' ? 1.15 : id === 'moon' || id === 'europa' ? 0.7 : 0.95;
+      const R = Math.max(W, H) * (wide ? 0.34 : 0.3) * big, q = (k - j) / 2;
+      if (q < 0 || q > 1) continue;
+      const x = W + R - q * (W + 2 * R), y = H * (wide ? 0.96 : 0.9) + R * 0.25 + (j % 2 ? R * 0.18 : 0);
+      if (id === 'saturn') saturnRings(c, x, y, R * 0.7, false);
+      planetArt(c, id, WORLDS.find(w => w.id === id), x, y, id === 'saturn' ? R * 0.7 : R, t);
+      if (id === 'saturn') saturnRings(c, x, y, R * 0.7, true);
+    }
+    const S = Math.min(W / (wide ? 165 : 135), H / (wide ? 175 : 120)), bob = reduceMotion ? 0 : Math.sin(t / 700) * S * 0.8;
+    drawSecondWind(c, W * 0.5, H * (wide ? 0.56 : 0.5) + bob, S, t, { lights: 1, engine: 0.75 + (reduceMotion ? 0 : Math.sin(t / 300) * 0.1) });
+  }
+  function showCover(onGo) {
+    if ($('cover')) return;
+    const fresh = isBrandNew(), nx = fresh ? -1 : nextStory(), nd = nx >= 0 ? MISSIONS[nx] : null;
+    const name = pilotName() === 'A pilot' ? '' : pilotName();
+    const meta = fresh ? 'Land anywhere in the solar system.'
+      : [`Day ${shipDay}`, `${fmt(credits)} credits`, nd ? `Up next: ${nd.name}` : null].filter(Boolean).join(' · ');
+    const el = document.createElement('div'); el.id = 'cover'; el.className = 'cover'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Descent Systems');
+    el.innerHTML = `<canvas class="cover-cv" aria-hidden="true"></canvas>
+      <div class="cover-top"><span class="cover-eye">${fresh ? 'A landing company. Barely.' : `Welcome back${name ? ', ' + esc(name) : ''}`}</span><h1 class="cover-title">Descent <br>Systems</h1></div>
+      <div class="cover-bot"><button class="btn cover-go" id="coverGo">${fresh ? 'Start' : 'Continue'}</button><span class="cover-meta">${esc(meta)}</span>
+      ${emergActive && emergActive() ? `<span class="cover-alert">${esc(EMERG_KINDS[emerg().kind].title)}: suit up in the hangar</span>` : ''}</div>`;
+    document.body.appendChild(el);
+    const cv = el.querySelector('canvas'), c = cv.getContext('2d');
+    const fit = () => { const wide = innerWidth > innerHeight, Wc = wide ? 360 : 200; cv.width = Wc; cv.height = Math.max(120, Math.round(Wc * innerHeight / Math.max(1, innerWidth))); };
+    fit(); addEventListener('resize', fit);
+    let raf = 0; const t0 = performance.now();
+    const loop = now => { coverDraw(c, cv.width, cv.height, now - t0 + 4000); raf = reduceMotion ? 0 : requestAnimationFrame(loop); };
+    if (reduceMotion) coverDraw(c, cv.width, cv.height, 4000); else raf = requestAnimationFrame(loop);
+    let gone = false;
+    const go = () => {
+      if (gone) return; gone = true; sfx.click();
+      removeEventListener('keydown', key, true); removeEventListener('resize', fit);
+      el.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); el.remove(); }, reduceMotion ? 0 : 600);
+      onGo();
+    };
+    const key = e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); go(); } };
+    addEventListener('keydown', key, true);
+    $('coverGo').addEventListener('click', go);
+    setTimeout(() => { const b = $('coverGo'); if (b) b.focus({ preventScroll: true }); }, 0);
   }
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
   const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 18 }, amethyst: { name: 'Amethyst', sell: 70 }, copper: { name: 'Copper', sell: 22 }, meat: { name: 'Crab meat', sell: 8 }, opal: { name: 'Fire opal', sell: 100, bag: true } };
@@ -28664,7 +28733,9 @@ details.act > .limits { margin: 0 0 8px; }
   spawn();
   if (store.get('ds-migrate', '') === 'ask' && !/^#race=/.test(location.hash)) renderMigrate();
   else if (store.get('ds-migrated', '') === 'intro') { store.set('ds-migrated', ''); startIntro(); }
-  else if (isBrandNew() && !/^#race=/.test(location.hash)) startIntro(); else { setMode('title'); if (!/^#race=/.test(location.hash) && store.get('ds-migrate', '') !== 'ask') setTimeout(() => { try { if (!MENU_MODES.includes(mode) || SHIP_ROOMS.includes(mode) || mode === 'title') showContinue(); } catch (e) {} }, 400); }
+  else if (/^#race=/.test(location.hash)) setMode('title');
+  else if (isBrandNew()) showCover(() => startIntro());
+  else { lastRoom = 'den'; setMode('title'); showCover(() => { setTimeout(() => { try { shipLogMaybe(); } catch (e) { console.error(e); } }, 700); }); }
   checkRaceLink();
   addEventListener('hashchange', checkRaceLink);
   requestAnimationFrame(frame);
