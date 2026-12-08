@@ -684,6 +684,7 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .ci { width: 14px; height: 14px; image-rendering: pixelated; vertical-align: -2px; flex: none; } .ci.big { width: 24px; height: 24px; } .ci.sw { width: 30px; height: 30px; }
 .cv-play { position: fixed; inset: 0; display: flex; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); box-sizing: border-box; touch-action: none; }
 .cv-stage { position: relative; flex: 1; min-width: 0; min-height: 0; max-width: 1200px; margin: 0 auto; border: 2px solid #2a3458; border-radius: 12px; overflow: hidden; background: #000; }
+canvas.cvfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
 canvas.cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; cursor: crosshair; touch-action: none; }
 .cv-hud2 { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
 .cv-hud2 .fl { font: 800 11px var(--f-mono); color: var(--wc); border: 1px solid var(--wc); border-radius: 6px; padding: 4px 7px; background: rgba(5,7,15,.7); white-space: nowrap; }
@@ -756,6 +757,15 @@ canvas.cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rende
 .cv-first .h { font: 800 10px var(--f-mono); letter-spacing: .22em; color: #ffb547; text-transform: uppercase; }
 .cv-first .said { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; } .cv-first .said canvas { width: 44px; height: 44px; border-radius: 8px; }
 .cv-first p { margin: 0; font: 12.5px/1.5 var(--f-mono); color: #f2ead8; } .cv-first p b { color: #ffb547; }
+.cv-first .said { min-height: 76px; }
+.cf-give { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cf-give[hidden] { display: none; }
+.cf-give > div { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px; border: 1px solid #3a4668; border-radius: 10px; background: #121a30; }
+.cf-give .cf-ico { width: 36px; height: 36px; image-rendering: pixelated; grid-row: span 2; }
+.cf-give b { font: 700 12px var(--f-display); color: #ffd27a; text-transform: uppercase; letter-spacing: .04em; } .cf-give small { font: 10.5px var(--f-mono); color: #a8b0c4; }
+.cf-give.in > div { animation: cfgive .45s cubic-bezier(.3,1.6,.5,1) both; } .cf-give.in > div + div { animation-delay: .12s; }
+@keyframes cfgive { from { transform: translateY(10px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.cf-dots { display: flex; gap: 5px; justify-content: center; } .cf-dots i { width: 6px; height: 6px; border-radius: 50%; background: #2a3458; } .cf-dots i.on { background: #ffb547; }
+@media (prefers-reduced-motion: reduce) { .cf-give.in > div { animation: none; } }
 .cv-first .btn { margin: 0; width: 100%; } .cv-first .foot { font: 10.5px var(--f-mono); color: #8a93ab; text-align: center; } .cv-first .foot .cv-gearlink { font-size: 10.5px; padding: 0; }
 .cv-check { position: absolute; left: 50%; transform: translateX(-50%); bottom: 168px; width: min(360px, calc(100% - 24px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border: 1px solid #2a3458; border-radius: 12px; background: rgba(10,14,30,.92); pointer-events: none; transition: opacity .6s; }
 .cv-check .h { font: 800 9.5px var(--f-mono); letter-spacing: .18em; color: #ffb547; text-transform: uppercase; } .cv-check span:not(.h) { font: 11.5px var(--f-mono); color: #8a93ab; } .cv-check .now { color: #fff; } .cv-check .ok { color: #58e0a0; }
@@ -24228,7 +24238,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 202;
+  const BUILD = 203;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24238,6 +24248,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 200, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Fly down', s: 'From the bridge: fly down to Tharsis Ridge for the cave (one trip a day), or to Juno’s dock in Mars City.' },
     { v: 201, who: 'F', tag: 'NEW', sec: 'ship', t: 'Bigger rooms, real windows', s: 'Ship rooms fill more of the screen, and the bridge, hangar and dome windows show the world the ship is actually orbiting.' },
     { v: 202, who: 'G', tag: 'NEW', sec: 'ship', t: 'See the ship from outside', s: 'Going to sleep, waking up and setting a course now show the Second Wind out in space. She also got a fresh look everywhere: the map, the story scenes and the docking jobs. Tap to skip.' },
+    { v: 203, who: 'G', tag: 'FIX', sec: 'cave', t: 'Sharper cave pop-ups, a proper first cave', s: 'Words like +3 IRON and DAZED are crisp and readable now. And the first trip into a cave starts with Gus and Dottie explaining why a landing company is suddenly spelunking. Gus also hands over his good wrench.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24671,21 +24682,44 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="chips"><span>FLOORS 1–${W.floors}</span><span>${W.creatures}</span><span>ORE · MUSHROOMS · SALVAGE</span></div>
       ${+store.get('ds-caveDeep', '0') >= 5 ? `<div class="btns"><button class="btn" id="caveGo">From floor 1</button></div><div class="cv-ropes"><span>ROPE DOWN TO</span>${[5, 10, 15].filter(f => +store.get('ds-caveDeep', '0') >= f).map(f => `<button class="cv-rope" data-rope="${f}">Floor ${f}</button>`).join('')}</div><div class="btns"><button class="btn ghost" id="caveGearO">Cave gear</button><button class="btn ghost" id="caveNo">Not today</button></div>` : `<div class="btns"><button class="btn" id="caveGo">Explore the cave</button><button class="btn ghost" id="caveNo">Not today</button></div><button class="cv-gearlink" id="caveGearO">Cave gear</button>`}</div>`;
   }
+  // the very first cave: a short scene where Gus and Dottie own up to it, and Gus hands over the whole cave kit
+  const CAVE_FIRST = [
+    ['G', 'Pilot! Before you say anything: yes, we’re a landing company. We land ON things. We don’t normally go INSIDE them.'],
+    ['F', 'We don’t. But the fuel bill came in this morning, Apex undercut us on two more jobs, and the ship eats money. So. We need cash.'],
+    ['G', 'And that ridge is FULL of ore! My scanner won’t shut up about it. Iron, amethyst, maybe better, and Mars City pays real money for rocks. Plus: it’s a cave! Who doesn’t love spelunking?'],
+    ['F', 'Me. I don’t love spelunking. I’ll be up here on the radio. Not spelunking.'],
+    ['G', 'Here: our entire cave kit. One old flashlight. It flickers if you shake it, so don’t shake it. And my wrench. My GOOD wrench. It’s for rocks. And crabs. Bring it back.', 'give'],
+    ['G', 'Three minutes of air, one quick look, and you keep everything you find. Bring back enough and we’ll buy you some proper gear.']
+  ];
   function caveFirstScene() {
     if ($('caveFirst')) return;
     const el = document.createElement('div'); el.id = 'caveFirst'; el.className = 'cv-first';
     el.innerHTML = `<div class="box"><canvas id="cfArt" width="256" height="128"></canvas><div class="in">
-      <span class="h">${caveIco('lamp')} Something past the pad</span>
-      <div class="said">${faceTag('G', '')}<p><b>GUS:</b> Pilot, wait! Don’t take off yet. My scanner’s been pinging that ridge since we touched down. There’s a cave. With ORE in it. Possibly crabs. Three minutes of air, my wrench, one quick look. Please? I’ve never been so excited about a hole.</p></div>
-      <button class="btn" id="cfGo">Follow the ping</button>
-      <span class="foot">First cave · about 3 minutes · you keep everything you find · <button class="cv-gearlink" id="cfLater">maybe later</button></span></div></div>`;
-    document.body.appendChild(el); paintFaces(el);
+      <span class="h">${caveIco('lamp')} Tharsis Ridge · a cave mouth</span>
+      <div class="said" id="cfSaid" aria-live="polite"></div>
+      <div class="cf-give" id="cfGive" hidden><div>${caveIco('lamp', 'cf-ico')}<b>Old flashlight</b><small>Flickers. Don’t shake it.</small></div><div>${caveIco('wrench', 'cf-ico')}<b>Gus’s wrench</b><small>His good one.</small></div></div>
+      <div class="cf-dots" id="cfDots" aria-hidden="true">${CAVE_FIRST.map(() => '<i></i>').join('')}</div>
+      <button class="btn" id="cfGo">Next ›</button>
+      <span class="foot">First cave · about 3 minutes · <button class="cv-gearlink" id="cfLater">maybe later</button></span></div></div>`;
+    document.body.appendChild(el);
     caveFirstArt($('cfArt'));
-    $('cfGo').addEventListener('click', () => { sfx.click(); el.remove(); store.set('ds-caveIntro', '1'); caveUse(mission.def.id); caveStart(mission.def.world, 1, { tut: true }); });
+    let k = 0;
+    const show = () => {
+      const [w, line, give] = CAVE_FIRST[k], last = k === CAVE_FIRST.length - 1;
+      $('cfSaid').innerHTML = `${faceTag(w, '')}<p><b>${w === 'G' ? 'GUS' : 'DOTTIE'}:</b> ${esc(line)}</p>`; paintFaces($('cfSaid'));
+      if (give) { const g = $('cfGive'); g.hidden = false; g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); sfx.coin && sfx.coin(); }
+      el.querySelectorAll('#cfDots i').forEach((d, i) => d.classList.toggle('on', i <= k));
+      $('cfGo').textContent = last ? 'Follow the ping' : 'Next ›';
+    };
+    show();
+    $('cfGo').addEventListener('click', () => {
+      sfx.click();
+      if (k < CAVE_FIRST.length - 1) { k++; show(); return; }
+      el.remove(); store.set('ds-caveIntro', '1'); caveUse(mission.def.id); caveStart(mission.def.world, 1, { tut: true });
+    });
     $('cfLater').addEventListener('click', () => { sfx.click(); el.remove(); garSayLater = 'cave'; });
     setTimeout(() => { const g = $('cfGo'); if (g) g.focus({ preventScroll: true }); }, 50);
   }
-  let garSayLater = null;
   function caveFirstArt(c) {
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false; const P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
     const sky = x.createLinearGradient(0, 0, 0, 128); sky.addColorStop(0, '#2a0e0a'); sky.addColorStop(1, '#6a2c1c'); x.fillStyle = sky; x.fillRect(0, 0, 256, 128);
@@ -24843,7 +24877,7 @@ details.act > .limits { margin: 0 0 8px; }
       tut: !!opts.tut, hint: opts.tut ? null : (mission && mission.def ? caveHint(mission.def.id) : null), gun: store.get('ds-rivet', '') === 'own', ammo: store.get('ds-rivet', '') === 'own' ? 10 + (up.pouch ? 6 : 0) : 0, lampMul: up.lamp ? 1.3 : 1, speedMul: up.boots ? 1.15 : 1, shots: [], rocks: [], prevDeep: +store.get('ds-caveDeep', '0'),
       me: { x: 0, y: 0, dir: 0, aim: 0, frame: 0, moving: false, swingT: 0, swingCd: 0, inv: 0, kx: 0, ky: 0 }, keys: {}, stick: null, mouse: null, pops: [], parts: [], shake: 0, t0: performance.now(), last: performance.now(), raf: 0, ended: false, touch: matchMedia('(pointer: coarse)').matches };
     const el = document.createElement('div'); el.id = 'caveRun'; el.className = 'cv-run'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', `${W.title} on ${W.where}`);
-    el.innerHTML = `<div class="cv-play"><div class="cv-stage" id="cvStage"><canvas class="cv" id="cvCv" width="170" height="106"></canvas>
+    el.innerHTML = `<div class="cv-play"><div class="cv-stage" id="cvStage"><canvas class="cv" id="cvCv" width="170" height="106"></canvas><canvas class="cvfx" id="cvFx" aria-hidden="true"></canvas>
         <div class="cv-hud2" style="--wc:${W.col}"><span class="fl" id="cvFloor">FLOOR 1</span><div class="o2"><span class="lab" id="cvO2t">O2 3:00</span><div class="cv-o2"><i id="cvO2"></i></div></div><div class="cv-hp" id="cvHp" aria-label="Suit"></div><button class="cv-pz" id="cvPz" aria-label="Pause"><i></i><i></i></button></div>
         <div class="cv-loot" id="cvLoot"></div><canvas class="cv-mini" id="cvMini" width="48" height="30" aria-hidden="true"></canvas>
         <div class="cv-say" id="cvSay" aria-live="polite"></div>
@@ -24860,7 +24894,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const r0 = $('cvCv').getBoundingClientRect(); cave.portrait = r0.height > r0.width * 1.15; }
     caveFit(); caveFloor(startFloor); caveWireInput(el);
     if (cave.tut) caveTutUi();
-    caveSay(startFloor > 1 ? ['G', `Rope’s tied off. Floor ${startFloor}, straight down. Mind the crabs at the bottom.`] : (W.lines && W.lines.start));
+    caveSay(startFloor > 1 ? ['G', `Rope’s tied off. Floor ${startFloor}, straight down. Mind the crabs at the bottom.`] : opts.tut ? ['G', 'Flashlight on? Great. Purple rock is money: whack it with the wrench. Red crabs are trouble: whack those too. Gently. It’s my good wrench.'] : (W.lines && W.lines.start));
     if (!cave.tut) setTimeout(() => { const k = $('cvKeys'), m = $('cvMouse'); if (k) k.classList.add('fade'); if (m) m.classList.add('fade'); }, 6000);
     cave.raf = requestAnimationFrame(caveLoop);
   }
@@ -24905,7 +24939,7 @@ details.act > .limits { margin: 0 0 8px; }
   function caveCollectAll() { const c = cave; if (!c || !c.drops) return; c.drops.forEach(caveCollect); c.drops = []; }
   const caveIcoImg = {};
   function caveImg(k) { if (!caveIcoImg[k]) { caveIco(k); const im = new Image(); im.src = CV_ICO[k]; caveIcoImg[k] = im; } return caveIcoImg[k]; }
-  function cavePop(x, y, text, col) { cave.pops.push({ x, y, text, col, t: 0 }); }
+  function cavePop(x, y, text, col) { const near = cave.pops.filter(p => p.t < 0.45 && Math.abs(p.x - x) < 18 && Math.abs(p.y - y) < 14).length; cave.pops.push({ x, y: y - near * 9, text, col, t: 0, big: /^\+?(FIRE OPAL|\?\?\?|SURVEY TAG|NEST|STUNNED)|^\+SURVEY/.test(text) }); }
   function caveBurst(x, y, col, n = 8) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 40; cave.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, life: 0.4 + Math.random() * 0.3, col }); } }
   // ---- input: WASD and the mouse on a computer; a thumb stick and a button on a phone ----
   function caveWireInput(el) {
@@ -25106,7 +25140,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (c.o2 <= 30 && !c.warned) { c.warned = true; caveSay(['G', 'Thirty seconds of air! Ladder or rope, pilot, NOW!']); sfx.alarm && sfx.alarm(); }
     if (c.o2 <= 0 || c.hp <= 0) { caveEnd(true); return; }
     // effects
-    c.pops.forEach(p => p.t += dt); c.pops = c.pops.filter(p => p.t < 0.9);
+    c.pops.forEach(p => p.t += dt); c.pops = c.pops.filter(p => p.t < POP_LIFE);
     c.drops.forEach(dr => {
       dr.t += dt;
       if (dr.t < 0.4) { dr.x += dr.vx * dt; dr.y += dr.vy * dt; dr.vz -= 260 * dt; dr.z = Math.max(0, dr.z + dr.vz * dt); if (dr.z === 0 && dr.vz < 0) dr.vz = -dr.vz * 0.35; }
@@ -25232,8 +25266,6 @@ details.act > .limits { margin: 0 0 8px; }
     for (let k = 0; k < 24; k++) { const mx = (hash(k, 3) * W + t / (40 + k * 3)) % W, my = (hash(k, 9) * H + Math.sin(t / 900 + k) * 6) % H; x.globalAlpha = 0.2 + 0.35 * hash(k, 5); P(mx, my, 1, 1, pal.mote); }
     x.globalAlpha = 1;
     c.parts.forEach(p => { x.globalAlpha = 1 - p.t / p.life; P(p.x, p.y, 1, 1, p.col); }); x.globalAlpha = 1;
-    x.font = 'bold 7px monospace'; x.textAlign = 'center';
-    c.pops.forEach(p => { const yy = p.y - p.t * 16; x.globalAlpha = 1 - p.t / 0.9; x.fillStyle = '#000'; x.fillText(p.text, p.x + 1, yy + 1); x.fillStyle = p.col; x.fillText(p.text, p.x, yy); }); x.globalAlpha = 1;
     if (c.mouse && !c.touch) { const [rx, ry] = c.mouse; x.strokeStyle = 'rgba(255,181,71,.8)'; x.lineWidth = 1; x.beginPath(); x.arc(rx, ry, 4, 0, 6.283); x.stroke(); }
     // a zoomed window that follows you
     const vw = c.vw || 170, vh = c.vh || 106, sh = c.shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
@@ -25244,7 +25276,30 @@ details.act > .limits { margin: 0 0 8px; }
     o.drawImage(cv, -vx + sh, -vy + sh);
     const vg = o.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.4, vw / 2, vh / 2, Math.max(vw, vh) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); o.fillStyle = vg; o.fillRect(0, 0, vw, vh);
     if (c.o2 < 30 && Math.floor(t / 400) % 2) { o.fillStyle = 'rgba(255,40,40,.08)'; o.fillRect(0, 0, vw, vh); }
+    caveFx(c, vx, vy, vw, vh);
     caveMini(t);
+  }
+  // pop-up words (+3 IRON, DAZED, !!) drawn sharp at screen resolution, not blown up from the pixel canvas
+  const POP_LIFE = 1.15;
+  function caveFx(c, vx, vy, vw, vh) {
+    const fx = $('cvFx'), st = $('cvStage'); if (!fx || !st) return;
+    const r = st.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W2 = Math.round(r.width * dpr), H2 = Math.round(r.height * dpr);
+    if (fx.width !== W2 || fx.height !== H2) { fx.width = W2; fx.height = H2; }
+    const x = fx.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W2, H2);
+    if (!c.pops.length) return;
+    const Z = r.width / vw; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    const fam = getComputedStyle(document.documentElement).getPropertyValue('--f-display') || 'sans-serif';
+    for (const p of c.pops) {
+      const k = p.t / POP_LIFE, pop = p.t < 0.12 ? 0.6 + (p.t / 0.12) * 0.55 : p.t < 0.22 ? 1.15 - ((p.t - 0.12) / 0.1) * 0.15 : 1;
+      const sx = (p.x - vx) * Z, sy = (p.y - vy) * Z - (reduceMotion ? 0 : (1 - Math.pow(1 - k, 2)) * 30), size = (p.big ? 19 : 15) * pop;
+      if (sx < -80 || sx > r.width + 80 || sy < -30 || sy > r.height + 30) continue;
+      x.globalAlpha = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
+      x.font = `700 ${size.toFixed(1)}px ${fam}`;
+      x.lineWidth = 4; x.strokeStyle = 'rgba(5,6,12,.92)'; x.strokeText(p.text, sx, sy);
+      x.fillStyle = p.col; x.fillText(p.text, sx, sy);
+    }
+    x.globalAlpha = 1;
   }
   // the little map in the corner: where you've been, and the ladder once you've seen it
   function caveMini(t) {
