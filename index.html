@@ -24251,7 +24251,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 204;
+  const BUILD = 205;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24263,6 +24263,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 202, who: 'G', tag: 'NEW', sec: 'ship', t: 'See the ship from outside', s: 'Going to sleep, waking up and setting a course now show the Second Wind out in space. She also got a fresh look everywhere: the map, the story scenes and the docking jobs. Tap to skip.' },
     { v: 203, who: 'G', tag: 'FIX', sec: 'cave', t: 'Sharper cave pop-ups, a proper first cave', s: 'Words like +3 IRON and DAZED are crisp and readable now. And the first trip into a cave starts with Gus and Dottie explaining why a landing company is suddenly spelunking. Gus also hands over his good wrench.' },
     { v: 204, who: 'F', tag: 'NEW', sec: 'ship', t: 'A proper cover', s: 'The game now opens on the Second Wind cruising between worlds. Tap Continue and you wake up in your Pad.' },
+    { v: 205, who: 'G', tag: 'NEW', sec: 'ship', t: 'Biscuit away!', s: 'Every launch from the ship now opens the hangar door and drops Biscuit out toward the planet. Tap to skip. Retries after a crash go straight back in.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24458,6 +24459,11 @@ details.act > .limits { margin: 0 0 8px; }
     }
     // hangar door under the belly
     R(-6, 10, 22, 2.4, K.top); for (let k = 0; k < 5; k++) R(-5 + k * 4.4, 10.4, 2.4, 1.4, k % 2 ? '#ffb547' : '#1a2238');
+    if (o.door > 0) {   // the hangar door slides open: a lit bay inside, the two panels pushed apart
+      const w = 18 * o.door; R(5 - w / 2, 9.4, w, 3.2, '#07090f'); R(5 - w / 2, 9.4, w, 0.8, 'rgba(255,210,140,.75)');
+      R(5 - w / 2 - 3, 10.6, 3, 1.8, K.top); R(5 + w / 2, 10.6, 3, 1.8, K.top);
+      { const bg = c.createLinearGradient(0, y + 12.6 * u, 0, y + 30 * u); bg.addColorStop(0, `rgba(255,214,150,${0.2 * o.door})`); bg.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = bg; } c.beginPath(); c.moveTo(x + (5 - w / 2) * u, y + 12.6 * u); c.lineTo(x + (5 + w / 2) * u, y + 12.6 * u); c.lineTo(x + (5 + w) * u, y + 30 * u); c.lineTo(x + (5 - w) * u, y + 30 * u); c.fill();
+    }
     // sunrise rim light on the leading edges
     if (o.sun > 0) {
       c.fillStyle = `rgba(255,214,150,${0.7 * o.sun})`;
@@ -24511,6 +24517,20 @@ details.act > .limits { margin: 0 0 8px; }
       drawSecondWind(c, W * 0.5, shipY + bob, S, t, { lights: 1, engine: 0.35 + speed * 0.65 });
       return;
     }
+    if (kind === 'drop') {   // the hangar door opens and Biscuit drops out toward the world below
+      shotStars(c, W, H, t, 0, 0.8);
+      const R = Math.max(W * 0.95, H * 0.62), pcx = W * 0.5, pcy = H * (W > H ? 0.72 : 0.6) + R;
+      planetArt(c, from, wd(from), pcx, pcy, R, t);
+      const sx0 = W * 0.5, sy0 = shipY + Math.sin(t / 900) * S * 0.4, belly = sy0 + 12.4 * S;
+      drawSecondWind(c, sx0, sy0, S, t, { lights: 1, door: Math.min(1, p / 0.22) });
+      let ly, k, flame = null, q = 0;
+      if (p < 0.38) { const e = oEase(Math.max(0, (p - 0.16) / 0.22)); ly = belly - 6 * S + e * 16 * S; k = S * 1.15; }
+      else { q = (p - 0.38) / 0.62; ly = belly + 10 * S + q * q * H * 0.5; k = S * 1.15 * (1 - 0.72 * q); if (q > 0.12) flame = 'orange'; }
+      c.save(); c.beginPath(); c.rect(0, belly, W, H); c.clip();
+      cineLander(c, sx0 + 5 * S + q * W * 0.06, ly, k, '#ffb547', flame);
+      c.restore();
+      return;
+    }
     const R = Math.max(W * 0.95, H * 0.62), pcx = W * 0.5, pcy = H * (W > H ? 0.68 : 0.55) + R;
     const dark = kind === 'sleep' ? 0.2 + 0.6 * oEase(p) : 0.8 * (1 - oEase(Math.min(1, p * 1.6)));
     shotStars(c, W, H, t, 0, 0.6 + dark * 0.4);
@@ -24550,6 +24570,18 @@ details.act > .limits { margin: 0 0 8px; }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+  // every launch from the ship: a quick outside shot of Biscuit dropping out of the hangar door, then the flight
+  function dropFade(d, go) {
+    if (reduceMotion || inBase() || !d || d.race != null || !WORLDS.find(w => w.id === d.world)) { go(); return; }
+    if ($('dropFade')) return;
+    const fade = document.createElement('div'); fade.id = 'dropFade'; fade.className = 'sleepfade drop'; fade.setAttribute('role', 'status');
+    fade.innerHTML = `<b>${esc(d.name)}</b><span>Biscuit away · ${esc(worldName(d.world))}</span>`;
+    document.body.appendChild(fade);
+    const T = 2300; shotFade(fade, [{ kind: 'drop', at: 0, dur: T * 0.9, from: d.world }], T);
+    let done = false; const launch = () => { if (done) return; done = true; go(); };
+    const ta = setTimeout(launch, T * 0.88), tg = setTimeout(() => fade.remove(), T);
+    fade.addEventListener('click', () => { clearTimeout(ta); clearTimeout(tg); launch(); fade.remove(); });
   }
   // ==== The cover: the Second Wind cruising between worlds, the title, and one button into the game ====
   const COVER_ROUTE = ['earth', 'mars', 'jupiter', 'moon', 'saturn', 'europa', 'venus', 'titan'];
@@ -27332,7 +27364,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (mode === 'paused') { setMode('flying'); return; }
     if (mode === 'runEnd') { startRun(); return; }
     if (mode === 'runSpare') { levelFuel = run.siteFuel; spawn(spawnPlan); lander.fuelMax = run.maxFuel; fly({ ...lastRun, label: 'Last try', tint: col.reg }); return; }
-    if (mode === 'brief') { startMission(null); return; }
+    if (mode === 'brief') { if (document.getElementById('dropFade')) return; dropFade(ALL[missionSel], () => { if (mode === 'brief') startMission(null); }); return; }
     if (mode === 'missionEnd' && mission && mission.def.foodRun) return;
     if (mode === 'tutFail') { startTutorial(true); return; }
     if (mode === 'tutDone') { if (intro) { intro.step = 'lounge'; intro.tour = 0; setMode('lounge'); return; } openSetup('solo'); return; }
