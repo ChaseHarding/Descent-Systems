@@ -597,6 +597,15 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .gcoach-bub.down::before, .gcoach-bub.up::after { content: ''; position: absolute; left: 50%; margin-left: -7px; border: 7px solid transparent; }
 .gcoach-bub.down::before { top: -14px; border-bottom-color: #ffb547; } .gcoach-bub.up::after { bottom: -14px; border-top-color: #ffb547; }
 .runwrap { position: relative; width: 100%; }
+/* walkable rooms: as big as the screen allows */
+.card:has(.lounge canvas.walkroom) { max-width: min(1120px, 100%); }
+.lounge:has(canvas.walkroom) { max-width: 1120px; }
+.lounge canvas.room.walkroom { width: min(100%, calc((100dvh - 250px) * var(--ar, 1.6))); margin-inline: auto; display: block; }
+.lounge:has(canvas.walkroom) > :not(.runwrap):not(canvas) { max-width: 760px; width: 100%; }
+@media (max-width: 640px) {
+  .lounge canvas.room.walkroom { width: calc(100vw - 12px); max-width: none; margin-inline: calc(50% - 50vw + 6px); border-radius: 8px; }
+  .lounge .runwrap { width: 100%; }
+}
 .runbtn { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border-radius: 999px; border: 1px solid rgba(201,207,220,.35); background: rgba(10,14,28,.72); color: #c9cfdc; font: 800 9.5px var(--f-mono); letter-spacing: .1em; cursor: pointer; line-height: 1; }
 .runbtn span { min-width: 30px; text-align: left; }
 .runbtn.on { border-color: #ffb547; color: #ffb547; background: rgba(40,26,8,.82); box-shadow: 0 0 10px rgba(255,181,71,.35); }
@@ -9018,8 +9027,8 @@ details.act > .limits { margin: 0 0 8px; }
 
   // On phones the rooms zoom in and the camera follows you, so people and furniture are big enough to tap
   const roomZoomed = () => window.innerWidth < 640;
-  function roomView(W, H) { return roomZoomed() ? { vw: 180, vh: 144, cx: 0, cy: 0 } : { vw: Math.min(W, 256), vh: H, cx: 0, cy: 0 }; }
-  function fitRoomCanvas(cv, v) { cv.width = v.vw * 2; cv.height = v.vh * 2; cv.style.aspectRatio = `${v.vw} / ${v.vh}`; }
+  function roomView(W, H) { return roomZoomed() ? { vw: 180, vh: Math.min(H, 160), cx: 0, cy: 0 } : { vw: Math.min(W, 256), vh: H, cx: 0, cy: 0 }; }
+  function fitRoomCanvas(cv, v) { cv.width = v.vw * 2; cv.height = v.vh * 2; cv.style.aspectRatio = `${v.vw} / ${v.vh}`; cv.style.setProperty('--ar', String(v.vw / v.vh)); }
   function camAim(v, x, y, W, H, dt) {
     const tx = Math.max(0, Math.min(W - v.vw, x - v.vw / 2)), ty = Math.max(0, Math.min(H - v.vh, y - v.vh * 0.58));
     if (dt == null) { v.cx = tx; v.cy = ty; return; }
@@ -10958,13 +10967,8 @@ details.act > .limits { margin: 0 0 8px; }
     px(c, 0, 0, GW, 56, '#18213d'); for (let x = 0; x < GW; x += 18) px(c, x, 0, 1, 54, '#1d2747');
     for (let y = 12; y < 54; y += 18) px(c, 0, y, GW, 1, '#1d2747');
     px(c, 0, 54, GW, 2, '#2a3556');
-    // the big hangar door, rolled up onto the world you last flew
-    const w = storedWorld() || WORLDS[1];
-    const sky = c.createLinearGradient(0, 8, 0, 54); sky.addColorStop(0, w.sky[0]); sky.addColorStop(1, w.sky[1]);
-    c.fillStyle = sky; c.fillRect(80, 8, 96, 46);
-    if (w.stars) for (let i = 0; i < 16; i++) px(c, 82 + (i * 37) % 92, 10 + (i * 13) % 26, 1, 1, i % 3 ? '#8a93ab' : '#ffffff');
-    c.fillStyle = w.orb; c.beginPath(); c.arc(156, 20, 6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = w.ground; c.beginPath(); c.moveTo(80, 54); c.lineTo(80, 46); c.lineTo(104, 42); c.lineTo(126, 47); c.lineTo(150, 41); c.lineTo(176, 45); c.lineTo(176, 54); c.fill();
+    // the big hangar door, open onto the world the ship is orbiting
+    c.save(); c.beginPath(); c.rect(80, 8, 96, 46); c.clip(); outsideView(c, 80, 8, 96, 46, t, 0.9); c.restore();
     px(c, 78, 4, 100, 5, '#3a4668'); for (let x = 78; x < 178; x += 8) px(c, x, 4, 4, 5, '#ffb547');
     px(c, 76, 4, 3, 52, '#3a4668'); px(c, 177, 4, 3, 52, '#3a4668');
     // Gus's workbench, a fuel tank, Crumb's charging dock
@@ -12383,14 +12387,8 @@ details.act > .limits { margin: 0 0 8px; }
     // walls
     px(c, 0, 0, W, 96, '#18213d'); for (let x = 0; x < W; x += 20) px(c, x, 58, 1, 30, '#1d2747');
     // the great front window, looking down on the world you flew last
-    const w = storedWorld() || WORLDS[1];
     c.save(); rrectPath(c, 20, 4, 216, 54, 10); c.clip();
-    px(c, 20, 4, 216, 54, '#04060f');
-    for (let i = 0; i < 40; i++) { const sx = 22 + ((i * 53 + t / 400) % 212), sy = 6 + (i * 17) % 34; px(c, Math.round(sx), sy, 1, 1, i % 5 ? '#6a7390' : '#ffffff'); }
-    const pg = c.createRadialGradient(110, 60, 10, 128, 132, 96); pg.addColorStop(0, w.orb); pg.addColorStop(0.6, w.ground); pg.addColorStop(1, '#05070f');
-    c.fillStyle = pg; c.beginPath(); c.arc(128, 132, 96, 0, Math.PI * 2); c.fill();
-    for (let i = 0; i < 7; i++) { c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.ellipse(70 + i * 22 + Math.sin(i * 3) * 6, 46 + (i % 3) * 4, 6 - (i % 2) * 2, 2, 0, 0, Math.PI * 2); c.fill(); }
-    c.strokeStyle = 'rgba(200,230,255,0.4)'; c.lineWidth = 1.5; c.beginPath(); c.arc(128, 132, 96, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    outsideView(c, 20, 4, 216, 54, t);
     c.fillStyle = 'rgba(255,255,255,0.03)'; c.beginPath(); c.moveTo(40, 4); c.lineTo(70, 4); c.lineTo(36, 58); c.lineTo(20, 58); c.fill();
     c.restore();
     c.strokeStyle = '#3a4668'; c.lineWidth = 3; rrectPath(c, 20, 4, 216, 54, 10); c.stroke();
@@ -13019,9 +13017,7 @@ details.act > .limits { margin: 0 0 8px; }
     const neb = c.createLinearGradient(0, 10, W, 50); neb.addColorStop(0, 'rgba(120,80,200,0)'); neb.addColorStop(0.5, 'rgba(120,80,200,0.18)'); neb.addColorStop(1, 'rgba(80,160,220,0)');
     c.fillStyle = neb; c.fillRect(0, 6, W, 50);
     for (let i = 0; i < 70; i++) { const sx = (i * 53 + Math.floor(t / 90) * (i % 3 === 0 ? 1 : 0) * 0) % W, sy = (i * 29) % 66; const tw = (Math.sin(t / 500 + i) + 1) / 2; px(c, sx, sy, 1, 1, i % 6 ? `rgba(200,210,235,${0.4 + tw * 0.5})` : '#ffffff'); }
-    const w = storedWorld() || WORLDS[1];
-    c.fillStyle = w.orb; c.beginPath(); c.arc(214, 22, 14, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.arc(220, 25, 14, 0, Math.PI * 2); c.fill();
+    { const ow = outsideWorld(), par = OUT_PARENT[ow.id]; if (par) { if (par === 'saturn') saturnRings(c, 52, 26, 14, false); planetArt(c, par, null, 52, 26, par === 'saturn' ? 14 : 22, t); if (par === 'saturn') saturnRings(c, 52, 26, 14, true); } else if (ow.id === 'moon') planetArt(c, 'earth', null, 52, 26, 12, t); planetArt(c, ow.id, ow, 214, 24, 16, t); }
     // the dome's ribs
     c.strokeStyle = '#3a4668'; c.lineWidth = 2;
     for (const k of [-0.75, -0.25, 0.25, 0.75]) { c.beginPath(); c.moveTo(128 + k * 160, 72); c.quadraticCurveTo(128 + k * 60, -10, 128, -20); c.stroke(); }
@@ -24230,7 +24226,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 200;
+  const BUILD = 201;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24238,6 +24234,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 197, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Gus’s cave scanner', s: 'Caves now show up in the landscape as you fly in. Today’s caves are in the Morning Report and on the new hangar wall screen.' },
     { v: 199, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'The Mars cave goes down to floor 20', s: 'Bigger floors, lava, air canisters, ropes to floors 5, 10 and 15, new finds and gear. And something huge at the bottom.' },
     { v: 200, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Fly down', s: 'From the bridge: fly down to Tharsis Ridge for the cave (one trip a day), or to Juno’s dock in Mars City.' },
+    { v: 201, who: 'F', tag: 'NEW', sec: 'ship', t: 'Bigger rooms, real windows', s: 'Ship rooms fill more of the screen, and the bridge, hangar and dome windows show the world the ship is actually orbiting.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24303,6 +24300,78 @@ details.act > .limits { margin: 0 0 8px; }
   // first food trader gets a NEW tag
   const traderTag = E => (E.id === 'hungry-freighter' || E.id === 'grocer-barge') && !fiSeen('trader') ? ' <i class="pc-dot">NEW</i>' : '';
   const traderSeen = E => { if (E.id === 'hungry-freighter' || E.id === 'grocer-barge') fiMark('trader'); return ''; };
+  // ==== Real windows: the bridge, the hangar door and the dome show the world the ship is actually orbiting ====
+  const outsideWorld = () => inBase() ? (WORLDS.find(w => w.id === 'moon') || WORLDS[1]) : (WORLDS.find(w => w.id === shipAt()) || storedWorld() || WORLDS[1]);
+  const OUT_PARENT = { europa: 'jupiter', ganymede: 'jupiter', io: 'jupiter', titan: 'saturn' };
+  // a planet, lit from the upper left: base colours, then its own markings, then the night side and a thin glow
+  function planetArt(c, id, w, cx, cy, r, t) {
+    const lit = (a, b, d) => { const g = c.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.1, cx, cy, r); g.addColorStop(0, a); g.addColorStop(0.62, b); g.addColorStop(1, d); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 6.283); c.fill(); };
+    const blot = (n, col, sx, sy, seed) => { for (let k = 0; k < n; k++) { const a = k * 2.4 + seed, d = r * (0.15 + ((k * 37 + seed * 11) % 70) / 100); c.fillStyle = col; c.beginPath(); c.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, r * sx, r * sy, a, 0, 6.283); c.fill(); } };
+    const craters = (n, col, hi) => { for (let k = 0; k < n; k++) { const a = k * 2.1, d = r * (0.1 + ((k * 53) % 80) / 100), s = r * (0.03 + (k % 4) * 0.02), x0 = cx + Math.cos(a) * d, y0 = cy + Math.sin(a) * d * 0.8; c.fillStyle = col; c.beginPath(); c.arc(x0, y0, s, 0, 6.283); c.fill(); c.fillStyle = hi; c.beginPath(); c.arc(x0 - s * 0.3, y0 - s * 0.3, s * 0.5, 0, 6.283); c.fill(); } };
+    const bands = (cols, drift) => { const h = 2 * r / cols.length; cols.forEach((col, k) => { c.fillStyle = col; c.fillRect(cx - r, cy - r + k * h, 2 * r, h + 1); }); for (let k = 0; k < 24; k++) { c.fillStyle = 'rgba(255,255,255,.10)'; c.fillRect(cx - r + ((k * 53 + t / drift) % (2 * r)), cy - r + ((k * 29) % (2 * r)), r * 0.22, 1); } };
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 6.283); c.clip();
+    let rim = '220,230,255', rimA = 0.35;
+    if (id === 'mars') {
+      lit('#e47a46', '#b8482a', '#5a1a0c'); blot(24, 'rgba(90,24,10,.33)', 0.12, 0.05, 0);
+      c.strokeStyle = 'rgba(60,14,6,.7)'; c.lineWidth = Math.max(1, r * 0.03); c.beginPath(); c.moveTo(cx - r * 0.55, cy - r * 0.62); c.quadraticCurveTo(cx - r * 0.1, cy - r * 0.52, cx + r * 0.35, cy - r * 0.7); c.stroke();
+      c.fillStyle = 'rgba(255,250,245,.9)'; c.beginPath(); c.ellipse(cx - r * 0.35, cy - r * 0.88, r * 0.14, r * 0.05, 0, 0, 6.283); c.fill();
+      rim = '255,170,120'; rimA = 0.45;
+    } else if (id === 'europa') {
+      lit('#f4eee2', '#c8b8a0', '#5a4a3a');
+      c.strokeStyle = 'rgba(150,70,40,.6)'; c.lineWidth = Math.max(1, r * 0.018);
+      for (let k = 0; k < 14; k++) { const a = k * 0.9; c.beginPath(); c.moveTo(cx + Math.cos(a) * r * 1.1, cy + Math.sin(a) * r * 0.3 - r * 0.4 + k * r * 0.06); c.quadraticCurveTo(cx + Math.sin(k) * r * 0.3, cy + Math.cos(k * 1.7) * r * 0.4, cx - Math.cos(a) * r * 1.1, cy - Math.sin(a) * r * 0.3 + r * 0.2 - k * r * 0.03); c.stroke(); }
+    } else if (id === 'ganymede') {
+      lit('#d8ccb8', '#9a8c78', '#3a3228'); blot(18, 'rgba(70,60,48,.4)', 0.16, 0.08, 1); blot(10, 'rgba(230,224,210,.35)', 0.1, 0.03, 4); craters(8, 'rgba(60,50,40,.3)', 'rgba(255,255,255,.25)');
+    } else if (id === 'io') {
+      lit('#fff09a', '#e0c040', '#5a4a10'); blot(16, 'rgba(200,90,30,.45)', 0.07, 0.05, 2); blot(10, 'rgba(40,24,10,.6)', 0.035, 0.03, 5); blot(8, 'rgba(255,250,220,.5)', 0.08, 0.04, 7);
+      rim = '255,230,140';
+    } else if (id === 'earth') {
+      lit('#5ab0f0', '#1e5ea8', '#0a1e40');
+      for (const [a, b, ww, hh] of [[-0.4, -0.62, 0.3, 0.14], [0.25, -0.75, 0.28, 0.12], [-0.1, -0.45, 0.22, 0.1], [0.5, -0.5, 0.18, 0.12], [-0.6, -0.2, 0.2, 0.2]]) { c.fillStyle = '#3a8a48'; c.beginPath(); c.ellipse(cx + a * r, cy + b * r, ww * r, hh * r, a, 0, 6.283); c.fill(); c.fillStyle = '#8a7a4a'; c.beginPath(); c.ellipse(cx + a * r + ww * r * 0.3, cy + b * r, ww * r * 0.4, hh * r * 0.4, 0, 0, 6.283); c.fill(); }
+      for (let k = 0; k < 12; k++) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(cx + Math.sin(k * 1.9 + t / 9000) * r * 0.8, cy - r * 0.55 + Math.cos(k * 2.7) * r * 0.35, r * 0.18, r * 0.04, k * 0.4, 0, 6.283); c.fill(); }
+      rim = '120,190,255'; rimA = 0.5;
+    } else if (id === 'moon' || id === 'mercury' || id === 'vesta') {
+      if (id === 'mercury') lit('#c8b8a8', '#8a7a6a', '#2a2420'); else if (id === 'vesta') lit('#c8bcaa', '#8a7e6e', '#2a2620'); else lit('#e8e8ec', '#a8acb8', '#3a3c44');
+      if (id === 'moon') blot(9, 'rgba(70,74,84,.35)', 0.16, 0.09, 3);
+      craters(16, 'rgba(40,40,48,.32)', 'rgba(255,255,255,.22)');
+    } else if (id === 'titan') {
+      lit('#f0b860', '#c87a2a', '#4a2a0a'); bands(['rgba(255,200,120,.15)', 'rgba(160,90,30,.15)', 'rgba(255,200,120,.12)', 'rgba(160,90,30,.18)'], 160);
+      rim = '255,190,110'; rimA = 0.6;
+    } else if (id === 'venus') {
+      lit('#fff4d0', '#e0c890', '#5a4a28'); for (let k = 0; k < 10; k++) { c.strokeStyle = 'rgba(200,160,90,.35)'; c.lineWidth = Math.max(1, r * 0.04); c.beginPath(); c.arc(cx + r * 0.2, cy + r * 0.1, r * (0.2 + k * 0.09), 2.6 + Math.sin(t / 8000 + k) * 0.2, 5.4); c.stroke(); }
+      rim = '255,240,200'; rimA = 0.5;
+    } else if (id === 'pluto') {
+      lit('#e8d4b8', '#b89a78', '#3a2a1a'); blot(10, 'rgba(110,60,40,.4)', 0.12, 0.07, 6);
+      c.fillStyle = 'rgba(255,248,236,.85)'; c.beginPath(); c.ellipse(cx + r * 0.15, cy - r * 0.55, r * 0.22, r * 0.18, 0.3, 0, 6.283); c.fill(); c.beginPath(); c.ellipse(cx + r * 0.38, cy - r * 0.6, r * 0.16, r * 0.15, 0, 0, 6.283); c.fill();
+    } else if (id === 'jupiter') {
+      bands(['#e8d8b8', '#c89a6a', '#f0e4cc', '#a86a3a', '#e8d0a8', '#c88a5a', '#f4e8d4', '#b87a4a', '#e0c8a0'], 80);
+      c.fillStyle = '#c8502a'; c.beginPath(); c.ellipse(cx + r * 0.25, cy + r * 0.28, r * 0.16, r * 0.09, 0, 0, 6.283); c.fill();
+      rim = '255,230,190';
+    } else if (id === 'saturn') {
+      bands(['#f0e0b0', '#d8b878', '#f4e8c8', '#c8a060', '#ecd8a8', '#d0b070', '#f0e0b8'], 120); rim = '255,236,190';
+    } else {
+      lit(w && w.orb || '#c9cfdc', w && w.ground || '#6a7390', '#05070f'); craters(10, 'rgba(0,0,0,.2)', 'rgba(255,255,255,.15)');
+    }
+    const sh = c.createLinearGradient(cx - r * 0.2, cy - r * 0.4, cx + r, cy + r * 0.6); sh.addColorStop(0, 'rgba(0,0,10,0)'); sh.addColorStop(0.55, 'rgba(0,0,10,.25)'); sh.addColorStop(1, 'rgba(0,0,10,.85)'); c.fillStyle = sh; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    c.restore();
+    const ag = c.createRadialGradient(cx, cy, r * 0.97, cx, cy, r * 1.08); ag.addColorStop(0, `rgba(${rim},${rimA})`); ag.addColorStop(1, `rgba(${rim},0)`); c.fillStyle = ag; c.beginPath(); c.arc(cx, cy, r * 1.08, 0, 6.283); c.fill();
+  }
+  function saturnRings(c, cx, cy, r, front) {
+    c.save(); c.strokeStyle = 'rgba(230,210,160,.75)'; c.lineWidth = Math.max(1, r * 0.12);
+    c.beginPath(); c.ellipse(cx, cy, r * 1.9, r * 0.45, -0.25, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(180,150,100,.6)'; c.lineWidth = Math.max(1, r * 0.06); c.beginPath(); c.ellipse(cx, cy, r * 1.55, r * 0.36, -0.25, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke(); c.restore();
+  }
+  // the view out of a window: stars, any big planet hanging in the sky, the world below, and a small moon
+  function outsideView(c, x, y, w, h, t, big) {
+    const W = outsideWorld(), id = W.id, par = OUT_PARENT[id];
+    c.fillStyle = '#03050c'; c.fillRect(x, y, w, h);
+    for (let i = 0; i < Math.round(w * h / 230); i++) { const sx = x + ((i * 53 + t / 400) % w), sy = y + (i * 17) % h, tw = (Math.sin(t / 700 + i) + 1) / 2; c.fillStyle = i % 5 ? `rgba(160,170,200,${0.35 + tw * 0.4})` : '#ffffff'; c.fillRect(Math.round(sx), Math.round(sy), 1, 1); }
+    if (par) { const pr = h * 0.74, px0 = x + w * 0.18, py0 = y + h * 0.55; if (par === 'saturn') saturnRings(c, px0, py0, pr * 0.7, false); planetArt(c, par, null, px0, py0, par === 'saturn' ? pr * 0.7 : pr, t); if (par === 'saturn') saturnRings(c, px0, py0, pr * 0.7, true); }
+    else if (id === 'moon') planetArt(c, 'earth', null, x + w * 0.84, y + h * 0.3, h * 0.16, t);
+    if (id === 'earth') planetArt(c, 'moon', null, x + w * 0.88, y + h * 0.24, h * 0.1, t);
+    if (id === 'mars') { const k = (t / 26000) % 1, mx = x + w * (0.1 + k * 0.6), my = y + h * 0.3; c.fillStyle = '#8a7a6a'; c.beginPath(); c.ellipse(mx, my, h * 0.055, h * 0.04, 0.4, 0, 6.283); c.fill(); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(mx + 1, my + 0.5, h * 0.035, h * 0.03, 0.4, 0, 6.283); c.fill(); }
+    planetArt(c, id, W, x + w * (par ? 0.68 : 0.6), y + h * 1.85, h * 1.24 * (big || 1), t);
+  }
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
   const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 18 }, amethyst: { name: 'Amethyst', sell: 70 }, copper: { name: 'Copper', sell: 22 }, meat: { name: 'Crab meat', sell: 8 }, opal: { name: 'Fire opal', sell: 100, bag: true } };
   // little pixel icons for the cave, instead of emoji
