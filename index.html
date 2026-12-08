@@ -657,6 +657,50 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .sl-tag { font: 800 8.5px var(--f-mono); letter-spacing: .14em; color: #0a0e1c; background: #7fd6ff; border-radius: 3px; padding: 1px 5px; align-self: flex-start; } .sl-tag.hot { background: #ffb547; }
 .sl-go { display: flex; gap: 8px; margin-top: 4px; } .sl-go .btn { flex: 1; margin: 0; }
 @media (min-width: 760px) and (min-height: 860px) { .sl-in { zoom: 1.25; } .fi-ban { zoom: 1.2; } }
+.cv-offer { width: 100%; max-width: 30rem; box-sizing: border-box; text-align: left; border: 1px solid #ffb547; border-radius: 12px; background: linear-gradient(135deg, rgba(255,181,71,.14), #0d1224 60%); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.cv-offer .h { font: 800 10px var(--f-mono); letter-spacing: .2em; color: #ffb547; text-transform: uppercase; }
+.cv-offer b { font: 900 18px var(--f-display); color: #fff; letter-spacing: .03em; }
+.cv-offer p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #f2ead8; }
+.cv-offer .chips { display: flex; gap: 6px; flex-wrap: wrap; } .cv-offer .chips span { font: 800 10px var(--f-mono); color: #ffb547; border: 1px solid #6a5530; border-radius: 999px; padding: 2px 8px; }
+.cv-offer .btns { margin: 2px 0 0; }
+.cv-run { position: fixed; inset: 0; z-index: 85; background: #05070f; overflow-y: auto; font-family: var(--f-mono); touch-action: none; user-select: none; -webkit-user-select: none; }
+.cv-in { max-width: 400px; margin: 0 auto; box-sizing: border-box; padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cv-top { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+.cv-top .eb { font: 700 10px var(--f-mono); letter-spacing: .22em; color: #8a93ab; text-transform: uppercase; }
+.cv-top h2 { margin: 2px 0 0; font: 900 22px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: inherit; }
+.cv-top .fl { font: 800 11px var(--f-mono); border: 1px solid currentColor; border-radius: 6px; padding: 4px 8px; }
+.cv-hud { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+.cv-hud .lab { font: 800 9px var(--f-mono); letter-spacing: .18em; color: #8a93ab; }
+.cv-o2 { height: 10px; border-radius: 5px; background: #1b2340; overflow: hidden; border: 1px solid #2a3458; } .cv-o2 i { display: block; height: 100%; background: linear-gradient(90deg, #7fd6ff, #9fe0b8); transition: width .3s linear; } .cv-o2 i.low { background: linear-gradient(90deg, #ff6b5e, #ffb547); }
+.cv-hp { display: flex; gap: 3px; } .cv-hp i { width: 14px; height: 12px; border-radius: 2px; background: #ff6b7a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); } .cv-hp i.off { background: #2a3458; box-shadow: none; }
+.cv-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; max-width: 376px; }
+canvas.cv { width: 100%; height: 100%; image-rendering: pixelated; border: 2px solid #2a3458; border-radius: 10px; display: block; box-sizing: border-box; background: #000; cursor: crosshair; }
+.cv-keys { position: absolute; left: 8px; bottom: 8px; display: grid; grid-template-columns: repeat(3, 18px); grid-template-rows: 18px 18px; gap: 2px; transition: opacity .8s; pointer-events: none; }
+.cv-keys span { display: flex; align-items: center; justify-content: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.45); border-radius: 3px; }
+.cv-keys .w { grid-column: 2; } .cv-keys .a { grid-column: 1; grid-row: 2; } .cv-keys .s { grid-column: 2; grid-row: 2; } .cv-keys .d { grid-column: 3; grid-row: 2; }
+.cv-mouse { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; align-items: center; font: 800 9px var(--f-mono); color: #e8ebf2; background: rgba(10,14,28,.75); border: 1px solid rgba(201,207,220,.35); border-radius: 6px; padding: 4px 7px; transition: opacity .8s; pointer-events: none; }
+.cv-mouse i { width: 10px; height: 14px; border: 1.5px solid #e8ebf2; border-radius: 6px; position: relative; } .cv-mouse i::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 6px; background: #ffb547; border-radius: 5px 0 0 0; }
+.cv-keys.fade, .cv-mouse.fade { opacity: 0; }
+.cv-stick { position: absolute; left: 10px; bottom: 10px; width: 72px; height: 72px; border-radius: 50%; background: rgba(10,14,28,.45); border: 2px solid rgba(201,207,220,.35); touch-action: none; }
+.cv-stick i { position: absolute; left: 22px; top: 22px; width: 28px; height: 28px; border-radius: 50%; background: rgba(232,236,244,.8); box-shadow: 0 2px 6px rgba(0,0,0,.5); pointer-events: none; }
+.cv-swing { position: absolute; right: 12px; bottom: 14px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,181,71,.88); border: 2px solid #ffe58a; font-size: 24px; box-shadow: 0 0 14px rgba(255,181,71,.5); touch-action: none; padding: 0; }
+.cv-swing:active { transform: scale(.94); }
+.cv-ladder { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); } .cv-ladder .btn { margin: 0; padding: 8px 14px; font-size: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.cv-loot { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; min-height: 26px; }
+.cv-loot span { display: inline-flex; gap: 4px; align-items: center; padding: 4px 8px; border-radius: 999px; background: #0d1229; border: 1px solid #2a3458; font: 800 11px var(--f-mono); color: #e8ebf2; } .cv-loot em { font-style: normal; font-size: 14px; } .cv-loot .none { color: #6c7690; font-weight: 400; }
+.cv-weap { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; text-align: left; }
+.cv-weap b { font: 800 12px var(--f-display); color: #fff; letter-spacing: .04em; } .cv-weap small { font: 10px var(--f-mono); color: #8a93ab; }
+.cv-say { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; text-align: left; }
+.cv-say canvas { width: 40px; height: 40px; border-radius: 6px; } .cv-say p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #e8e2ea; } .cv-say b { color: #ffb547; }
+.cv-btns { width: 100%; display: flex; gap: 8px; } .cv-btns .btn { flex: 1; margin: 0; padding: 10px 6px; font-size: 12px; }
+.cv-haul { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.cv-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid #2a3458; border-radius: 9px; background: #0d1224; text-align: left; }
+.cv-row em { font-style: normal; font-size: 18px; } .cv-row b { font: 800 12px var(--f-display); color: #fff; } .cv-row small { display: block; font: 10px var(--f-mono); color: #8a93ab; } .cv-row .to { font: 800 10.5px var(--f-mono); color: #58e0a0; text-align: right; }
+.cv-row.rare { border-color: #c8a2ff; background: linear-gradient(135deg, rgba(200,162,255,.14), #0d1224 60%); } .cv-row.rare .to { color: #c8a2ff; }
+.cv-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cv-stats div { border: 1px solid #2a3458; border-radius: 9px; background: #0d1224; padding: 6px; text-align: center; } .cv-stats b { display: block; font: 900 18px var(--f-display); color: #ffb547; } .cv-stats small { font: 9px var(--f-mono); color: #8a93ab; letter-spacing: .1em; }
+.cv-lost { margin: 0; width: 100%; font: 11.5px/1.45 var(--f-mono); color: #ff9a8a; text-align: left; }
+@media (min-width: 760px) and (min-height: 860px) { .cv-in { zoom: 1.3; } }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -5171,6 +5215,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const vf = +store.get('ds-vendFuel', '0'); if (vf && !ghostRun) { lander.fuel += vf; if (lander.fuel > lander.fuelMax) lander.fuelMax = lander.fuel; store.set('ds-vendFuel', '0'); popText(`⚡ +${vf} kg Rocket Fuel`, '#ffd36a', lander.x, lander.y + 10, true); } }
     lander.cat = !!d.comfort;
     lander.sling = null;
+    if (!ghostRun) try { caveFuelOnLaunch(d); } catch (e) { console.error(e); }
     if (d.foodRun && !ghostRun) { try { frLaunch(); const fa = frActive(); if (fa && fa.job.kind === 'deliver') { mission.carrying = 'cargo'; lander.cargo = false; } } catch (e) { console.error(e); } }
     rng = Math.random;
     const card = introPending && !ghostRun; introPending = false;
@@ -7081,6 +7126,7 @@ details.act > .limits { margin: 0 0 8px; }
           ${r.extra ? `<p class="balance">+<span data-count="${r.extra}">${fmt(r.extra)}</span> bonus credits from landings and pickups</p>` : ''}
           ${mission.streakCr ? `<p class="balance streakline">+${fmt(mission.streakCr)} credits · landing streak ${streak.n} (+${streakPct()}%)</p>` : ''}
           ${betEndHtml(true)}
+          ${caveOfferHtml()}
           <div class="btns">
             ${EPILOGUES[d.id] ? '<button class="btn" id="epilogue">Epilogue</button>' : hasNext ? '<button class="btn" id="next">Next mission</button>' : ''}
             <button class="btn${hasNext || EPILOGUES[d.id] ? ' ghost' : ''}" id="go">Fly again</button>
@@ -7229,6 +7275,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (rsm) rsm.addEventListener('click', () => startMission(null));
     if (mission && mission.def.foodRun && (m === 'missionEnd' || m === 'brief')) { try { frWireEnd(card); } catch (e) { console.error(e); } }
     if (m === 'brief') { try { betWire(card); } catch (e) { console.error(e); } }
+    if (m === 'missionEnd') { try { caveWire(card); } catch (e) { console.error(e); } }
     const nx = $('next');
     if (nx) nx.addEventListener('click', () => openMission(missionSel + 1));
     const ep = $('epilogue');
@@ -23132,13 +23179,14 @@ details.act > .limits { margin: 0 0 8px; }
       <div class="fprices">${STALL.map(([id, base]) => { const s = FOOD_SEEDS.find(x => x.id === id), p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1), have = garden.pantry[id] || 0, sell = Math.round(p * 0.5);
         return `<div class="fprow"><span>${s.icon}</span><span><b>${s.name}</b><small>${catTag(s.cat)}you have ${have}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><button class="fb" data-buy="${id}"${credits < p * 10 || room < 10 ? ' disabled' : ''}>Buy 10<small>${p * 10} cr</small></button><button class="fb s" data-sell="${id}"${have < 10 ? ' disabled' : ''}>Sell 10<small>+${sell * 10}</small></button></div>`; }).join('')}
         ${SELL_LUX.filter(([id]) => garden.basket[id]).map(([id, base]) => { const p = priceOn(id, base, shipDay), y = priceOn(id, base, shipDay - 1);
-        return `<div class="fprow lux"><span>${giftIcon(id)}</span><span><b>Your ${esc(giftName(id).toLowerCase())}</b><small>${catTag('lux')}in your basket: ${garden.basket[id]}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><span></span><button class="fb s" data-lux="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('')}</div>
+        return `<div class="fprow lux"><span>${giftIcon(id)}</span><span><b>Your ${esc(giftName(id).toLowerCase())}</b><small>${catTag('lux')}in your basket: ${garden.basket[id]}</small></span><span class="fp">${p} cr ${arrow(p, y)}</span><span></span><button class="fb s" data-lux="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('')}${caveSellRows()}</div>
       <p class="zhave">You have ${fmt(credits)} cr · pantry ${pantryTotal()} of ${PANTRY_CAP} · ${daysOfFood()} days of food</p>
       <div class="btns"><button class="btn ghost" id="fsBye">Done</button></div></div>`;
     el.hidden = false;
     el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.buy, base = STALL.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (credits < p * 10) return; const got = pantryAdd(id, 10); if (!got) return; credits -= p * got; saveCosmetics(); sfx.coin(); openFoodStall(`${got} meals of ${FOOD_SEEDS.find(s => s.id === id).name.toLowerCase()}, boxed and sent up to the ship. Bev winks.`); }));
     el.querySelectorAll('[data-sell]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.sell, base = STALL.find(x => x[0] === id)[1], p = Math.round(priceOn(id, base, shipDay) * 0.5); if ((garden.pantry[id] || 0) < 10) return; pantryTake(id, 10); credits += p * 10; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev takes ten. “${p * 10} credits. Pleasure doing business, pilot.”`); }));
     el.querySelectorAll('[data-lux]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.lux, base = SELL_LUX.find(x => x[0] === id)[1], p = priceOn(id, base, shipDay); if (!garden.basket[id]) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; credits += p; saveCosmetics(); saveGarden(); sfx.coin(); openFoodStall(`Bev sniffs it. “Homegrown. Lovely.” +${p} cr.`); }));
+    caveSellWire(el);
     $('fsBye').addEventListener('click', () => { sfx.click(); el.hidden = true; });
   }
   // ---- crops in the room ----
@@ -23640,6 +23688,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (storyDone('left-behind') && !storyDone('home')) notes.push(['IT WAS HER.', 108, 122, -4]);
     if (d && d.owed > 0 && !d.cancelled) notes.push([`${fmt(d.owed)} cr!!!`, 256, 126, -6]);
     if (storyDone('overdue') && !storyDone('wrens-old-partner')) notes.push(['Wren knew her?', 14, 262, 5]);
+    if (caveArtifacts().includes('apexbadge')) notes.push(['Apex badge, Mars cave, floor 5+. WHY??', 252, 388, -4]);
     const debtHtml = !d ? '' : d.cancelled ? '<div class="ap-ledger"><span class="h">Owed to Apex</span><b class="ok">CANCELLED</b><small>The bank tore up the loans. Sable gets nothing.</small></div>'
       : d.owed <= 0 ? '<div class="ap-ledger"><span class="h">Owed to Apex</span><b class="ok">PAID IN FULL</b><small>Dottie framed the receipt. It’s above her bunk.</small></div>'
       : `<div class="ap-ledger"><span class="h">Owed to Apex</span><b>${fmt(d.owed)} cr</b><small>Paid ${fmt(d.paid)} so far · Sable adds 0.5% interest every night · paying it off stops her undercutting our jobs</small>
@@ -24094,8 +24143,9 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 191;
+  const BUILD = 192;
   const SHIPLOG = [
+    { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Some Mars landings find a cave. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24161,6 +24211,371 @@ details.act > .limits { margin: 0 0 8px; }
   // first food trader gets a NEW tag
   const traderTag = E => (E.id === 'hungry-freighter' || E.id === 'grocer-barge') && !fiSeen('trader') ? ' <i class="pc-dot">NEW</i>' : '';
   const traderSeen = E => { if (E.id === 'hungry-freighter' || E.id === 'grocer-barge') fiMark('trader'); return ''; };
+  // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
+  const CAVE_ITEMS = { iron: { name: 'Iron ore', icon: '🪨', sell: 30 }, amethyst: { name: 'Amethyst', icon: '💎', sell: 120 } };
+  let caveInv = (() => { try { return JSON.parse(store.get('ds-caveInv', '{}')) || {}; } catch (e) { return {}; } })();
+  const caveInvSave = () => store.set('ds-caveInv', JSON.stringify(caveInv));
+  const caveArtifacts = () => { try { return JSON.parse(store.get('ds-artifacts', '[]')) || []; } catch (e) { return []; } };
+  const CAVE_WORLDS = {
+    mars: { title: 'Rust cave', where: 'Mars', col: '#ff8a4a', floors: 8,
+      pal: { f1: '#4a2016', f2: '#521f15', fd: '#6e2c1c', fs: '#2c100b', wt: '#7a3826', wf: '#4a1c12', wl: '#a04a30', ws: '#2a0e09', dark: [10, 3, 2], lamp: [255, 190, 120], mote: '#ffcf9a' } }
+  };
+  // ---- the offer on the mission result ----
+  function caveOfferable() {
+    const d = mission && mission.def;
+    if (!d || d.foodRun || d.race != null || tut || inBase() || !CAVE_WORLDS[d.world] || mission.caveDone) return false;
+    return store.get('ds-caveForce', '') === '1' || lvHash('cave' + d.id + ':' + shipDay) < 0.45;
+  }
+  function caveOfferHtml() {
+    if (!caveOfferable()) return '';
+    const W = CAVE_WORLDS[mission.def.world];
+    return `<div class="cv-offer"><span class="h">🔦 Something past the pad</span><b>A cave mouth in the ridge</b>
+      <p>Gus’s scanner pings ore down there, and something moving. Your suit has three minutes of air. Want a look?</p>
+      <div class="chips"><span>FLOORS 1–${W.floors}</span><span>RUST CRABS</span><span>ORE · MUSHROOMS · SALVAGE</span></div>
+      <div class="btns"><button class="btn" id="caveGo">Explore the cave</button><button class="btn ghost" id="caveNo">Not today</button></div></div>`;
+  }
+  function caveWire(card) {
+    const go = $('caveGo'), no = $('caveNo');
+    if (go) go.addEventListener('click', () => { sfx.click(); caveStart(mission.def.world); });
+    if (no) no.addEventListener('click', () => { sfx.click(); mission.caveDone = true; const o = card.querySelector('.cv-offer'); if (o) o.remove(); });
+  }
+  // ---- a run through the cave ----
+  let cave = null;
+  const CT = 16, CW = 16, CH = 10;
+  function caveGen(floor) {
+    const g = Array.from({ length: CH }, () => Array(CW).fill('#'));
+    let x = 3 + Math.floor(Math.random() * 10), y = 2 + Math.floor(Math.random() * 6);
+    const sx = x, sy = y; let carved = 0, guard = 0;
+    while (carved < 66 && guard++ < 4000) {
+      if (g[y][x] === '#') { g[y][x] = '.'; carved++; }
+      if (Math.random() < 0.15) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const nx = x + dx, ny = y + dy; if (nx > 0 && nx < CW - 1 && ny > 0 && ny < CH - 1 && g[ny][nx] === '#') { g[ny][nx] = '.'; carved++; } }
+      const d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
+      x = Math.max(1, Math.min(CW - 2, x + d[0])); y = Math.max(1, Math.min(CH - 2, y + d[1]));
+    }
+    // distances from the start, to put the ladder far away and the crabs not on top of you
+    const dist = Array.from({ length: CH }, () => Array(CW).fill(-1)), q = [[sx, sy]]; dist[sy][sx] = 0;
+    while (q.length) { const [cx, cy] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy; if (g[ny] && g[ny][nx] === '.' && dist[ny][nx] < 0) { dist[ny][nx] = dist[cy][cx] + 1; q.push([nx, ny]); } } }
+    let lad = [sx, sy], far = 0;
+    const free = [];
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) if (dist[j][i] > 0) { free.push([i, j, dist[j][i]]); if (dist[j][i] > far) { far = dist[j][i]; lad = [i, j]; } }
+    const take = (minD) => { const opts = free.filter(([i, j, dd]) => dd >= minD && !(i === lad[0] && j === lad[1]) && !items.some(o => o.tx === i && o.ty === j)); if (!opts.length) return null; return opts[Math.floor(Math.random() * opts.length)]; };
+    const items = [];
+    const nOre = 3 + Math.floor(floor / 2);
+    for (let k = 0; k < nOre; k++) { const p = take(2); if (!p) break; const am = Math.random() < 0.18 + floor * 0.04; items.push({ k: 'ore', type: am ? 'amethyst' : 'iron', tx: p[0], ty: p[1], hp: am ? 3 : 2, solid: true }); }
+    for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { const p = take(1); if (!p) break; items.push({ k: 'mush', tx: p[0], ty: p[1] }); }
+    for (let k = 0; k < 1 + (Math.random() < 0.5 ? 1 : 0); k++) { const p = take(2); if (!p) break; items.push({ k: 'crate', tx: p[0], ty: p[1], hp: 1, solid: true }); }
+    for (let k = 0; k < 2; k++) { const p = take(1); if (!p) break; items.push({ k: 'bones', tx: p[0], ty: p[1] }); }
+    const foes = [], nFoe = Math.min(6, 1 + Math.floor(floor * 0.7));
+    for (let k = 0; k < nFoe; k++) { const p = take(4) || take(3); if (!p) break; const hp = 4 + Math.floor((floor - 1) / 3); foes.push({ x: p[0] * CT + 8, y: p[1] * CT + 10, hp, max: hp, dir: Math.random() * 6.28, t: Math.random() * 2, state: 'wander', cd: 1, hit: 0, wind: 0 }); }
+    return { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad };
+  }
+  const caveSolidAt = (px, py) => {
+    const tx = Math.floor(px / CT), ty = Math.floor(py / CT);
+    if (tx < 0 || ty < 0 || tx >= CW || ty >= CH) return true;
+    if (cave.map.g[ty][tx] === '#') return true;
+    return cave.map.items.some(o => o.solid && o.tx === tx && o.ty === ty);
+  };
+  const caveFree = (x, y, r = 4) => !caveSolidAt(x - r, y - 3) && !caveSolidAt(x + r, y - 3) && !caveSolidAt(x - r, y + 1) && !caveSolidAt(x + r, y + 1);
+  function caveMove(o, dx, dy) { if (caveFree(o.x + dx, o.y)) o.x += dx; if (caveFree(o.x, o.y + dy)) o.y += dy; }
+  function caveFloor(n) {
+    cave.floor = n; cave.deepest = Math.max(cave.deepest, n);
+    cave.map = caveGen(n);
+    cave.me.x = cave.map.spawn[0]; cave.me.y = cave.map.spawn[1];
+    cave.pops = []; cave.parts = []; cave.onLadder = false;
+    caveHud();
+    if (n > 1) caveSay(n >= cave.W.floors ? ['G', 'That’s as deep as my scanner goes. Grab what you can and come back up!'] : n === 4 ? ['C', 'Floor four! It’s getting warmer. Is it supposed to get warmer?'] : n === 6 ? ['G', 'The crabs down here are bigger. That’s not science, I just looked.'] : null);
+  }
+  function caveStart(world) {
+    const W = CAVE_WORLDS[world];
+    cave = { world, W, floor: 1, deepest: 1, o2: 180, o2Max: 180, hp: 5, hpMax: 5, loot: { mush: 0, iron: 0, amethyst: 0, cell: 0, cr: 0, badge: 0 }, kills: 0,
+      me: { x: 0, y: 0, dir: 0, aim: 0, frame: 0, moving: false, swingT: 0, swingCd: 0, inv: 0, kx: 0, ky: 0 }, keys: {}, stick: null, mouse: null, pops: [], parts: [], shake: 0, t0: performance.now(), last: performance.now(), raf: 0, ended: false, touch: matchMedia('(pointer: coarse)').matches };
+    const el = document.createElement('div'); el.id = 'caveRun'; el.className = 'cv-run'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', `${W.title} on ${W.where}`);
+    el.innerHTML = `<div class="cv-in">
+      <div class="cv-top" style="color:${W.col}"><div><span class="eb">${W.where} · ${esc(mission.def.name)}</span><h2>${W.title}</h2></div><span class="fl" id="cvFloor">FLOOR 1</span></div>
+      <div class="cv-hud"><div><span class="lab" id="cvO2t">SUIT O2 · 3:00</span><div class="cv-o2"><i id="cvO2"></i></div></div><div><span class="lab">SUIT</span><div class="cv-hp" id="cvHp"></div></div></div>
+      <div class="cv-stage"><canvas class="cv" id="cvCv" width="256" height="160"></canvas>
+        <div class="cv-keys" id="cvKeys"><span class="w">W</span><span class="a">A</span><span class="s">S</span><span class="d">D</span></div><div class="cv-mouse" id="cvMouse"><i></i>CLICK · SWING</div>
+        <div class="cv-stick" id="cvStick" hidden><i></i></div><button class="cv-swing" id="cvSwing" hidden aria-label="Swing">🔧</button>
+        <div class="cv-ladder" id="cvLadder" hidden><button class="btn" id="cvDown">Ladder down ↓</button></div></div>
+      <div class="cv-loot" id="cvLoot"></div>
+      <div class="cv-weap"><div><b>🔧 Gus’s wrench</b><br><small>${cave.touch ? 'Stick to walk · button to swing' : 'WASD to walk · click to swing toward the cursor'}</small></div><small>2 dmg</small></div>
+      <div class="cv-say" id="cvSay">${faceTag('G', '')}<p><b>GUS:</b> Lights on. Purple rock means money: whack it. Red crabs mean trouble: whack those too.</p></div>
+      <div class="cv-btns"><button class="btn ghost" id="cvUp">Head back up</button></div></div>`;
+    document.body.appendChild(el); paintFaces(el);
+    if (cave.touch) { $('cvStick').hidden = false; $('cvSwing').hidden = false; $('cvKeys').hidden = true; $('cvMouse').hidden = true; }
+    caveFloor(1); caveWireInput(el);
+    setTimeout(() => { const k = $('cvKeys'), m = $('cvMouse'); if (k) k.classList.add('fade'); if (m) m.classList.add('fade'); }, 6000);
+    cave.raf = requestAnimationFrame(caveLoop);
+  }
+  function caveSay(line) { if (!line) return; if (line[0] === 'C' && !crewIn('C')) line = ['G', line[2] || line[1]]; const s = $('cvSay'); if (!s) return; s.innerHTML = `${faceTag(line[0], '')}<p><b>${esc(SIGN[line[0]] || (line[0] === 'C' ? 'Kit' : line[0])).toUpperCase()}:</b> ${esc(line[1])}</p>`; paintFaces(s); }
+  function caveHud() {
+    if (!cave) return;
+    const f = $('cvFloor'); if (f) f.textContent = `FLOOR ${cave.floor}`;
+    const o = $('cvO2'), ot = $('cvO2t'), pct = Math.max(0, cave.o2 / cave.o2Max);
+    if (o) { o.style.width = `${pct * 100}%`; o.classList.toggle('low', cave.o2 < 30); }
+    if (ot) ot.textContent = `SUIT O2 · ${Math.floor(Math.max(0, cave.o2) / 60)}:${String(Math.floor(Math.max(0, cave.o2) % 60)).padStart(2, '0')}`;
+    const h = $('cvHp'); if (h) h.innerHTML = Array.from({ length: cave.hpMax }, (_, k) => `<i${k < cave.hp ? '' : ' class="off"'}></i>`).join('');
+    const L = cave.loot, l = $('cvLoot');
+    if (l) l.innerHTML = [['🍄', L.mush, ''], ['🪨', L.iron, ' iron'], ['💎', L.amethyst, ' amethyst'], ['🔋', L.cell, ' cell'], ['🪙', L.cr, ' cr'], ['🏅', L.badge, ' badge']].filter(x => x[1]).map(([i, n, s]) => `<span><em>${i}</em>${n}${s}</span>`).join('') || '<span class="none">Nothing yet. Whack some rocks.</span>';
+  }
+  function cavePop(x, y, text, col) { cave.pops.push({ x, y, text, col, t: 0 }); }
+  function caveBurst(x, y, col, n = 8) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 40; cave.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, life: 0.4 + Math.random() * 0.3, col }); } }
+  // ---- input: WASD and the mouse on a computer; a thumb stick and a button on a phone ----
+  function caveWireInput(el) {
+    const cv = $('cvCv');
+    const key = e => {
+      if (!cave || cave.ended) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const map = { w: 'u', arrowup: 'u', ArrowUp: 'u', s: 'd', ArrowDown: 'd', a: 'l', ArrowLeft: 'l', d: 'r', ArrowRight: 'r' };
+      if (map[k]) { cave.keys[map[k]] = e.type === 'keydown'; e.preventDefault(); e.stopImmediatePropagation(); return; }
+      if (e.type !== 'keydown') return;
+      if (k === ' ' || k === 'Enter' || k === 'e') { e.preventDefault(); e.stopImmediatePropagation(); if (cave.onLadder) caveDescend(); else caveSwing(); return; }
+      if (k === 'Escape') { e.stopImmediatePropagation(); }
+    };
+    cave.keyFn = key; addEventListener('keydown', key, true); addEventListener('keyup', key, true);
+    const toWorld = e => { const r = cv.getBoundingClientRect(); return [cave.view.x + (e.clientX - r.left) / r.width * cave.view.w, cave.view.y + (e.clientY - r.top) / r.height * cave.view.h]; };
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && cave && cave.view) cave.mouse = toWorld(e); });
+    cv.addEventListener('pointerdown', e => {
+      if (!cave || !cave.view) return;
+      if (e.pointerType === 'mouse') { cave.mouse = toWorld(e); caveSwing(); }
+      else { cave.touch = true; $('cvStick').hidden = false; $('cvSwing').hidden = false; const p = toWorld(e); cave.me.aim = Math.atan2(p[1] - (cave.me.y - 8), p[0] - cave.me.x); caveSwing(true); }
+    });
+    const st = $('cvStick'), knob = st.querySelector('i');
+    const stickAt = e => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy), max = r.width / 2 - 8; if (m > max) { dx *= max / m; dy *= max / m; } knob.style.transform = `translate(${dx}px, ${dy}px)`; cave.stick = m > 6 ? [dx / max, dy / max] : null; };
+    st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); stickAt(e); });
+    st.addEventListener('pointermove', e => { if (st.hasPointerCapture(e.pointerId)) stickAt(e); });
+    const stickEnd = () => { cave.stick = null; knob.style.transform = ''; };
+    st.addEventListener('pointerup', stickEnd); st.addEventListener('pointercancel', stickEnd);
+    $('cvSwing').addEventListener('pointerdown', e => { e.preventDefault(); caveSwing(true); });
+    $('cvDown').addEventListener('click', () => caveDescend());
+    $('cvUp').addEventListener('click', () => { sfx.click(); caveEnd(false); });
+  }
+  // ---- swinging the wrench ----
+  function caveSwing(autoAim) {
+    const c = cave, m = c.me; if (!c || c.ended || m.swingCd > 0) return;
+    if (c.mouse && !autoAim) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
+    if (autoAim) { // on a phone, swing at whatever's closest in reach
+      let best = null, bd = 30;
+      c.map.foes.forEach(f => { const d = Math.hypot(f.x - m.x, f.y - m.y); if (d < bd) { bd = d; best = [f.x, f.y - 4]; } });
+      if (!best) c.map.items.forEach(o => { if (!o.solid) return; const ox = o.tx * CT + 8, oy = o.ty * CT + 10, d = Math.hypot(ox - m.x, oy - m.y); if (d < 26 && d < bd) { bd = d; best = [ox, oy - 4]; } });
+      if (best) m.aim = Math.atan2(best[1] - (m.y - 8), best[0] - m.x);
+    }
+    m.swingT = 0.18; m.swingCd = 0.36;
+    const hx = m.x, hy = m.y - 8, inArc = (x, y, r) => { const d = Math.hypot(x - hx, y - hy); if (d > r) return false; let a = Math.atan2(y - hy, x - hx) - m.aim; while (a > Math.PI) a -= 6.283; while (a < -Math.PI) a += 6.283; return Math.abs(a) < 1.15 || d < 7; };
+    let hit = false;
+    c.map.foes.forEach(f => {
+      if (!inArc(f.x, f.y - 4, 22)) return;
+      f.hp -= 2; f.hit = 0.15; hit = true; const a = Math.atan2(f.y - hy, f.x - hx); caveMove(f, Math.cos(a) * 9, Math.sin(a) * 9); f.state = 'chase'; f.wind = 0;
+      cavePop(f.x, f.y - 14, '-2', '#ffe58a'); caveBurst(f.x, f.y - 4, '#e8703a', 5);
+      if (f.hp <= 0) { f.dead = true; c.kills++; caveBurst(f.x, f.y - 4, '#c8502a', 14); cavePop(f.x, f.y - 20, 'CRACK!', '#ff9a7a'); if (Math.random() < 0.3) { c.loot.iron++; cavePop(f.x, f.y - 6, '+IRON', '#c8ccd8'); } if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']); }
+    });
+    c.map.foes = c.map.foes.filter(f => !f.dead);
+    c.map.items.forEach(o => {
+      if (!o.solid || o.gone) return; const ox = o.tx * CT + 8, oy = o.ty * CT + 8;
+      if (!inArc(ox, oy, 24)) return;
+      o.hp--; hit = true; caveBurst(ox, oy, o.k === 'crate' ? '#a0703a' : o.type === 'amethyst' ? '#c8a2ff' : '#9a8a7a', 6);
+      if (o.hp > 0) { cavePop(ox, oy - 8, 'CHIP', '#c8ccd8'); return; }
+      o.gone = true; o.solid = false;
+      if (o.k === 'ore') { c.loot[o.type]++; cavePop(ox, oy - 10, o.type === 'amethyst' ? '+AMETHYST' : '+IRON', o.type === 'amethyst' ? '#d8c8ff' : '#c8ccd8'); if (o.type === 'amethyst' && c.loot.amethyst === 1) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays a fortune for those.']); }
+      else {
+        const r = Math.random(), artifact = c.floor >= 5 && !c.loot.badge && !caveArtifacts().includes('apexbadge') && Math.random() < 0.5;
+        if (artifact) { c.loot.badge = 1; cavePop(ox, oy - 10, '+???', '#c8a2ff'); caveSay(['G', 'Is that… an Apex badge? Down HERE? Bring that home. Dottie will want it for her board.']); }
+        else if (r < 0.3) { c.loot.cell++; cavePop(ox, oy - 10, '+FUEL CELL', '#9fe0b8'); }
+        else if (r < 0.65) { c.loot.iron += 2; cavePop(ox, oy - 10, '+2 IRON', '#c8ccd8'); }
+        else { const cr = 15 + Math.floor(Math.random() * 30); c.loot.cr += cr; cavePop(ox, oy - 10, `+${cr} CR`, '#ffd23a'); }
+      }
+    });
+    if (hit) { sfx.thud(); c.shake = 0.12; } else sfx.click();
+    caveHud();
+  }
+  function caveDescend() {
+    if (!cave || !cave.onLadder) return;
+    if (cave.floor >= cave.W.floors) { caveEnd(false); return; }
+    sfx.click(); caveFloor(cave.floor + 1);
+  }
+  // ---- the loop ----
+  function caveLoop(now) {
+    const c = cave; if (!c || c.ended) return;
+    const dt = Math.min(0.05, (now - c.last) / 1000); c.last = now;
+    const m = c.me;
+    // move
+    let ix = (c.keys.r ? 1 : 0) - (c.keys.l ? 1 : 0), iy = (c.keys.d ? 1 : 0) - (c.keys.u ? 1 : 0);
+    if (c.stick) { ix = c.stick[0]; iy = c.stick[1]; }
+    const mag = Math.hypot(ix, iy); m.moving = mag > 0.1;
+    if (m.moving) {
+      const sp = 52 * Math.min(1, mag) * (mag > 1 ? 1 / mag : 1);
+      caveMove(m, ix * sp * dt, iy * sp * dt);
+      m.dir = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 1 : 2) : (iy < 0 ? 3 : 0);
+      if (!c.mouse) m.aim = Math.atan2(iy, ix);
+    }
+    if (c.mouse) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
+    if (m.kx || m.ky) { caveMove(m, m.kx * dt, m.ky * dt); m.kx *= 0.82; m.ky *= 0.82; if (Math.abs(m.kx) + Math.abs(m.ky) < 2) m.kx = m.ky = 0; }
+    m.swingT = Math.max(0, m.swingT - dt); m.swingCd = Math.max(0, m.swingCd - dt); m.inv = Math.max(0, m.inv - dt);
+    // pick up mushrooms by walking over them
+    c.map.items.forEach(o => { if (o.k !== 'mush' || o.gone) return; if (Math.hypot(o.tx * CT + 8 - m.x, o.ty * CT + 10 - m.y) < 9) { o.gone = true; c.loot.mush++; sfx.coin(); cavePop(m.x, m.y - 26, '+MUSHROOM', '#ff9a8a'); caveHud(); } });
+    // the ladder
+    const onL = Math.floor(m.x / CT) === c.map.lad[0] && Math.floor((m.y - 2) / CT) === c.map.lad[1];
+    if (onL !== c.onLadder) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { lb.hidden = !onL; $('cvDown').textContent = c.floor >= c.W.floors ? 'Deepest floor · head back up ↑' : `Ladder down to floor ${c.floor + 1} ↓`; } }
+    // crabs
+    c.map.foes.forEach(f => {
+      f.hit = Math.max(0, f.hit - dt); f.cd = Math.max(0, f.cd - dt); f.t += dt;
+      const d = Math.hypot(m.x - f.x, m.y - f.y);
+      if (f.wind > 0) { f.wind -= dt; if (f.wind <= 0) { if (d < 15 && m.inv <= 0) { c.hp--; m.inv = 1; const a = Math.atan2(m.y - f.y, m.x - f.x); m.kx = Math.cos(a) * 120; m.ky = Math.sin(a) * 120; c.shake = 0.25; sfx.thud(); cavePop(m.x, m.y - 28, 'PINCH!', '#ff6b7a'); caveHud(); if (c.hp === 2) caveSay(['F', 'Pilot, your suit’s reading two out of five. Don’t be a hero. Be a pilot.']); } f.cd = 1.1; } return; }
+      if (d < 70) f.state = 'chase';
+      if (f.state === 'chase' && d > 4) { const sp = 24 + c.floor * 1.5; caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt); if (d < 12 && f.cd <= 0) f.wind = 0.4; }
+      else { if (f.t > 1.4) { f.t = 0; f.dir = Math.random() * 6.28; } caveMove(f, Math.cos(f.dir) * 10 * dt, Math.sin(f.dir) * 10 * dt); }
+    });
+    // air and suit
+    c.o2 -= dt; if (Math.floor(c.o2) !== Math.floor(c.o2 + dt)) caveHud();
+    if (c.o2 <= 30 && !c.warned) { c.warned = true; caveSay(['G', 'Thirty seconds of air! Ladder or rope, pilot, NOW!']); sfx.alarm && sfx.alarm(); }
+    if (c.o2 <= 0 || c.hp <= 0) { caveEnd(true); return; }
+    // effects
+    c.pops.forEach(p => p.t += dt); c.pops = c.pops.filter(p => p.t < 0.9);
+    c.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; }); c.parts = c.parts.filter(p => p.t < p.life);
+    c.shake = Math.max(0, c.shake - dt);
+    if (m.moving) m.frame = Math.floor(now / 130) % 4; else m.frame = 0;
+    caveDraw(now);
+    c.raf = requestAnimationFrame(caveLoop);
+  }
+  // ---- drawing: the cave, lit by your lantern and everything that glows ----
+  let caveCvs = null;
+  function caveDraw(t) {
+    const c = cave, out = $('cvCv'); if (!out) return;
+    const W = 256, H = 160, pal = c.W.pal;
+    if (!caveCvs) { const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; }; caveCvs = [mk(), mk()]; }
+    const [cv, dk] = caveCvs, x = cv.getContext('2d'), d = dk.getContext('2d'); x.imageSmoothingEnabled = false;
+    const P = (px0, py0, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(px0), Math.round(py0), w, h); };
+    const hash = (a, b) => { let h = a * 374761393 + b * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
+    const g = c.map.g, at = (i, j) => (g[j] && g[j][i]) || '#', lights = [];
+    x.clearRect(0, 0, W, H);
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+      if (at(i, j) === '#') continue; const X = i * CT, Y = j * CT;
+      P(X, Y, CT, CT, (i * 3 + j) % 5 ? pal.f1 : pal.f2);
+      for (let k = 0; k < 5; k++) P(X + Math.floor(hash(i * 5 + k, j * 11 + c.floor) * 15), Y + Math.floor(hash(i * 3 + c.floor, j + k * 7) * 15), 1 + (k % 2), 1, k % 2 ? pal.fd : pal.fs);
+      if (hash(i + c.floor, j * 3) < 0.18) { P(X + 3, Y + 9, 6, 1, pal.fs); P(X + 8, Y + 10, 4, 1, pal.fs); }
+    }
+    // the ladder
+    { const [li, lj] = c.map.lad, X = li * CT, Y = lj * CT; P(X + 1, Y + 1, 14, 14, '#000'); P(X + 1, Y + 1, 14, 2, pal.ws); P(X + 4, Y + 2, 1, 13, '#c8a070'); P(X + 11, Y + 2, 1, 13, '#c8a070'); for (let k = 0; k < 4; k++) P(X + 4, Y + 4 + k * 3, 8, 1, '#c8a070'); lights.push([X + 8, Y + 8, 20, [255, 210, 150]]); }
+    // things on the floor
+    c.map.items.forEach(o => {
+      if (o.gone) return; const X = o.tx * CT, Y = o.ty * CT;
+      if (o.k === 'ore') {
+        const a = o.type === 'amethyst' ? ['#5a3a8a', '#9a7aff', '#d8c8ff'] : ['#4a4038', '#8a7a6a', '#c8b8a0'];
+        P(X + 2, Y + 8, 12, 6, '#3a2a22'); P(X + 3, Y + 7, 3, 7, a[0]); P(X + 4, Y + 3, 3, 11, a[1]); P(X + 5, Y + 2, 1, 4, a[2]); P(X + 8, Y + 6, 3, 8, a[1]); P(X + 9, Y + 5, 1, 3, a[2]); P(X + 11, Y + 9, 2, 5, a[0]);
+        if (Math.floor(t / 260 + X) % 5 === 0) P(X + 5, Y + 3, 1, 1, '#fff');
+        if (o.type === 'amethyst') lights.push([X + 8, Y + 8, 30, [180, 120, 255]]);
+      } else if (o.k === 'mush') { P(X + 6, Y + 9, 2, 5, '#e8e0c8'); P(X + 3, Y + 6, 8, 4, '#ff6a5a'); P(X + 4, Y + 6, 6, 1, '#ff9a8a'); P(X + 5, Y + 7, 1, 1, '#fff'); P(X + 8, Y + 8, 1, 1, '#fff'); P(X + 10, Y + 10, 1, 4, '#e8e0c8'); P(X + 9, Y + 9, 3, 2, '#ff9a7a'); lights.push([X + 7, Y + 8, 12, [255, 120, 100]]); }
+      else if (o.k === 'crate') { P(X + 2, Y + 5, 12, 9, '#6a4420'); P(X + 2, Y + 5, 12, 2, '#a0703a'); P(X + 7, Y + 5, 2, 9, '#4a2c12'); P(X + 2, Y + 13, 12, 1, '#2a180a'); P(X + 3, Y + 9, 10, 1, '#4a2c12'); P(X + 4, Y + 6, 3, 1, '#ffcf3a'); }
+      else if (o.k === 'bones') { P(X + 3, Y + 10, 9, 2, '#d8d0b8'); P(X + 2, Y + 9, 2, 4, '#e8e0c8'); P(X + 11, Y + 9, 2, 4, '#e8e0c8'); P(X + 6, Y + 6, 4, 3, '#e8e0c8'); P(X + 7, Y + 7, 1, 1, '#000'); }
+    });
+    // walls, 3/4 view, with ember seams
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+      if (at(i, j) !== '#') continue;
+      const X = i * CT, Y = j * CT, front = j < CH - 1 && at(i, j + 1) !== '#';
+      P(X, Y, CT, CT, pal.wt);
+      for (let k = 0; k < 4; k++) P(X + Math.floor(hash(i * 9 + k, j * 5) * 13), Y + Math.floor(hash(i + k, j * 7) * 10), 3, 2, pal.wl);
+      if (j > 0 && at(i, j - 1) !== '#') P(X, Y, CT, 1, pal.wl);
+      if (front) {
+        P(X, Y + 7, CT, 9, pal.wf); for (let k = 0; k < 3; k++) P(X, Y + 9 + k * 2, CT, 1, k % 2 ? pal.ws : pal.wt); P(X, Y + CT - 1, CT, 1, pal.ws);
+        if (hash(i * 3, j + c.floor) < 0.35) { P(X + 2, Y + 11, 5, 1, '#ff8a4a'); P(X + 6, Y + 12, 4, 1, '#ff8a4a'); lights.push([X + 6, Y + 12, 12, [255, 120, 60]]); }
+      }
+    }
+    // crabs
+    c.map.foes.forEach(f => {
+      const X = f.x - 8, Y = f.y - 14, hit = f.hit > 0, raise = f.wind > 0 ? -2 : 0, col = hit ? '#fff' : '#c8502a', dk2 = hit ? '#ffe0d0' : '#7a2810', walk = Math.floor(t / 120 + f.x) % 2;
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(f.x, f.y, 6, 2, 0, 0, 6.283); x.fill();
+      P(X + 3, Y + 7, 10, 5, col); P(X + 4, Y + 6, 8, 1, col); P(X + 4, Y + 7, 8, 1, hit ? '#fff' : '#e8703a'); P(X + 1, Y + 5 + raise, 3, 3, dk2); P(X + 12, Y + 5 + raise, 3, 3, dk2); P(X, Y + 3 + raise, 2, 3, col); P(X + 14, Y + 3 + raise, 2, 3, col);
+      for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 12 + ((k + walk) % 2), 1, 2, dk2);
+      P(X + 5, Y + 4, 1, 3, dk2); P(X + 10, Y + 4, 1, 3, dk2); P(X + 5, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a'); P(X + 9, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a');
+      if (f.hp < f.max) { P(X + 2, Y - 2, 12, 2, '#2a0e09'); P(X + 2, Y - 2, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
+    });
+    // the pilot and the wrench
+    const m = c.me;
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(m.x, m.y, 6, 2, 0, 0, 6.283); x.fill();
+    if (!(m.inv > 0 && Math.floor(t / 80) % 2)) drawPerson(x, 'P', m.x - 8, m.y - 24, m.dir, m.frame, t);
+    const sw = m.swingT > 0, ang = m.aim;
+    x.save(); x.translate(m.x + Math.cos(ang) * 6, m.y - 10 + Math.sin(ang) * 4); x.rotate(ang + (sw ? -0.6 + (0.18 - m.swingT) * 8 : 0.9)); P(0, -1, 9, 2, '#d8dce8'); P(8, -2, 3, 4, '#8a93ab'); P(9, -1, 1, 2, '#2a2a36'); x.restore();
+    if (sw) { x.strokeStyle = `rgba(255,240,200,${m.swingT * 5})`; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y - 8, 15, ang - 1, ang + 1); x.stroke(); }
+    // light
+    d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H); d.fillStyle = `rgba(${pal.dark.join(',')},0.9)`; d.fillRect(0, 0, W, H);
+    d.globalCompositeOperation = 'destination-out';
+    const cut = (px0, py0, r, a) => { const gr = d.createRadialGradient(px0, py0, 0, px0, py0, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.beginPath(); d.arc(px0, py0, r, 0, 6.283); d.fill(); };
+    cut(m.x, m.y - 10, 62, 1);
+    d.save(); d.translate(m.x, m.y - 10); d.rotate(ang); const bg = d.createLinearGradient(0, 0, 100, 0); bg.addColorStop(0, 'rgba(0,0,0,.85)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = bg; d.beginPath(); d.moveTo(0, 0); d.lineTo(100, -30); d.lineTo(100, 30); d.closePath(); d.fill(); d.restore();
+    lights.forEach(([lx, ly, r]) => cut(lx, ly, r, 0.85));
+    x.drawImage(dk, 0, 0);
+    x.globalCompositeOperation = 'lighter';
+    const glow = (gx, gy, r, [R, G, B], a) => { const gr = x.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, `rgba(${R},${G},${B},${a})`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`); x.fillStyle = gr; x.beginPath(); x.arc(gx, gy, r, 0, 6.283); x.fill(); };
+    glow(m.x, m.y - 10, 54, pal.lamp, 0.14);
+    lights.forEach(([lx, ly, r, col]) => glow(lx, ly, r * 0.9, col, 0.2));
+    x.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 24; k++) { const mx = (hash(k, 3) * W + t / (40 + k * 3)) % W, my = (hash(k, 9) * H + Math.sin(t / 900 + k) * 6) % H; x.globalAlpha = 0.2 + 0.35 * hash(k, 5); P(mx, my, 1, 1, pal.mote); }
+    x.globalAlpha = 1;
+    c.parts.forEach(p => { x.globalAlpha = 1 - p.t / p.life; P(p.x, p.y, 1, 1, p.col); }); x.globalAlpha = 1;
+    x.font = 'bold 7px monospace'; x.textAlign = 'center';
+    c.pops.forEach(p => { const yy = p.y - p.t * 16; x.globalAlpha = 1 - p.t / 0.9; x.fillStyle = '#000'; x.fillText(p.text, p.x + 1, yy + 1); x.fillStyle = p.col; x.fillText(p.text, p.x, yy); }); x.globalAlpha = 1;
+    if (c.mouse && !c.touch) { const [rx, ry] = c.mouse; x.strokeStyle = 'rgba(255,181,71,.8)'; x.lineWidth = 1; x.beginPath(); x.arc(rx, ry, 4, 0, 6.283); x.stroke(); }
+    // a zoomed window that follows you
+    const vw = 170, vh = 106, sh = c.shake > 0 ? (Math.random() - 0.5) * 3 : 0;
+    const vx = Math.max(0, Math.min(W - vw, m.x - vw / 2)), vy = Math.max(0, Math.min(H - vh, m.y - 12 - vh / 2));
+    c.view = { x: vx, y: vy, w: vw, h: vh };
+    const o = out.getContext('2d'); o.imageSmoothingEnabled = false; o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
+    o.drawImage(cv, vx + sh, vy + sh, vw, vh, 0, 0, W, H);
+    const vg = o.createRadialGradient(128, 80, 60, 128, 80, 160); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); o.fillStyle = vg; o.fillRect(0, 0, W, H);
+    if (c.o2 < 30 && Math.floor(t / 400) % 2) { o.fillStyle = 'rgba(255,40,40,.08)'; o.fillRect(0, 0, W, H); }
+  }
+  // ---- coming back up: bank the haul ----
+  function caveEnd(fainted) {
+    const c = cave; if (!c || c.ended) return;
+    c.ended = true; cancelAnimationFrame(c.raf);
+    removeEventListener('keydown', c.keyFn, true); removeEventListener('keyup', c.keyFn, true);
+    const L = c.loot, lost = {};
+    if (fainted) for (const k of Object.keys(L)) { if (k === 'badge') continue; const keep = Math.floor(L[k] / 2); lost[k] = L[k] - keep; L[k] = keep; }
+    const meals = L.mush ? pantryAdd('mushroom', L.mush * 2) : 0;
+    caveInv.iron = (caveInv.iron || 0) + L.iron; caveInv.amethyst = (caveInv.amethyst || 0) + L.amethyst; caveInvSave();
+    if (L.cell) store.set('ds-fuelCells', String((+store.get('ds-fuelCells', '0')) + L.cell));
+    if (L.cr) credits += L.cr;
+    if (L.badge) { const a = caveArtifacts(); if (!a.includes('apexbadge')) { a.push('apexbadge'); store.set('ds-artifacts', JSON.stringify(a)); } }
+    saveCosmetics(); saveGarden();
+    store.set('ds-caveRuns', String((+store.get('ds-caveRuns', '0')) + 1));
+    store.set('ds-caveDeep', String(Math.max(+store.get('ds-caveDeep', '0'), c.deepest)));
+    if (mission) mission.caveDone = true;
+    const row = (icon, title, sub, to, rare) => `<div class="cv-row${rare ? ' rare' : ''}"><em>${icon}</em><div><b>${title}</b><small>${sub}</small></div><span class="to">${to}</span></div>`;
+    const rows = [
+      L.mush ? row('🍄', `${L.mush} cave mushroom${L.mush === 1 ? '' : 's'}`, 'protein · 2 meals each', `→ pantry<br>+${meals} meals`) : '',
+      L.iron ? row('🪨', `${L.iron} iron ore`, 'Bev buys it on Mars · Gus wants some too', `≈ ${fmt(L.iron * CAVE_ITEMS.iron.sell)} cr`) : '',
+      L.amethyst ? row('💎', `${L.amethyst} amethyst`, 'pretty, and pricey', `≈ ${fmt(L.amethyst * CAVE_ITEMS.amethyst.sell)} cr`) : '',
+      L.cell ? row('🔋', `${L.cell} fuel cell${L.cell === 1 ? '' : 's'}`, 'good for one flight each', `+${L.cell * 40} kg<br>next launch${L.cell > 1 ? 'es' : ''}`) : '',
+      L.cr ? row('🪙', `${fmt(L.cr)} loose credits`, 'found in a crate', `+${fmt(L.cr)} cr`) : '',
+      L.badge ? row('🏅', 'A rusted Apex badge', `found on floor ${c.deepest}. Why was Apex down here?`, '→ Dottie’s<br>Apex file', true) : ''
+    ].join('');
+    const el = $('caveRun'); if (!el) return;
+    const ln = fainted ? (crewIn('C') ? ['C', `I dragged you back to the lander! You were very heavy! You dropped some of the haul on the way. Sorry. Not sorry, you’re alive.`] : ['G', `I hauled you out on the winch line. You dropped half the haul on the way, but you’re breathing, so I’m calling it a win.`]) : L.badge ? ['F', 'An Apex badge. In a cave. On Mars. I’m pinning that to the board right now.'] : (caveInv.iron || 0) >= 10 ? ['G', 'That’s ten iron in the hold! Give me a bit and I could build you a rivet gun. Shoots from across the room. What could go wrong.'] : ['G', 'Bring me ten iron and I’ll build you a rivet gun. Shoots from across the room. What could go wrong.'];
+    el.querySelector('.cv-in').innerHTML = `<div class="cv-top" style="color:${c.W.col}"><div><span class="eb">${fainted ? (crewIn('C') ? 'Kit dragged you out' : 'Gus winched you out') : 'Back at the lander'}</span><h2>The haul</h2></div><span class="fl">DEEPEST: ${c.deepest}</span></div>
+      <div class="cv-stats"><div><b>${c.deepest}</b><small>FLOORS</small></div><div><b>${c.kills}</b><small>CRABS</small></div><div><b>${Math.floor(Math.max(0, c.o2) / 60)}:${String(Math.floor(Math.max(0, c.o2) % 60)).padStart(2, '0')}</b><small>O2 LEFT</small></div></div>
+      ${fainted ? `<p class="cv-lost">${c.hp <= 0 ? 'Your suit gave out.' : 'You ran out of air.'} Half the haul stayed in the cave.</p>` : ''}
+      <div class="cv-haul">${rows || '<p class="cv-lost">Empty pockets. The cave wins this one.</p>'}</div>
+      <div class="cv-say">${faceTag(ln[0], '')}<p><b>${esc(ln[0] === 'C' ? 'KIT' : (SIGN[ln[0]] || '').toUpperCase())}:</b> ${esc(ln[1])}</p></div>
+      <div class="cv-btns"><button class="btn" id="cvDone">Back to the ship</button></div>`;
+    paintFaces(el); sfx.coin();
+    $('cvDone').addEventListener('click', () => { sfx.click(); el.remove(); cave = null; setMode('missionEnd'); });
+    $('cvDone').focus({ preventScroll: true });
+  }
+  // fuel cells: one tops up the tank on the next launch
+  function caveFuelOnLaunch(d) {
+    const n = +store.get('ds-fuelCells', '0'); if (n <= 0 || !lander || d.foodRun) return;
+    store.set('ds-fuelCells', String(n - 1)); lander.fuel += 40;
+    setTimeout(() => showToast(`🔋 Cave fuel cell plugged in: +40 kg.${n - 1 ? ` ${n - 1} left.` : ''}`, 2400), 1200);
+  }
+  // Bev buys ore
+  function caveSellRows() {
+    return Object.entries(CAVE_ITEMS).filter(([id]) => caveInv[id] > 0).map(([id, it]) => { const p = priceOn(id, it.sell, shipDay), y = priceOn(id, it.sell, shipDay - 1);
+      return `<div class="fprow lux"><span>${it.icon}</span><span><b>Your ${esc(it.name.toLowerCase())}</b><small>from the caves · you have ${caveInv[id]}</small></span><span class="fp">${p} cr ${p > y ? '<i class="up">▲</i>' : p < y ? '<i class="dn">▼</i>' : ''}</span><span></span><button class="fb s" data-ore="${id}">Sell 1<small>+${p}</small></button></div>`; }).join('');
+  }
+  function caveSellWire(el) {
+    el.querySelectorAll('[data-ore]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.ore, p = priceOn(id, CAVE_ITEMS[id].sell, shipDay); if (!(caveInv[id] > 0)) return; caveInv[id]--; caveInvSave(); credits += p; saveCosmetics(); sfx.coin(); openFoodStall(id === 'amethyst' ? `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.` : `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
+  }
+  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'After some Mars mission landings', lock: 'Leave the Moon, then land a mission on Mars', what: 'Climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
