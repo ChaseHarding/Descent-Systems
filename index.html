@@ -1437,6 +1437,25 @@ body:has(.pz) .objective, body:has(.pz) .toast { visibility: hidden; }
 .sleepfade span { font-family: var(--f-mono); font-size: 13px; color: var(--regolith-dim); }
 .sleepfade .zz { font-family: var(--f-mono); font-size: 18px; letter-spacing: 0.4em; color: #8a93ab; animation: zz 1.6s ease-in-out infinite; }
 .sleepfade.still { animation: none; opacity: 1; }
+.inv { position: fixed; inset: 0; z-index: 70; background: rgba(3,5,12,.7); display: flex; align-items: flex-end; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.inv-card { position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: #0e1324; border: 1.5px solid #2a3458; border-radius: 18px; padding: 16px 14px 14px; display: flex; flex-direction: column; gap: 7px; text-align: left; box-sizing: border-box; }
+.inv-x { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; background: none; color: #8a93ab; font-size: 26px; cursor: pointer; }
+.inv-eb { font: 500 10.5px var(--f-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--flame); }
+.inv-t { font: 700 22px var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: #e8edf5; }
+.inv-sub, .inv-foot { margin: 0 0 4px; font: 11.5px/1.5 var(--f-mono); color: #a8b0c4; } .inv-foot { text-align: center; color: #8a93ab; margin: 6px 0 0; }
+.inv-sec { font: 500 10px var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: #8a93ab; margin: 6px 0 0; }
+.inv-r { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 9px; border: 1px solid #2a3458; border-radius: 12px; background: #121a30; }
+.inv-r canvas { width: 44px; height: 44px; border-radius: 8px; } .inv-r b { font: 700 14px var(--f-display); color: #e8edf5; } .inv-r small { display: block; font: 10.5px var(--f-mono); color: #8a93ab; }
+.inv-h { font-size: 10px; letter-spacing: 1px; color: #ff7aa8; } .inv-tag { margin-left: 6px; font: 600 9.5px var(--f-mono); letter-spacing: .12em; color: #ff7aa8; text-transform: uppercase; }
+.inv-r.pt { border-color: #ff7aa8; background: linear-gradient(90deg, #2a1424, #121a30); } .inv-r.dim { opacity: .5; }
+.inv-go { padding: 8px 12px; border: 1px solid var(--flame); border-radius: 9px; background: none; color: var(--flame); font: 600 12px var(--f-mono); cursor: pointer; } .inv-go.pt { background: #ff7aa8; border-color: #ff7aa8; color: #2a0a18; font-weight: 700; }
+.inv-r em { font: normal 11px var(--f-mono); color: #8a93ab; }
+.inv-hd { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; } .inv-hd > div { display: flex; flex-direction: column; gap: 2px; } .inv-hd canvas { width: 56px; height: 56px; border-radius: 10px; border: 2px solid #ff7aa8; }
+.inv-say { font: 12px/1.5 var(--f-mono); color: #f2ead8; background: #121a30; border: 1px solid #2a3458; border-radius: 12px; padding: 10px; } .inv-say b { color: #ff7aa8; }
+.inv-a { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid #2a3458; border-radius: 12px; background: #121a30; color: #e8edf5; cursor: pointer; }
+.inv-a b { font: 700 14px var(--f-display); } .inv-a small { font: 11px/1.4 var(--f-mono); color: #a8b0c4; }
+.inv-a:not([disabled]):hover, .inv-a:focus-visible { border-color: #ff7aa8; } .inv-a.stay { border-color: #6a3a5a; } .inv-a[disabled] { opacity: .45; cursor: default; }
+.inv-back { margin-top: 4px; padding: 8px; border: 0; background: none; color: #8a93ab; font: 12px var(--f-mono); cursor: pointer; }
 .cover { position: fixed; inset: 0; z-index: 90; background: #02030a; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: calc(44px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); box-sizing: border-box; transition: opacity .6s ease; overflow: hidden; }
 .cover.out { opacity: 0; pointer-events: none; }
 .cover-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: -2; }
@@ -1498,6 +1517,12 @@ body:has(.pz) .objective, body:has(.pz) .toast { visibility: hidden; }
 .lic-name input:focus-visible { outline: 2px solid var(--flame); outline-offset: 1px; }
 .lic-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px; align-items: center; }
 .lic-row > span { font-size: 12px; color: var(--regolith-dim); }
+.lic-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.lic-tabs { display: flex; gap: 5px; flex: 1 1 240px; } .lic-tabs button { flex: 1; padding: 9px 4px; border: 1px solid var(--space-2); border-radius: 8px; background: var(--space); color: var(--regolith-dim); font: 700 12px var(--f-display); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.lic-tabs button[aria-selected="true"] { background: var(--flame); border-color: var(--flame); color: #1a1208; }
+.lic-spr { display: flex; align-items: center; gap: 8px; } .lic-spr canvas { width: 124px; height: 60px; image-rendering: pixelated; background: linear-gradient(#cfe3ff, #9fb8e0); border-radius: 8px; }
+.lic-spr .btn { margin: 0; padding: 8px 12px; font-size: 12px; }
+.lic-panel { display: flex; flex-direction: column; gap: 10px; min-height: 120px; } .lic-note { margin: 0; font-size: 11px; color: var(--regolith-dim); }
 .lchips, .lsws { display: flex; flex-wrap: wrap; gap: 5px; }
 .lchips button { padding: 6px 9px; border: 1px solid var(--space-2); border-radius: 4px; background: var(--space); color: var(--regolith-dim); font-family: var(--f-mono); font-size: 11px; cursor: pointer; }
 .lchips button[aria-pressed="true"] { border-color: var(--flame); color: var(--flame); }
@@ -8806,7 +8831,7 @@ details.act > .limits { margin: 0 0 8px; }
   // how a pilot looks in sprite form: license basics, plus any wardrobe outfit and hat
   function lookFor(Lc) {
     const suit = (LIC_SUITS.find(x => x[0] === Lc.suit) || LIC_SUITS[0])[2], o = outfitOf(Lc);
-    const base = { skin: LIC_SKINS[Lc.skin] || LIC_SKINS[1], hair: LIC_HAIR_COLS[Lc.hairCol] || LIC_HAIR_COLS[1], style: Lc.hair, acc: Lc.acc, hat: Lc.hat };
+    const hcol = LIC_HAIR_COLS[Lc.hairCol] || LIC_HAIR_COLS[1], base = { skin: LIC_SKINS[Lc.skin] || LIC_SKINS[1], hair: hcol, style: Lc.hair, acc: Lc.acc, hat: Lc.hat, pilot2: true, beard: Lc.beard, beardCol: pilShade(hcol, 0.8) };
     return o ? { ...base, top: o.top, pants: o.pants, shoes: o.shoes, trim: o.trim, scarf: o.scarf, dots: o.dots } : { ...base, top: suit, pants: suit, shoes: '#2a3045', patch: true };
   }
   const pilotLook = () => lookFor(lic);
@@ -8856,7 +8881,7 @@ details.act > .limits { margin: 0 0 8px; }
     // hair
     const h = L.hair, H = (a, b, w, hh) => P(side ? X(a, w) : a, b, w, hh, h);
     const st = L.style;
-    if (st === 'curly') {
+    if (L.pilot2 && spriteHair2(st, dir, side, H, P, h)) { /* the creator's newer styles */ } else if (st === 'curly') {
       H(3, 0, 10, 4); H(2, 2, 2, 7); H(12, 2, 2, 7); H(4, 4, 2, 1); H(10, 4, 2, 1);
       if (dir === 3) H(3, 3, 10, 9);
       if (side) H(9, 3, 4, 8);
@@ -8890,6 +8915,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (dir === 3) H(4, 3, 8, 6);
       if (side) H(9, 3, 3, 4);
     }
+    if (L.beard) spriteBeard(L, dir, side, P, X);
     // accessories
     if (L.moth) {   // fuzzy moth head: big dark eyes and feathery antennae
       P(4, 2, 8, 9, '#f0e2c0'); P(3, 4, 1, 5, '#fff6e0'); P(12, 4, 1, 5, '#fff6e0');
@@ -10379,6 +10405,7 @@ details.act > .limits { margin: 0 0 8px; }
     px(c, 26, 61, 29, 9, bed.cols[0]); px(c, 26, 61, 29, 2, bed.cols[1]);
     if (bed.pattern === 'stars') for (const [a, b] of [[30, 65], [36, 67], [42, 64], [48, 68], [52, 65]]) px(c, a, b, 1, 1, '#ffe58a');
     px(c, 4, 70, 54, 8, '#f4ead6'); px(c, 4, 70, 54, 1, '#fbf6ec'); px(c, 4, 77, 54, 1, '#c9b897');
+    denKeepsakes(c);
     // the seat by the window: you sit here, and whoever dropped by sits beside you
     const seat = it('seat');
     seat.back(c, bed.cols, bed.pattern, t);
@@ -10707,9 +10734,9 @@ details.act > .limits { margin: 0 0 8px; }
     if (!denUI) {
       denUI = { spot: 'wallL', trying: null, anim: 0, typer: 0, note: '', cat: denPickCat(denLook), catAwake: 0, visitor: null, talking: null, lastLine: '' };
       const guests = denGuests();
-      if (Math.random() < 0.55) denUI.visitor = guests[Math.floor(Math.random() * guests.length)];
+      denUI.visitor = stayToday();
       if (denUI.visitor) setTimeout(() => photoCheck(denLook), 0);
-      denUI.say = denUI.visitor ? [denUI.visitor, denTalkFor(denUI.visitor, denLook)]
+      denUI.say = denUI.visitor ? [denUI.visitor, stayToday() ? HANG[denUI.visitor].morning : denTalkFor(denUI.visitor, denLook)]
         : denUI.cat ? ['A', 'Mrrp. (Apogee let herself in again. Nobody knows how. The door was locked.)']
         : ['F', DEN_ALONE[Math.floor(Math.random() * DEN_ALONE.length)]];
       fresh = true;
@@ -10825,15 +10852,7 @@ details.act > .limits { margin: 0 0 8px; }
     });
     const balB = $('denBalc'); if (balB) balB.addEventListener('click', () => balcGo(!inBalc()));
     const arcB = $('denArcade'); if (arcB) arcB.addEventListener('click', () => { sfx.click(); setMode('arcade'); });
-    if ($('denInvite')) $('denInvite').addEventListener('click', () => {
-      const guests = denGuests().filter(g => g !== denUI.visitor);
-      const pg = bond.partners.filter(w => guests.includes(w)), who = pg.length && Math.random() < 0.5 ? pg[Math.floor(Math.random() * pg.length)] : guests[Math.floor(Math.random() * guests.length)];
-      denUI.visitor = who; sfx.knock();
-      denUI.pendingSay = [who, denTalkFor(who, look())];
-      renderDen(true);
-      if (isPartner(who) && doubleBook(who, 'pad')) return;
-      photoCheck(look());
-    });
+    if ($('denInvite')) $('denInvite').addEventListener('click', () => { sfx.click(); openInvite(); });
     card.querySelectorAll('[data-spot]').forEach(b => b.addEventListener('click', () => pick(b.dataset.spot)));
     card.querySelectorAll('[data-den]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.den;
@@ -13282,7 +13301,7 @@ details.act > .limits { margin: 0 0 8px; }
       shipDay = next; store.set('ds-shipDay', String(shipDay)); store.set('ds-sleepAt', String(flightsDone())); store.set('ds-dayStart', String(flightsDone())); applyEvening();
       if (projDone('sprinkler')) { garden.beds.forEach(b => { if (b && !bedReady(b)) { b.wd = shipDayKey(); b.w = (b.w || 0) + 1; } }); saveGarden(); }
       crewCache = null;
-      if (denUI) { denUI.visitor = null; denUI.say = MORNING[Math.floor(Math.random() * MORNING.length)]; }
+      if (denUI) { const sw = stayToday(); denUI.visitor = sw; denUI.say = sw ? [sw, HANG[sw].morning] : MORNING[Math.floor(Math.random() * MORNING.length)]; }
       if (mode === 'den') renderDen(true);
       eventHello();
       try { dramaOvernight(); admirerOvernight(); couplesOvernight(); } catch (e) {}
@@ -14320,7 +14339,7 @@ details.act > .limits { margin: 0 0 8px; }
   const DW = 200, DH = 112, FY = 100;   // backdrop size and where feet stand
   let dateS = null;
   function playDate(who, key, lines, chapter, after, opts = {}) {
-    dateS = { who, key, bg: opts.bg || (key === 'ask' ? 'domebg' : DATE_BG[who + key] || 'quiet'), guests: opts.guests || [], ev: opts.ev || null, stage: opts.stage !== false, lines, chapter, after, i: 0, phase: 'intro', t0: performance.now(), typer: 0, outroAt: 0, romantic: key === 'ask' || +key >= 8 };
+    dateS = { who, key, bg: opts.bg || (key === 'ask' ? 'domebg' : DATE_BG[who + key] || 'quiet'), guests: opts.guests || [], ev: opts.ev || null, stage: opts.stage !== false, lines, chapter, after, i: 0, phase: 'intro', t0: performance.now(), typer: 0, outroAt: 0, romantic: key === 'ask' || key === 'hang' || +key >= 8 };
     setMode('datescene');
   }
   // a pixel star field
@@ -14328,6 +14347,7 @@ details.act > .limits { margin: 0 0 8px; }
   const dGlow = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
   const dPlanet = (c, x, y, r, col, shade = 'rgba(0,0,0,0.38)') => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.fillStyle = shade; c.beginPath(); c.arc(x + r * 0.35, y + r * 0.2, r, 0, Math.PI * 2); c.fill(); };
   function dateBg(c, id, t) {
+    if (id === 'mypad' || id === 'mypadnight') { myPadBg(c, id === 'mypadnight', t); return; }
     const W = DW, F = 86;   // the wall/floor line
     const room = (wall, floor) => { px(c, 0, 0, W, F, wall); px(c, 0, F, W, DH - F, floor); px(c, 0, F, W, 1, 'rgba(255,255,255,0.08)'); };
     const lamp = (x, y, col = 'rgba(255,214,140,A)') => dGlow(c, x, y, 26, col, 0.28 + 0.04 * Math.sin(t / 500));
@@ -16357,15 +16377,14 @@ details.act > .limits { margin: 0 0 8px; }
     const p = off.getContext('2d'), P = (a, b, w, h, col) => { p.fillStyle = col; p.fillRect(a, b, w, h); };
     const out = outfitOf(L), skin = LIC_SKINS[L.skin] || LIC_SKINS[1], hc = LIC_HAIR_COLS[L.hairCol] || LIC_HAIR_COLS[1], suit = out ? out.top : (LIC_SUITS.find(s => s[0] === L.suit) || LIC_SUITS[0])[2];
     if (!bare) { const g = p.createLinearGradient(0, 0, 0, 32); g.addColorStop(0, '#cfe3ff'); g.addColorStop(1, '#9fb8e0'); p.fillStyle = g; p.fillRect(0, 0, 32, 32); }
-    if (L.hair === 'long') P(8, 10, 16, 14, hc);
+    pilotHairBack(P, p, L, hc);
     // suit with a mission patch, neck, head
     P(4, 25, 24, 7, suit); P(6, 24, 20, 1, suit); P(12, 24, 8, 3, 'rgba(0,0,0,0.18)');
     if (!out) { P(20, 27, 3, 3, '#ffb547'); P(21, 28, 1, 1, '#0a0e1c'); }
     else { if (out.trim) { P(15, 26, 2, 6, out.trim); P(9, 25, 1, 7, out.trim); P(22, 25, 1, 7, out.trim); } if (out.scarf) P(8, 24, 16, 3, out.scarf); if (out.dots) for (const [a, b] of [[7, 28], [11, 30], [20, 28], [24, 30], [17, 29]]) P(a, b, 1, 1, out.dots); }
     P(14, 21, 4, 4, skin); P(14, 23, 4, 1, 'rgba(0,0,0,0.15)');
     P(11, 8, 10, 1, skin); P(10, 9, 12, 11, skin); P(11, 20, 10, 2, skin); P(9, 13, 1, 3, skin); P(22, 13, 1, 3, skin);
-    P(13, 14, 2, 2, '#1a1a2a'); P(18, 14, 2, 2, '#1a1a2a'); P(13, 14, 1, 1, '#ffffff'); P(18, 14, 1, 1, '#ffffff');
-    P(14, 18, 4, 1, '#8a3a3a'); P(13, 17, 1, 1, '#8a3a3a'); P(18, 17, 1, 1, '#8a3a3a'); P(12, 17, 1, 1, 'rgba(255,120,120,0.5)'); P(19, 17, 1, 1, 'rgba(255,120,120,0.5)');
+    pilotFace2(P, L, skin, hc);
     // hair
     const H = (a, b, w, h) => P(a, b, w, h, hc);
     if (L.hair === 'short') { H(10, 7, 12, 3); H(9, 9, 2, 4); H(21, 9, 2, 3); H(12, 10, 5, 1); }
@@ -16374,6 +16393,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (L.hair === 'bun') { H(10, 7, 12, 3); H(9, 9, 2, 3); H(21, 9, 2, 3); H(14, 3, 4, 4); H(13, 4, 6, 2); }
     if (L.hair === 'buzz') { P(10, 8, 12, 2, hc); P(10, 10, 1, 2, hc); P(21, 10, 1, 2, hc); }
     if (L.hair === 'mohawk') { H(14, 3, 4, 7); H(13, 5, 6, 2); }
+    pilotHairFront(P, L, hc);
     // accessories
     if (L.acc === 'glasses') { p.strokeStyle = '#1a1a2a'; p.lineWidth = 1; p.strokeRect(12.5, 13.5, 3, 3); p.strokeRect(17.5, 13.5, 3, 3); P(16, 14, 1, 1, '#1a1a2a'); }
     if (L.acc === 'goggles') { P(9, 10, 14, 1, '#5a4636'); P(11, 8, 4, 3, '#3a4668'); P(17, 8, 4, 3, '#3a4668'); P(12, 9, 2, 1, '#8fd3ff'); P(18, 9, 2, 1, '#8fd3ff'); }
@@ -16383,6 +16403,7 @@ details.act > .limits { margin: 0 0 8px; }
       p.strokeStyle = '#e8ebf2'; p.lineWidth = 1.2; p.beginPath(); p.arc(16, 14, 10.5, 0, Math.PI * 2); p.stroke();
       P(9, 6, 3, 1, 'rgba(255,255,255,0.8)'); P(8, 7, 1, 3, 'rgba(255,255,255,0.6)'); P(8, 23, 16, 2, '#e8ebf2'); P(8, 24, 16, 1, '#9aa3b8');
     }
+    pilotAcc2(P, L);
     if (L.hat && L.hat !== 'none' && L.acc !== 'helmet') drawPortraitHat(P, L.hat);
     c.save(); c.imageSmoothingEnabled = false; c.drawImage(off, x, y, size, size); c.restore();
   }
@@ -16497,11 +16518,9 @@ details.act > .limits { margin: 0 0 8px; }
       ${radioQuote(['F', licenseFrom === 'intro' ? 'Hold still. Regulation photo. Type your name, pick your look, and I’ll make it official.' : licDottie()])}
       <div class="lic-edit">
         <label class="lic-name"><span>Name on the license</span><input id="licName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" value="${licenseFrom === 'intro' && lic.name === 'Pilot' ? '' : esc(lic.name)}"></label>
-        <div class="lic-row"><span>Hair</span><div class="lchips">${chips('hair', LIC_HAIR)}</div></div>
-        <div class="lic-row"><span>Hair color</span><div class="lsws">${sws('hairCol', LIC_HAIR_COLS, 'Hair color')}</div></div>
-        <div class="lic-row"><span>Skin</span><div class="lsws">${sws('skin', LIC_SKINS, 'Skin tone')}</div></div>
-        <div class="lic-row"><span>Flight suit</span><div class="lsws">${LIC_SUITS.map(([id, label, col]) => `<button class="lsw" data-lic="suit" data-v="${id}" style="background:${col}" aria-label="${label}" aria-pressed="${lic.suit === id}"></button>`).join('')}</div></div>
-        <div class="lic-row"><span>Extra</span><div class="lchips">${chips('acc', LIC_ACC)}</div></div>
+        <div class="lic-top"><div class="lic-tabs" role="tablist">${LIC_TABS.map(([id, label]) => `<button role="tab" data-ltab="${id}" aria-selected="${licTab === id}">${label}</button>`).join('')}</div>
+        <div class="lic-spr"><canvas id="licSpr" width="62" height="30" aria-hidden="true"></canvas><button class="btn ghost" id="licShuffle">Shuffle</button></div></div>
+        <div id="licPanel" class="lic-panel"></div>
       </div>
       <p class="limits">Your rank goes up as you land, finish missions, visit worlds and earn badges.</p>
       ${licenseFrom === 'intro' ? '<div class="btns"><button class="btn" id="licStamp">Sign and stamp it</button><button class="link" id="introSkip">Skip intro</button></div>'
@@ -16511,11 +16530,7 @@ details.act > .limits { margin: 0 0 8px; }
     paintLicense();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mode === 'license') paintLicense(); });
     $('licName').addEventListener('input', e => { lic.name = e.target.value.trim() || 'Pilot'; saveLic(); paintLicense(); });
-    card.querySelectorAll('[data-lic]').forEach(b => b.addEventListener('click', () => {
-      const key = b.dataset.lic, v = /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v;
-      lic[key] = v; if (key === 'suit') lic.outfit = null; saveLic(); sfx.click(); paintLicense();
-      card.querySelectorAll(`[data-lic="${key}"]`).forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    }));
+    licWire(card);
     if (licenseFrom === 'intro') {
       $('licStamp').addEventListener('click', introStamp);
       $('introSkip').addEventListener('click', () => endIntro(false));
@@ -23091,7 +23106,7 @@ details.act > .limits { margin: 0 0 8px; }
         const gap = g.t - d.rival.time; if ((missionStars[d.id] || 0) >= 3) continue; if (!best || Math.abs(gap) < Math.abs(best.gap)) best = { d, gap, t: g.t }; } return best; })();
     const hd = y ? Object.entries(y.hd).filter(([w]) => mrMet(w)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4) : [];
     const hot = heat >= 2 || (y && y.crash > 0) || emerg;
-    const [tw, tl] = mrTopLine(y, hot);
+    const [tw, tl] = stayToday() ? [stayToday(), HANG[stayToday()].morning] : mrTopLine(y, hot);
     const gos = mrGossip();
     const stat = (v, l, col) => `<div class="mr-st"><b${col ? ` style="color:${col}"` : ''}>${v}</b><span>${l}</span></div>`;
     const yStats = y ? [stat(y.flights, y.flights === 1 ? 'flight' : 'flights'), stat(`${y.cred >= 0 ? '+' : '−'}${fmt(Math.abs(y.cred))}`, 'credits', y.cred >= 0 ? '#ffd27a' : '#ff6b5e'),
@@ -24251,7 +24266,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 205;
+  const BUILD = 206;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24264,6 +24279,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 203, who: 'G', tag: 'FIX', sec: 'cave', t: 'Sharper cave pop-ups, a proper first cave', s: 'Words like +3 IRON and DAZED are crisp and readable now. And the first trip into a cave starts with Gus and Dottie explaining why a landing company is suddenly spelunking. Gus also hands over his good wrench.' },
     { v: 204, who: 'F', tag: 'NEW', sec: 'ship', t: 'A proper cover', s: 'The game now opens on the Second Wind cruising between worlds. Tap Continue and you wake up in your Pad.' },
     { v: 205, who: 'G', tag: 'NEW', sec: 'ship', t: 'Biscuit away!', s: 'Every launch from the ship now opens the hangar door and drops Biscuit out toward the planet. Tap to skip. Retries after a crash go straight back in.' },
+    { v: 206, who: 'F', tag: 'NEW', sec: 'ship', t: 'Your look, your Pad', s: 'The pilot license has tabs now: 20 hairstyles, eyes, brows, mouths, facial hair, freckles and more, plus Shuffle. And nobody walks into your Pad uninvited anymore: invite who you like, and hang out with your partner.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24637,6 +24653,349 @@ details.act > .limits { margin: 0 0 8px; }
     addEventListener('keydown', key, true);
     $('coverGo').addEventListener('click', go);
     setTimeout(() => { const b = $('coverGo'); if (b) b.focus({ preventScroll: true }); }, 0);
+  }
+  // ==== Pilot creator, part 2: more hair, eyes, brows, mouths, facial hair and face marks ====
+  // (new skins and colours go on the END of the old lists so saved pilots keep their look; PIL_SKIN_ORDER sorts the swatches)
+  LIC_SKINS.push('#ffe6d2', '#d9a578', '#3c2214');
+  const PIL_SKIN_ORDER = [6, 0, 1, 7, 2, 3, 4, 5, 8];
+  LIC_HAIR_COLS.push('#8a2e1a', '#3aa8a0', '#8a5ad8', '#8a8a94');
+  LIC_HAIR.splice(0, LIC_HAIR.length,
+    ['short', 'Short'], ['side', 'Side part'], ['buzz', 'Buzz'], ['undercut', 'Undercut'], ['spiky', 'Spiky'], ['slick', 'Slicked'], ['shaggy', 'Shaggy'], ['curly', 'Curly'],
+    ['afro', 'Afro'], ['locs', 'Locs'], ['bob', 'Bob'], ['long', 'Long'], ['waves', 'Waves'], ['pony', 'Ponytail'], ['braids', 'Braids'], ['pigtails', 'Pigtails'],
+    ['bun', 'Bun'], ['spacebuns', 'Space buns'], ['mohawk', 'Mohawk'], ['none', 'Bald']);
+  LIC_ACC.push(['earring', 'Earring'], ['patch', 'Eye patch']);
+  const PIL_EYES = [['round', 'Round'], ['wide', 'Wide'], ['narrow', 'Narrow'], ['sleepy', 'Sleepy'], ['lashes', 'Lashes'], ['sharp', 'Sharp']];
+  const PIL_EYE_COLS = ['#1a1a2a', '#5a3520', '#8a6a2a', '#2f7a4a', '#3a6ad8', '#7a8a9a'];
+  const PIL_BROWS = [['none', 'None'], ['soft', 'Soft'], ['thick', 'Thick'], ['arched', 'Arched'], ['stern', 'Stern']];
+  const PIL_MOUTH = [['smile', 'Smile'], ['grin', 'Grin'], ['smirk', 'Smirk'], ['flat', 'Flat'], ['oh', 'Oh']];
+  const PIL_BEARD = [['none', 'None'], ['stubble', 'Stubble'], ['stache', 'Mustache'], ['goatee', 'Goatee'], ['beard', 'Full beard'], ['burns', 'Sideburns']];
+  const PIL_MARK = [['none', 'None'], ['freckles', 'Freckles'], ['blush', 'Rosy'], ['mole', 'Beauty mark'], ['scar', 'Scar'], ['bandage', 'Bandage']];
+  const pilShade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
+  // hair that hangs behind the head
+  function pilotHairBack(P, p, L, hc) {
+    const H = (a, b, w, h) => P(a, b, w, h, hc), dk = pilShade(hc, 0.78);
+    switch (L.hair) {
+      case 'long': H(8, 10, 16, 14); break;
+      case 'waves': H(7, 10, 18, 14); for (const yy of [13, 17, 21]) { P(7, yy, 1, 2, dk); P(24, yy + 1, 1, 2, dk); } P(8, 24, 3, 1, hc); P(21, 24, 3, 1, hc); break;
+      case 'bob': H(8, 9, 16, 13); break;
+      case 'shaggy': H(8, 9, 16, 11); break;
+      case 'afro': p.fillStyle = hc; p.beginPath(); p.arc(16, 12, 11, 0, 6.283); p.fill(); p.fillStyle = dk; for (const [a, b] of [[8, 7], [23, 9], [10, 17], [22, 16], [16, 3]]) p.fillRect(a, b, 1, 1); break;
+      case 'locs': for (let k = 0; k < 4; k++) { H(7 + k, 11 + (k % 2), 1, 13 - k); H(24 - k, 11 + (k % 2), 1, 13 - k); } break;
+      case 'pony': H(22, 9, 3, 4); H(23, 13, 3, 9); P(24, 14, 1, 7, dk); break;
+      case 'braids': for (const bx of [7, 23]) for (let yy = 12; yy < 26; yy += 2) { P(bx, yy, 2, 2, (yy / 2) % 2 ? hc : dk); } P(7, 26, 2, 1, '#ff9ad5'); P(23, 26, 2, 1, '#ff9ad5'); break;
+      case 'pigtails': H(5, 10, 4, 9); H(23, 10, 4, 9); P(6, 19, 2, 2, hc); P(24, 19, 2, 2, hc); break;
+    }
+  }
+  // hair on top, for the new styles (the six original styles keep their own drawing)
+  function pilotHairFront(P, L, hc) {
+    const H = (a, b, w, h) => P(a, b, w, h, hc), dk = pilShade(hc, 0.78), hi = 'rgba(255,255,255,.28)';
+    switch (L.hair) {
+      case 'side': H(10, 7, 12, 3); H(9, 8, 2, 6); H(21, 9, 2, 4); H(10, 10, 9, 1); H(10, 11, 4, 1); P(18, 7, 1, 2, dk); break;
+      case 'undercut': H(11, 5, 11, 4); H(16, 9, 6, 2); H(20, 11, 2, 1); P(10, 9, 1, 5, 'rgba(0,0,0,.18)'); P(21, 9, 1, 5, 'rgba(0,0,0,.18)'); P(10, 9, 1, 4, pilShade(hc, 1) + '66'); P(13, 6, 5, 1, hi); break;
+      case 'spiky': H(10, 7, 12, 3); H(9, 8, 2, 4); H(21, 8, 2, 4); H(10, 5, 2, 2); H(13, 3, 2, 4); H(16, 3, 2, 4); H(19, 4, 2, 3); H(11, 10, 2, 1); H(19, 10, 2, 1); break;
+      case 'slick': H(10, 6, 12, 4); H(9, 8, 2, 3); H(21, 8, 2, 3); P(12, 7, 7, 1, hi); P(11, 9, 10, 1, dk); break;
+      case 'shaggy': H(10, 6, 12, 5); H(9, 8, 2, 7); H(21, 8, 2, 7); H(11, 11, 2, 1); H(15, 11, 2, 1); H(19, 11, 2, 1); break;
+      case 'afro': H(10, 5, 12, 5); H(9, 7, 2, 6); H(21, 7, 2, 6); break;
+      case 'locs': H(10, 7, 12, 3); H(9, 9, 2, 6); H(21, 9, 2, 6); H(12, 10, 2, 1); H(17, 10, 2, 1); P(13, 8, 1, 2, dk); P(18, 8, 1, 2, dk); break;
+      case 'bob': H(10, 7, 12, 3); H(9, 9, 2, 12); H(21, 9, 2, 12); H(10, 10, 12, 2); break;
+      case 'waves': H(10, 7, 12, 3); H(9, 9, 2, 8); H(21, 9, 2, 8); H(11, 10, 5, 1); H(17, 10, 3, 1); break;
+      case 'pony': H(10, 7, 12, 3); H(9, 9, 2, 3); H(21, 9, 2, 3); P(21, 10, 2, 1, '#ff6b5e'); break;
+      case 'braids': H(10, 7, 12, 3); H(9, 9, 2, 4); H(21, 9, 2, 4); P(16, 7, 1, 3, dk); break;
+      case 'pigtails': H(10, 7, 12, 3); H(9, 9, 2, 3); H(21, 9, 2, 3); H(11, 10, 3, 1); P(7, 10, 2, 1, '#ff9ad5'); P(23, 10, 2, 1, '#ff9ad5'); break;
+      case 'spacebuns': H(10, 7, 12, 3); H(9, 9, 2, 3); H(21, 9, 2, 3); H(9, 3, 5, 5); H(18, 3, 5, 5); P(10, 4, 2, 1, hi); P(19, 4, 2, 1, hi); break;
+    }
+  }
+  // eyes, brows, facial hair, mouth and marks: replaces the old one-size face
+  function pilotFace2(P, L, skin, hc) {
+    const ec = PIL_EYE_COLS[L.eyeCol || 0] || PIL_EYE_COLS[0], bc = pilShade(hc, 0.8), lid = pilShade(skin, 0.82), mo = '#8a3a3a', ink = '#1a1a2a';
+    // marks that sit under everything
+    if (L.mark === 'freckles') for (const [a, b] of [[12, 16], [14, 17], [11, 17], [19, 16], [17, 17], [20, 17]]) P(a, b, 1, 1, 'rgba(140,70,40,.55)');
+    if (L.mark === 'blush') { P(11, 16, 3, 1, 'rgba(255,110,130,.55)'); P(18, 16, 3, 1, 'rgba(255,110,130,.55)'); }
+    // eyes
+    for (const ex of [13, 18]) {
+      const e = L.eyes || 'round';
+      if (e === 'round' || e === 'lashes') { P(ex, 14, 2, 2, ec); P(ex, 14, 1, 1, '#ffffff'); }
+      else if (e === 'wide') { P(ex, 13, 2, 3, ec); P(ex, 13, 1, 1, '#ffffff'); P(ex - (ex < 16 ? 1 : -2), 14, 1, 1, '#f4f4f8'); }
+      else if (e === 'narrow') { P(ex, 15, 2, 1, ec); }
+      else if (e === 'sleepy') { P(ex, 14, 2, 1, lid); P(ex, 15, 2, 1, ec); }
+      else if (e === 'sharp') { P(ex, 14, 2, 1, ec); P(ex < 16 ? ex + 1 : ex, 15, 1, 1, ec); P(ex < 16 ? ex : ex + 1, 14, 1, 1, '#ffffff'); }
+      if (e === 'lashes') P(ex < 16 ? ex - 1 : ex + 2, 13, 1, 1, ink);
+    }
+    // brows
+    const b = L.brows || 'none';
+    if (b === 'soft') { P(13, 12, 2, 1, bc); P(18, 12, 2, 1, bc); }
+    if (b === 'thick') { P(12, 11, 4, 2, bc); P(17, 11, 4, 2, bc); }
+    if (b === 'arched') { P(12, 12, 1, 1, bc); P(13, 11, 2, 1, bc); P(15, 12, 1, 1, bc); P(17, 12, 1, 1, bc); P(18, 11, 2, 1, bc); P(20, 12, 1, 1, bc); }
+    if (b === 'stern') { P(12, 11, 2, 1, bc); P(14, 12, 2, 1, bc); P(16, 12, 2, 1, bc); P(18, 11, 2, 1, bc); }
+    // facial hair
+    const fh = L.beard || 'none';
+    if (fh === 'stubble') for (let a = 11; a <= 20; a++) for (let c2 = 18; c2 <= 21; c2++) if ((a + c2) % 2 === 0 && !(c2 === 18 && a > 12 && a < 19)) P(a, c2, 1, 1, bc + '88');
+    if (fh === 'beard') { P(10, 15, 2, 5, bc); P(20, 15, 2, 5, bc); P(11, 19, 10, 2, bc); P(12, 21, 8, 1, bc); P(13, 22, 6, 1, bc); P(13, 16, 6, 1, bc); }
+    if (fh === 'goatee') { P(14, 19, 4, 2, bc); P(15, 21, 2, 1, bc); P(13, 16, 6, 1, bc); }
+    if (fh === 'stache') { P(13, 16, 6, 1, bc); P(12, 17, 1, 1, bc); P(19, 17, 1, 1, bc); }
+    if (fh === 'burns') { P(10, 11, 1, 6, bc); P(21, 11, 1, 6, bc); }
+    // mouth
+    const m = L.mouth || 'smile';
+    if (m === 'smile') { P(14, 18, 4, 1, mo); P(13, 17, 1, 1, mo); P(18, 17, 1, 1, mo); }
+    if (m === 'grin') { P(13, 17, 6, 2, '#5a1a1a'); P(14, 17, 4, 1, '#ffffff'); }
+    if (m === 'smirk') { P(14, 18, 4, 1, mo); P(18, 17, 1, 1, mo); }
+    if (m === 'flat') P(14, 18, 4, 1, mo);
+    if (m === 'oh') { P(15, 17, 2, 2, '#5a1a1a'); }
+    if (fh !== 'beard' && fh !== 'stubble') { P(12, 17, 1, 1, 'rgba(255,120,120,0.45)'); P(19, 17, 1, 1, 'rgba(255,120,120,0.45)'); }
+    // marks that sit on top
+    if (L.mark === 'mole') P(19, 18, 1, 1, '#3a2018');
+    if (L.mark === 'scar') { P(19, 11, 1, 1, '#e89a9a'); P(20, 12, 1, 3, '#e89a9a'); P(19, 13, 1, 1, '#c87070'); }
+    if (L.mark === 'bandage') { P(17, 16, 4, 2, '#f2e2c8'); P(18, 16, 1, 2, '#d8c4a4'); P(20, 16, 1, 1, '#ffffff'); }
+  }
+  function pilotAcc2(P, L) {
+    if (L.acc === 'earring') { P(9, 16, 1, 2, '#ffd23a'); P(22, 16, 1, 2, '#ffd23a'); }
+    if (L.acc === 'patch') { P(17, 13, 4, 4, '#15151f'); P(10, 11, 7, 1, '#15151f'); P(21, 12, 2, 1, '#15151f'); }
+  }
+  // the 16 x 24 walking sprite: the new hairstyles, and facial hair
+  function spriteHair2(st, dir, side, H, P, h) {
+    const back = dir === 3;
+    switch (st) {
+      case 'side': H(4, 1, 8, 3); H(3, 2, 1, 5); H(12, 2, 1, 3); if (dir === 0) H(4, 4, 4, 1); if (back) H(4, 3, 8, 6); if (side) H(9, 3, 3, 4); return true;
+      case 'undercut': H(5, 0, 7, 3); if (dir === 0) H(9, 3, 3, 1); if (back) H(5, 2, 7, 3); if (side) H(8, 2, 4, 2); return true;
+      case 'spiky': H(4, 1, 8, 3); H(4, 0, 1, 1); H(6, -1, 1, 2); H(9, -1, 1, 2); H(11, 0, 1, 1); H(3, 2, 1, 3); H(12, 2, 1, 3); if (back) H(4, 3, 8, 6); if (side) H(9, 3, 3, 4); return true;
+      case 'slick': H(4, 1, 8, 3); H(3, 2, 1, 3); H(12, 2, 1, 3); if (back) H(4, 3, 8, 7); if (side) H(8, 2, 4, 5); return true;
+      case 'shaggy': H(4, 1, 8, 4); H(3, 2, 1, 6); H(12, 2, 1, 6); if (back) H(4, 3, 8, 8); if (side) H(8, 3, 5, 6); return true;
+      case 'afro': H(3, -1, 10, 4); H(2, 1, 2, 7); H(12, 1, 2, 7); if (back) H(3, 3, 10, 8); if (side) H(9, 2, 5, 7); return true;
+      case 'locs': H(4, 1, 8, 3); H(3, 2, 1, 11); H(12, 2, 1, 11); H(2, 5, 1, 7); H(13, 5, 1, 7); if (back) H(4, 3, 8, 10); if (side) H(8, 3, 5, 10); return true;
+      case 'bob': H(4, 1, 8, 3); H(3, 2, 2, 8); H(11, 2, 2, 8); if (dir === 0) H(4, 4, 8, 1); if (back) H(4, 3, 8, 8); if (side) H(8, 3, 5, 8); return true;
+      case 'waves': H(4, 1, 8, 3); H(3, 3, 2, 11); H(11, 3, 2, 11); H(2, 6, 1, 2); H(13, 9, 1, 2); if (back) H(4, 3, 8, 11); if (side) H(8, 3, 5, 11); return true;
+      case 'pony': H(4, 1, 8, 3); H(3, 2, 1, 4); H(12, 2, 1, 4); if (back) { H(4, 3, 8, 6); H(7, 9, 2, 5); } if (side) { H(9, 3, 3, 4); H(12, 4, 2, 6); } if (dir === 0) H(12, 6, 1, 4); return true;
+      case 'braids': H(4, 1, 8, 3); H(3, 2, 1, 4); H(12, 2, 1, 4); H(3, 6, 1, 8); H(12, 6, 1, 8); if (back) H(4, 3, 8, 6); if (side) H(9, 3, 3, 4); return true;
+      case 'pigtails': H(4, 1, 8, 3); H(3, 2, 1, 3); H(12, 2, 1, 3); H(1, 3, 2, 5); H(13, 3, 2, 5); if (back) H(4, 3, 8, 6); if (side) H(9, 3, 3, 4); return true;
+      case 'spacebuns': H(4, 1, 8, 3); H(3, 2, 1, 3); H(12, 2, 1, 3); H(3, -1, 3, 3); H(10, -1, 3, 3); if (back) H(4, 3, 8, 6); if (side) H(9, 3, 3, 4); return true;
+      case 'none': return true;
+    }
+    return false;
+  }
+  function spriteBeard(L, dir, side, P, X) {
+    if (!L.beard || L.beard === 'none' || dir === 3) return;
+    const bc = L.beardCol || L.hair;
+    if (side) { const f = (a, b, w, h) => P(X(a, w), b, w, h, bc); if (L.beard === 'beard') { f(4, 9, 5, 3); f(5, 12, 3, 1); } else if (L.beard === 'goatee') f(4, 10, 2, 2); else if (L.beard === 'stache') f(4, 9, 2, 1); else if (L.beard === 'burns') f(8, 5, 1, 4); else if (L.beard === 'stubble') f(4, 9, 4, 2); return; }
+    if (L.beard === 'beard') { P(4, 7, 1, 4, bc); P(11, 7, 1, 4, bc); P(5, 9, 6, 3, bc); P(6, 12, 4, 1, bc); }
+    else if (L.beard === 'goatee') { P(6, 9, 4, 1, bc); P(7, 10, 2, 2, bc); }
+    else if (L.beard === 'stache') P(6, 9, 4, 1, bc);
+    else if (L.beard === 'burns') { P(4, 5, 1, 4, bc); P(11, 5, 1, 4, bc); }
+    else if (L.beard === 'stubble') { P(5, 10, 6, 1, bc + '88'); P(5, 9, 1, 1, bc + '88'); P(10, 9, 1, 1, bc + '88'); }
+  }
+  // the creator's tabs: one panel at a time, a walking preview, and a shuffle
+  let licTab = 'hair';
+  const LIC_TABS = [['hair', 'Hair'], ['face', 'Face'], ['eyes', 'Eyes'], ['style', 'Style']];
+  function licPanelHtml(tab) {
+    const cur = (k, d) => lic[k] == null ? d : lic[k];
+    const chips = (key, list, d) => `<div class="lchips">${list.map(([id, label]) => `<button data-lic="${key}" data-v="${id}" aria-pressed="${cur(key, d) === id}">${label}</button>`).join('')}</div>`;
+    const sws = (key, cols, label, order) => `<div class="lsws">${(order || cols.map((_, i) => i)).map(i => `<button class="lsw" data-lic="${key}" data-v="${i}" style="background:${cols[i]}" aria-label="${label} ${i + 1}" aria-pressed="${cur(key, key === 'skin' || key === 'hairCol' ? 1 : 0) === i}"></button>`).join('')}</div>`;
+    const row = (label, inner) => `<div class="lic-row"><span>${label}</span>${inner}</div>`;
+    if (tab === 'hair') return row('Style', chips('hair', LIC_HAIR, 'short')) + row('Color', sws('hairCol', LIC_HAIR_COLS, 'Hair color'));
+    if (tab === 'face') return row('Skin', sws('skin', LIC_SKINS, 'Skin tone', PIL_SKIN_ORDER)) + row('Mouth', chips('mouth', PIL_MOUTH, 'smile')) + row('Facial hair', chips('beard', PIL_BEARD, 'none')) + row('Marks', chips('mark', PIL_MARK, 'none'));
+    if (tab === 'eyes') return row('Shape', chips('eyes', PIL_EYES, 'round')) + row('Color', sws('eyeCol', PIL_EYE_COLS, 'Eye color')) + row('Brows', chips('brows', PIL_BROWS, 'none'));
+    return row('Flight suit', `<div class="lsws">${LIC_SUITS.map(([id, label, col]) => `<button class="lsw" data-lic="suit" data-v="${id}" style="background:${col}" aria-label="${label}" aria-pressed="${lic.suit === id && !lic.outfit}"></button>`).join('')}</div>`)
+      + row('Extra', chips('acc', LIC_ACC, 'none')) + (lic.outfit ? `<p class="lic-note">You’re wearing an outfit from the wardrobe. Picking a suit color swaps back to your flight suit.</p>` : '');
+  }
+  function licSprPaint() {
+    const cv = $('licSpr'); if (!cv) return;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
+    const L = pilotLook(); drawSprite(c, L, 2, 4, 0, 0, false); drawSprite(c, L, 22, 4, 2, 1, false); drawSprite(c, L, 42, 4, 3, 0, false);
+  }
+  function licShuffle() {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    lic.hair = pick(LIC_HAIR)[0]; lic.hairCol = Math.floor(Math.random() * LIC_HAIR_COLS.length); lic.skin = Math.floor(Math.random() * LIC_SKINS.length);
+    lic.eyes = pick(PIL_EYES)[0]; lic.eyeCol = Math.floor(Math.random() * PIL_EYE_COLS.length); lic.brows = pick(PIL_BROWS.slice(1))[0];
+    lic.mouth = pick(PIL_MOUTH)[0]; lic.beard = Math.random() < 0.35 ? pick(PIL_BEARD.slice(1))[0] : 'none'; lic.mark = Math.random() < 0.4 ? pick(PIL_MARK.slice(1))[0] : 'none';
+    lic.acc = Math.random() < 0.3 ? pick(LIC_ACC.filter(a => a[0] !== 'none' && a[0] !== 'helmet'))[0] : 'none';
+  }
+  function licWire(card) {
+    const panel = $('licPanel'); if (!panel) return;
+    const draw = () => { panel.innerHTML = licPanelHtml(licTab); card.querySelectorAll('[data-ltab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ltab === licTab))); };
+    draw(); licSprPaint();
+    card.querySelectorAll('[data-ltab]').forEach(b => b.addEventListener('click', () => { licTab = b.dataset.ltab; sfx.click(); draw(); }));
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('[data-lic]'); if (!b) return;
+      const key = b.dataset.lic, v = /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v;
+      lic[key] = v; if (key === 'suit') lic.outfit = null; saveLic(); sfx.click(); paintLicense(); licSprPaint();
+      panel.querySelectorAll(`[data-lic="${key}"]`).forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    });
+    const sh = $('licShuffle'); if (sh) sh.addEventListener('click', () => { licShuffle(); saveLic(); sfx.click(); paintLicense(); licSprPaint(); draw(); });
+  }
+  // ==== The Pad, by invitation: nobody walks in uninvited, and partners can come over to hang out ====
+  const HANG_ACTS = [
+    { id: 'movie', name: 'Movie night', ico: 'film', what: 'Pile onto the bunk with a film.', night: true, open: 'You dim the lights and pile onto the bunk with a blanket.', me: 'I’ll get the blanket.' },
+    { id: 'cook', name: 'Cook together', what: 'Make dinner together.', open: 'You clear the desk and set up the little hot plate.', me: 'I’ll chop. You stir.' },
+    { id: 'stars', name: 'Stargaze', what: 'Sit by the window and name the stars wrong.', night: true, open: 'You switch off the lamps and sit by the window.', me: 'Which one’s your favorite?' },
+    { id: 'cards', name: 'Cards', what: 'A hand of Rocket Rummy.', open: 'You deal on the bunk. Apogee sits on the discard pile.', me: 'Deal me in.' },
+    { id: 'talk', name: 'Just talk', what: 'Put the kettle on and catch up.', open: 'You put the kettle on.', me: 'So. How was your day?' },
+    { id: 'stay', name: 'Stay the night', what: 'Fade to black. They’re still here in the morning.', night: true, open: 'It’s getting late. Neither of you moves to leave.', me: 'Stay tonight?' }
+  ];
+  // [first line, last line] for each partner and activity, and what they say the morning after
+  const HANG = {
+    F: { movie: ['I brought the film. It’s a documentary about air traffic control. Kidding. It’s a romance. Tell no one.', 'That was… fine. I cried at the runway scene. You saw nothing.'],
+      cook: ['I’ve scheduled ninety minutes. Forty for cooking, fifty for eating, zero for burning anything.', 'Pilot, this is good. I’m putting it in your file. The good file.'],
+      stars: ['That one’s Vega. That one’s a satellite. That one’s Gus’s lost glove. Still in orbit.', 'I watch dots move on a screen all day. These ones I actually like.'],
+      cards: ['Rocket Rummy. Standard rules. I’ve read the rulebook four times, so don’t try anything.', 'You let me win. I know you let me win. I’m logging it anyway.'],
+      talk: ['Apex filed eleven complaints about our flight plans today. I answered every one with a smiley face.', 'Okay. Off the clock now. You’re my favorite part of the schedule.'],
+      stay: ['I’ll set an alarm. Actually… no. No alarm. I’ve cleared the morning.', 'Goodnight, pilot.'],
+      morning: 'Morning. I made coffee and moved your first job to ten. You’re welcome.' },
+    G: { movie: ['I brought the one with the giant robot! The joints are all wrong. I love it SO much.', 'Did you see the knee servo in that last fight? Unbelievable. Also you’re warm. That was nice.'],
+      cook: ['I can fix a fusion coil blindfolded, but I have never once cooked an egg. Teach me?', 'It’s an omelet! It’s MOSTLY an omelet! Best thing I’ve ever made, and I made Biscuit’s legs.'],
+      stars: ['See the faint red one? That’s where I took apart my first engine. I was nine. Mum was furious.', 'I’d rather sit here with you than fix anything. Even the coolant pump. And I LOVE that pump.'],
+      cards: ['I made us a deck with little engines on the back! Every card has a different spec. For luck.', 'Lost again! That’s okay. Losing to you is my second favorite thing. Fixing stuff is first. No, wait. You’re first.'],
+      talk: ['I chased a rattle on Deck 2 all afternoon. It was Apogee. In a vent. We’re both fine.', 'Best part of my day is now. Every day. Is that weird? That’s weird. I don’t care.'],
+      stay: ['Can I stay? I’ll be quiet. I’m never quiet. I’ll try.', 'Night. Wake me if anything rattles.'],
+      morning: 'Morning! I fixed your squeaky drawer while you were asleep. And I made pancakes. One pancake. A big one.' },
+    W: { movie: ['Is this one where the pilot pulls up at the last second? Damn right it is. I’ll tell you everything they got wrong.', 'Ninety minutes and nobody checked their fuel once. Still. Good company makes a bad film good.'],
+      cook: ['My mother’s stew. Two potatoes, one onion, and patience. You’ve got two of the three.', 'Not bad, kid. Not bad at all. Don’t let it go to your head.'],
+      stars: ['I’ve flown past most of those. Never stopped to look. Funny what you miss when you’re in a hurry.', 'Glad I’m not in a hurry anymore.'],
+      cards: ['Rocket Rummy? I used to clean out whole crews at this. Hell, I once won a lander.', 'Fine. You got lucky. Rematch next week. Bring your wallet.'],
+      talk: ['When I was your age I thought I’d fly forever. Now I want a good chair and someone worth talking to.', 'Got both tonight. Don’t make a big thing of it.'],
+      stay: ['At my age you don’t waste a good evening. I’ll stay.', 'Lights off, kid.'],
+      morning: 'Morning, kid. Coffee’s on. Your bunk’s too soft, by the way. Slept like a baby.' },
+    R: { movie: ['I brought my best film. I’m in it. Shh, my good side is coming up.', 'I was magnificent. You were magnificent for watching. We’re both magnificent.'],
+      cook: ['I don’t cook, darling. I garnish. Hand me the parsley and stand back.', 'Fine, you did the cooking. But the parsley? Iconic.'],
+      stars: ['People call me a star. I think that one’s jealous.', 'You outshine every one of them. Second only to me. Very close second.'],
+      cards: ['I play cards the way I fly: dramatically, and in sunglasses.', 'I LOST? On camera?! Oh. There’s no camera. Then I lost graciously.'],
+      talk: ['Forty-two fan letters today. One was from my mother. She signed it “a fan.”', 'I’d trade every one of them for nights like this. Don’t tell my agent.'],
+      stay: ['Stay the night? Darling, I thought you’d never ask. I brought silk pajamas. Just in case.', 'Goodnight, gorgeous.'],
+      morning: 'Good morning, gorgeous. Second most gorgeous. I’ve been up for an hour doing my hair.' },
+    J: { movie: ['I picked the slow one with the long train ride. Nothing explodes. It’s perfect.', 'Best film ever made. I’ll fight anyone about it. Quietly.'],
+      cook: ['I grew these peppers on the dock office windowsill. Be gentle. They’ve had a hard year.', 'Look at that. Dinner for two, and nobody filed a docking request.'],
+      stars: ['I spend every night guiding ships in. Nice to watch the lights without talking to any of them.', 'All lanes clear. Just us.'],
+      cards: ['Fair warning: the night shift taught me this one. They play for docking slots.', 'You owe me one docking slot. I’ll collect it later.'],
+      talk: ['Ana broke the coffee machine again. I fixed it with a clamp. Everything can be fixed with a clamp.', 'Except this. I don’t want to fix this. This is good.'],
+      stay: ['I’m switching my radio off. Just for tonight.', 'Lights out. All lanes clear.'],
+      morning: 'Morning. I watered your plant. It was very thirsty. Coffee’s on.' },
+    Z: { movie: ['Zib brought the film about the brave little spoon!!! It is Zib’s favorite!!! Zib will cry!!!', 'Zib cried four times!!! Zib got jelly on your blanket!!! Zib is sorry!!!'],
+      cook: ['Zib will stir!!! Zib is the best stirrer on Ganymede!!! Zib brought Zib’s own spoon!!!', 'DELICIOUS!!! Zib’s cousins will be so jealous!!! Zib will not tell them!!! Zib will tell them!!!'],
+      stars: ['Zib counted all the stars!!! There are eleven!!! Zib may have stopped early!!!', 'The best star is right here!!! It is you!!! Zib is very smooth!!!'],
+      cards: ['Zib does not know the rules!!! Zib will make new rules!!! The spoon card wins!!!', 'Zib won!!! With the spoon card!!! Zib invented the spoon card!!!'],
+      talk: ['Zib sold eleven spoons at the market today!!! Then bought twelve!!! Business is complicated!!!', 'Zib likes this part best!!! The quiet part!!! With you!!!'],
+      stay: ['Zib may stay?!?! Zib will be very quiet!!!', '…Zib is already asleep!!!'],
+      morning: 'GOOD MORNING!!! Zib made breakfast!!! It is spoons!!! Zib is joking!!! It is eggs!!!' },
+    O: { movie: ['A film is just a lamp that tells a story. I will sit very close to it. Forgive my wings.', 'The light moved, and you were warm. That is all a moth can ask.'],
+      cook: ['I do not eat much. A little nectar. But I will watch you cook. The stove glows so nicely.', 'You cook with such care, little pilot. I could watch you do small things forever.'],
+      stars: ['Each one is a lamp someone left on, very far away. I want to visit all of them. With you.', 'That one flickers. Like it is nervous. Like me, now.'],
+      cards: ['The cards shine so nicely under your lamp. I keep forgetting to play.', 'Did I win? I was looking at you. That is also a kind of winning.'],
+      talk: ['The galley lamps flickered at 3:14 again. I sat with them. I think they were lonely.', 'I am not lonely tonight.'],
+      stay: ['I will stay. I will fold my wings very small. Leave the lamp on, please. Just a little.', 'Goodnight, little pilot.'],
+      morning: 'Good morning, little pilot. You left the lamp on for me. I watched it all night. It was perfect.' },
+    V: { movie: ['I’ve seen this eleven times. The ambassador is clearly based on me. Look at that jawline.', 'Fine, the ending got me. Envoys are allowed to cry. It’s in the treaty.'],
+      cook: ['On the fleet, we have chefs. Here, I have you. I prefer this.', 'I’m declaring this dinner a protected cultural treasure.'],
+      stars: ['Our fleet’s homeworld is somewhere past that red one. I don’t miss it. Not tonight.', 'Lyra will tease me about this. Let her.'],
+      cards: ['I negotiate for a living. I can read a bluff across a room. Your face says you have nothing.', 'You had everything. Your face lies beautifully. I’m impressed. And slightly worried.'],
+      talk: ['Lyra and I had our first fight in years today. About tea. We made up. Over tea.', 'I like that I don’t have to be an envoy here. I can just be Kael.'],
+      stay: ['I’ll stay. I’ll need a mirror in the morning. You have one? Then I’ll stay.', 'Goodnight.'],
+      morning: 'Good morning. I’ve inspected your mirror. Adequate. You look wonderful, by the way.' },
+    Y: { movie: ['I brought pastries. And a film. Mostly pastries.', 'Off the record? Best night I’ve had all month.'],
+      cook: ['Diplomats eat at banquets every night. Nobody lets us cook. Give me a knife. Carefully.', 'We made this! With our hands! I’m writing home about it.'],
+      stars: ['When I was small I thought every star was an embassy, with its own little flag.', 'Now I think they’re just lights. Pretty ones. Like tonight.'],
+      cards: ['Kael taught me to play, which means I learned to cheat. Fair warning.', 'Fine, I cheated. You cheated back. That’s what I call a balanced treaty.'],
+      talk: ['The talks went well today. Nobody threw a chair. That’s a win in my line of work.', 'On the record: I like you. Off the record: I like you a lot.'],
+      stay: ['Stay? I’d like that. No banners, no flags. Just us.', 'Goodnight. Off the record.'],
+      morning: 'Good morning! I went to the galley and got you a pastry. Then I ate half. The other half is yours.' }
+  };
+  // after three hangouts, a partner leaves something of theirs on the shelf in your bunk nook
+  const KEEPSAKE = { F: 'a coffee mug with a tiny runway on it', G: 'a spare wrench, polished', W: 'her old pilot wings, in a little stand', R: 'a signed headshot. Of Rex. Framed.', J: 'a pepper plant from the dock office', Z: 'a spoon. Zib’s second-best spoon.', O: 'a little lamp, always lit', V: 'a hand mirror', Y: 'a teacup from the embassy' };
+  const HANG_KEEP_AT = 3;
+  const visits = () => { let v = {}; try { v = JSON.parse(store.get('ds-visits', '{}')) || {}; } catch (e) {} if (v.day !== shipDayKey()) v = { day: shipDayKey(), came: [], hung: [] }; return v; };
+  const saveVisits = v => store.set('ds-visits', JSON.stringify(v));
+  const hangCount = () => { try { return JSON.parse(store.get('ds-hangN', '{}')) || {}; } catch (e) { return {}; } };
+  const keepsakesOut = () => { const n = hangCount(); return bond.partners.filter(w => KEEPSAKE[w] && (n[w] || 0) >= HANG_KEEP_AT && romanceOn); };
+  const INV_ROLE = { W: 'Retired pilot', M: 'Moonbase kid' };
+  const invRole = w => { const sp = SPEAKERS[w], nm = SIGN[w] || ''; if (INV_ROLE[w]) return INV_ROLE[w]; if (!sp) return ''; const parts = sp.name.split(' · '); return parts.find(x => !x.includes(nm)) || ''; };
+  const canPartner = w => romanceOn && isPartner(w) && HANG[w] && !isLost(w);
+  function invClose() { const el = $('invSheet'); if (el) el.remove(); }
+  function openInvite() {
+    invClose();
+    const v = visits(), guests = denGuests(), partners = guests.filter(canPartner), friends = guests.filter(w => !partners.includes(w));
+    const el = document.createElement('div'); el.id = 'invSheet'; el.className = 'inv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Invite someone over');
+    const hearts = w => ROM_WHO.includes(w) && romMet[w] && romMet[w]() ? `<span class="inv-h" aria-label="${heartsOf(w)} hearts">${'♥'.repeat(heartsOf(w)) || '♡'}</span>` : '';
+    const row = (w, partner) => {
+      const came = v.came.includes(w), hung = v.hung.includes(w), here = denUI && denUI.visitor === w;
+      const btn = partner ? (hung ? '<em class="off">Tomorrow</em>' : `<button class="inv-go pt" data-hang="${w}">Hang out</button>`)
+        : here ? '<em class="off">Here now</em>' : came ? '<em class="off">Came by today</em>' : `<button class="inv-go" data-inv="${w}">Invite</button>`;
+      return `<div class="inv-r${partner ? ' pt' : ''}${!partner && came && !here ? ' dim' : ''}">${faceTag(w, '')}<div><b>${esc(SIGN[w] || w)}${partner ? '<span class="inv-tag">♥ Partner</span>' : ''}</b><small>${esc(invRole(w))}</small>${hearts(w)}</div>${btn}</div>`;
+    };
+    el.innerHTML = `<div class="inv-card"><button class="inv-x" id="invX" aria-label="Close">×</button>
+      <span class="inv-eb">The Pad · Day ${shipDay}</span><b class="inv-t">Invite someone</b>
+      <p class="inv-sub">Nobody drops in uninvited anymore. (Apogee still does. She’s a cat. Rules are for dogs.)</p>
+      ${partners.map(w => row(w, true)).join('')}
+      ${friends.length ? `<span class="inv-sec">Crew and friends</span>${friends.map(w => row(w, false)).join('')}` : ''}
+      <p class="inv-foot">Everyone can come over once a day. ${datingAnyone() && romanceOn ? 'Partners can hang out once a day too.' : ''}</p></div>`;
+    document.body.appendChild(el); paintFaces(el);
+    el.addEventListener('click', e => { if (e.target === el) invClose(); });
+    $('invX').addEventListener('click', () => { sfx.click(); invClose(); });
+    el.querySelectorAll('[data-inv]').forEach(b => b.addEventListener('click', () => { invClose(); inviteFriend(b.dataset.inv); }));
+    el.querySelectorAll('[data-hang]').forEach(b => b.addEventListener('click', () => { sfx.click(); openHang(b.dataset.hang); }));
+    setTimeout(() => { const f = el.querySelector('.inv-go'); if (f) f.focus({ preventScroll: true }); }, 30);
+  }
+  function inviteFriend(who) {
+    const v = visits(); if (!v.came.includes(who)) { v.came.push(who); saveVisits(v); addHearts(who, 20); }
+    denUI.visitor = who; sfx.knock();
+    denUI.pendingSay = [who, denTalkFor(who, denLook)];
+    renderDen(true);
+    photoCheck(denLook);
+  }
+  function openHang(w) {
+    const el = $('invSheet'); if (!el) return;
+    const h = heartsOf(w), tired = !canSleep(), food = !foodLive() || pantryTotal() > 0;
+    const lock = a => a.id === 'stay' ? (h < 8 ? `${8 - h} more ♥` : tired ? 'Fly first, then you’ll be tired' : '') : a.id === 'cook' && !food ? 'The pantry’s empty' : '';
+    const greet = { F: 'I told Gus I was “reviewing flight logs.” So. I have exactly one evening. What’s the plan?', G: 'I came straight from the engine room! I washed my hands! Mostly! What are we doing?', W: 'Right, kid. I’m here. What’s the plan?', R: 'I’m here, darling. Try to contain yourself. What are we doing?', J: 'I told the night shift I had a dock emergency. So I’m all yours. What’s the plan?', Z: 'ZIB IS HERE!!! What are we doing!!! Zib loves all of it!!!', O: 'Your lamp looks so warm from the corridor. What shall we do, little pilot?', V: 'I’ve cleared my evening. Lyra’s furious. Worth it. What did you have in mind?', Y: 'I escaped a reception for this. Don’t tell anyone. What are we doing?' }[w] || 'What should we do?';
+    el.querySelector('.inv-card').innerHTML = `<button class="inv-x" id="invX" aria-label="Close">×</button>
+      <div class="inv-hd">${faceTag(w, '')}<div><span class="inv-eb">${esc(SIGN[w])} is here</span><b class="inv-t">What should we do?</b></div></div>
+      <div class="inv-say"><b>${esc(SIGN[w]).toUpperCase()}:</b> ${esc(greet)}</div>
+      ${HANG_ACTS.map(a => { const l = lock(a); return `<button class="inv-a${a.id === 'stay' ? ' stay' : ''}" data-act="${a.id}"${l ? ' disabled' : ''}><b>${a.name}</b><small>${l ? esc(l) : a.what}${a.id === 'cook' && foodLive() && !l ? ' Uses 1 meal from the pantry.' : ''}</small></button>`; }).join('')}
+      <button class="inv-back" id="invBack">‹ Back to the list</button>`;
+    paintFaces(el);
+    $('invX').addEventListener('click', () => { sfx.click(); invClose(); });
+    $('invBack').addEventListener('click', () => { sfx.click(); openInvite(); });
+    el.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { if (b.disabled) return; invClose(); hangOut(w, b.dataset.act); }));
+  }
+  function hangOut(w, act) {
+    const A = HANG_ACTS.find(a => a.id === act), L = HANG[w] && HANG[w][act]; if (!A || !L) return;
+    const v = visits(); if (!v.hung.includes(w)) v.hung.push(w); if (!v.came.includes(w)) v.came.push(w); saveVisits(v);
+    denUI.visitor = w; sfx.knock();
+    if (doubleBook(w, 'pad')) return;
+    if (act === 'cook' && foodLive()) { try { eatMeals(1); } catch (e) { console.error(e); } }
+    const n = hangCount(); n[w] = (n[w] || 0) + 1; store.set('ds-hangN', JSON.stringify(n)); const firstKeep = n[w] === HANG_KEEP_AT;
+    const lines = [['*', A.open], [w, L[0], { emote: act === 'stay' ? '♥' : null }], ['P', A.me], [w, L[1], { emote: '♥' }]];
+    if (act === 'stay') lines.push(['*', 'The lights go down. The ship hums. Somewhere down the corridor, Apogee sighs.']);
+    playDate(w, 'hang', lines, { label: `Hanging out · ${SIGN[w]}`, title: A.name }, () => {
+      addHearts(w, act === 'stay' ? 60 : 40);
+      setMode('den'); if (denUI) denUI.visitor = w;
+      if (firstKeep && KEEPSAKE[w]) setTimeout(() => showToast(`${SIGN[w]} left ${KEEPSAKE[w]} on your shelf`, 3400), 500);
+      if (act === 'stay') { store.set('ds-stay', JSON.stringify({ w, day: shipDay + 1 })); setTimeout(() => { try { padSleep(); } catch (e) { console.error(e); } }, 350); }
+      else if (denUI) { denUI.visitor = w; denUI.say = [w, act === 'cook' ? 'Same time tomorrow? I’ll bring dessert.' : 'That was nice. I’m staying a bit longer, if that’s okay.']; renderDen(true); }
+    }, { bg: A.night ? 'mypadnight' : 'mypad', stage: true });
+  }
+  // the morning after a stay: who's still here, and what they say
+  const stayToday = () => { try { const s = JSON.parse(store.get('ds-stay', 'null')); return s && s.day === shipDay && HANG[s.w] && isPartner(s.w) ? s.w : null; } catch (e) { return null; } };
+  // the Pad as a date backdrop: your own room, as decorated, with the lights down for evenings
+  function myPadBg(c, night, t) {
+    const off = myPadBg.cv || (myPadBg.cv = document.createElement('canvas')); off.width = RW; off.height = RH;
+    const keep = denDrawRoom; denDrawRoom = 'pad'; try { drawDen(off, denLook, null, t); } finally { denDrawRoom = keep; }
+    px(c, 0, 0, DW, DH, '#1a1410'); c.drawImage(off, 0, 0, DW, DH * RH / DH);
+    px(c, 0, RH, DW, DH - RH, '#2a2220');
+    if (night) { c.fillStyle = 'rgba(8,10,28,.5)'; c.fillRect(0, 0, DW, DH); const g = c.createRadialGradient(DW * 0.42, 30, 4, DW * 0.42, 30, 70); g.addColorStop(0, 'rgba(150,190,255,.18)'); g.addColorStop(1, 'rgba(150,190,255,0)'); c.fillStyle = g; c.fillRect(0, 0, DW, DH); }
+  }
+  // keepsakes on the bunk-nook shelf
+  function denKeepsakes(c) {
+    const ks = keepsakesOut(); if (!ks.length) return;
+    px(c, 24, 50, 27, 1, '#b8a47e'); px(c, 24, 51, 27, 1, 'rgba(0,0,0,.18)');   // a little shelf
+    ks.slice(0, 3).forEach((w, i) => {
+      const x = 27 + i * 8, y = 50, P = (a, b, ww, hh, col) => px(c, x + a, y + b, ww, hh, col);
+      if (w === 'F') { P(0, -4, 4, 4, '#f4f1e8'); P(4, -3, 1, 2, '#f4f1e8'); P(1, -3, 2, 1, '#3a4668'); P(1, -6, 1, 1, 'rgba(255,255,255,.5)'); }
+      else if (w === 'G') { P(0, -1, 6, 1, '#c9cfdc'); P(5, -3, 1, 3, '#c9cfdc'); P(0, -2, 1, 1, '#c9cfdc'); }
+      else if (w === 'W') { P(2, -2, 1, 2, '#5a4636'); P(0, -4, 5, 1, '#ffd23a'); P(1, -5, 3, 1, '#ffd23a'); }
+      else if (w === 'R') { P(0, -6, 5, 6, '#ffd27a'); P(1, -5, 3, 4, '#ff9ad5'); P(2, -4, 1, 1, '#2a1a12'); }
+      else if (w === 'J') { P(1, -2, 3, 2, '#a0603a'); P(2, -5, 1, 3, '#4fae5a'); P(1, -5, 1, 1, '#4fae5a'); P(3, -6, 1, 1, '#ff6b3a'); }
+      else if (w === 'Z') { P(0, -3, 4, 3, '#c8a2ff'); P(2, -7, 1, 4, '#e8ebf2'); P(1, -8, 3, 1, '#e8ebf2'); }
+      else if (w === 'O') { P(1, -1, 3, 1, '#8a6a46'); P(2, -4, 1, 3, '#8a6a46'); P(1, -6, 3, 2, '#ffe58a'); c.fillStyle = 'rgba(255,229,138,.25)'; c.beginPath(); c.arc(x + 2.5, y - 5, 5, 0, 6.283); c.fill(); }
+      else if (w === 'V') { P(1, -6, 3, 4, '#9ad8ff'); P(0, -6, 1, 4, '#c9cfdc'); P(4, -6, 1, 4, '#c9cfdc'); P(2, -2, 1, 2, '#c9cfdc'); }
+      else if (w === 'Y') { P(0, -1, 5, 1, '#f4f1e8'); P(1, -3, 3, 2, '#ff8fb8'); P(4, -3, 1, 1, '#ff8fb8'); }
+    });
   }
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
   const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 18 }, amethyst: { name: 'Amethyst', sell: 70 }, copper: { name: 'Copper', sell: 22 }, meat: { name: 'Crab meat', sell: 8 }, opal: { name: 'Fire opal', sell: 100, bag: true } };
