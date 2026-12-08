@@ -684,6 +684,8 @@ canvas.cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rende
 .cv-pz { pointer-events: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(201,207,220,.45); background: rgba(5,7,15,.7); display: flex; gap: 4px; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .cv-pz i { width: 4px; height: 12px; background: #e8ebf2; border-radius: 1px; }
 .cv-loot { position: absolute; left: 8px; top: 46px; display: flex; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 16px); pointer-events: none; }
+.cv-mini { position: absolute; right: 8px; top: 46px; width: auto; height: 64px; opacity: .9; image-rendering: pixelated; border: 1px solid rgba(42,52,88,.9); border-radius: 6px; pointer-events: none; }
+@media (min-width: 900px) { .cv-mini { height: 72px; top: 52px; } }
 .cv-loot span { display: inline-flex; gap: 4px; align-items: center; padding: 3px 7px; border-radius: 999px; background: rgba(5,7,15,.72); border: 1px solid rgba(42,52,88,.9); font: 800 11px var(--f-mono); color: #e8ebf2; }
 .cv-say { position: absolute; left: 50%; top: 76px; width: min(420px, calc(100% - 16px)); transform: translate(-50%, -6px); box-sizing: border-box; display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid #2a3458; border-radius: 10px; background: rgba(10,14,30,.9); text-align: left; opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
 .cv-say.on { opacity: 1; transform: translate(-50%, 0); }
@@ -24163,7 +24165,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 193;
+  const BUILD = 194;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
@@ -24255,6 +24257,7 @@ details.act > .limits { margin: 0 0 8px; }
   const caveArtifacts = () => { try { return JSON.parse(store.get('ds-artifacts', '[]')) || []; } catch (e) { return []; } };
   const CAVE_WORLDS = {
     mars: { title: 'Rust cave', where: 'Mars', col: '#ff8a4a', floors: 8,
+      deep: { f1: '#2e100c', f2: '#36110b', fd: '#5a1e12', fs: '#1c0805', wt: '#5e2416', wf: '#33100a', wl: '#c0502a', ws: '#1a0604' },
       pal: { f1: '#4a2016', f2: '#521f15', fd: '#6e2c1c', fs: '#2c100b', wt: '#7a3826', wf: '#4a1c12', wl: '#a04a30', ws: '#2a0e09', dark: [10, 3, 2], lamp: [255, 190, 120], mote: '#ffcf9a' } }
   };
   // ---- the offer on the mission result ----
@@ -24305,7 +24308,8 @@ details.act > .limits { margin: 0 0 8px; }
     const g = Array.from({ length: CH }, () => Array(CW).fill('#'));
     let x = 2 + Math.floor(Math.random() * (CW - 4)), y = 2 + Math.floor(Math.random() * (CH - 4));
     const sx = x, sy = y; let carved = 0, guard = 0;
-    while (carved < 66 && guard++ < 4000) {
+    const big = floor >= 2 && Math.random() < 0.28, target = big ? 100 : 66;
+    while (carved < target && guard++ < 4000) {
       if (g[y][x] === '#') { g[y][x] = '.'; carved++; }
       if (Math.random() < 0.15) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const nx = x + dx, ny = y + dy; if (nx > 0 && nx < CW - 1 && ny > 0 && ny < CH - 1 && g[ny][nx] === '#') { g[ny][nx] = '.'; carved++; } }
       const d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
@@ -24319,14 +24323,17 @@ details.act > .limits { margin: 0 0 8px; }
     for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) if (dist[j][i] > 0) { free.push([i, j, dist[j][i]]); if (dist[j][i] > far) { far = dist[j][i]; lad = [i, j]; } }
     const take = (minD) => { const opts = free.filter(([i, j, dd]) => dd >= minD && !(i === lad[0] && j === lad[1]) && !items.some(o => o.tx === i && o.ty === j)); if (!opts.length) return null; return opts[Math.floor(Math.random() * opts.length)]; };
     const items = [];
-    const nOre = 3 + Math.floor(floor / 2);
+    const nOre = 3 + Math.floor(floor / 2) + (big ? 2 : 0);
     for (let k = 0; k < nOre; k++) { const p = take(2); if (!p) break; const am = Math.random() < 0.18 + floor * 0.04; items.push({ k: 'ore', type: am ? 'amethyst' : 'iron', tx: p[0], ty: p[1], hp: am ? 3 : 2, solid: true }); }
     for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { const p = take(1); if (!p) break; items.push({ k: 'mush', tx: p[0], ty: p[1] }); }
     for (let k = 0; k < 1 + (Math.random() < 0.5 ? 1 : 0); k++) { const p = take(2); if (!p) break; items.push({ k: 'crate', tx: p[0], ty: p[1], hp: 1, solid: true }); }
     for (let k = 0; k < 2; k++) { const p = take(1); if (!p) break; items.push({ k: 'bones', tx: p[0], ty: p[1] }); }
-    const foes = [], nFoe = Math.min(6, 1 + Math.floor(floor * 0.7));
+    // lava cracks in the floor from floor three down: pretty, warm, harmless
+    const cracks = [];
+    if (floor >= 3) for (let k = 0; k < Math.min(7, floor - 1); k++) { const p = take(1); if (!p || cracks.some(q => q[0] === p[0] && q[1] === p[1])) continue; cracks.push([p[0], p[1], Math.floor(Math.random() * 3)]); }
+    const foes = [], nFoe = Math.min(7, 1 + Math.floor(floor * 0.7) + (big ? 1 : 0));
     for (let k = 0; k < nFoe; k++) { const p = take(4) || take(3); if (!p) break; const hp = 4 + Math.floor((floor - 1) / 3); foes.push({ x: p[0] * CT + 8, y: p[1] * CT + 10, hp, max: hp, dir: Math.random() * 6.28, t: Math.random() * 2, state: 'wander', cd: 1, hit: 0, wind: 0 }); }
-    return { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad };
+    return { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad, big, cracks };
   }
   const caveSolidAt = (px, py) => {
     const tx = Math.floor(px / CT), ty = Math.floor(py / CT);
@@ -24342,13 +24349,24 @@ details.act > .limits { margin: 0 0 8px; }
     return true;
   }
   function caveMove(o, dx, dy) { if (caveFree(o.x + dx, o.y)) o.x += dx; if (caveFree(o.x, o.y + dy)) o.y += dy; }
+  const caveMix = (a, b, t) => { const p = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, k) => Math.round(v + (B[k] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  function caveLook(n) {
+    const W = cave.W, pal = W.pal, deep = W.deep || {}, t = Math.max(0, Math.min(1, (n - 1) / (W.floors - 1)));
+    const fp = {}; for (const k of ['f1', 'f2', 'fd', 'fs', 'wt', 'wf', 'wl', 'ws']) fp[k] = deep[k] ? caveMix(pal[k], deep[k], t) : pal[k];
+    fp.darkA = 0.9 + 0.07 * t; fp.lampR = Math.round(62 - 10 * t); fp.seam = 0.3 + 0.45 * t; fp.t = t;
+    return fp;
+  }
   function caveFloor(n) {
     cave.floor = n; cave.deepest = Math.max(cave.deepest, n);
     cave.map = caveGen(n);
     cave.me.x = cave.map.spawn[0]; cave.me.y = cave.map.spawn[1];
-    cave.pops = []; cave.parts = []; cave.onLadder = false;
+    caveCollectAll();
+    cave.pops = []; cave.parts = []; cave.drops = []; cave.corpses = []; cave.onLadder = false; cave.fp = caveLook(n);
+    cave.seen = Array.from({ length: CH }, () => Array(CW).fill(false)); cave.ladSeen = false;
     caveHud();
-    if (n > 1) caveSay(n >= cave.W.floors ? ['G', 'That’s as deep as my scanner goes. Grab what you can and come back up!'] : n === 4 ? ['C', 'Floor four! It’s getting warmer. Is it supposed to get warmer?'] : n === 6 ? ['G', 'The crabs down here are bigger. That’s not science, I just looked.'] : null);
+    if (n > 1 && cave.map.big) caveSay(['G', n >= 5 ? 'Big cavern. Big caverns mean big crabs. I don’t make the rules.' : 'Whoa, big cavern! More rock, more ore, more… everything. Watch your back.']);
+    else if (n === 3) caveSay(['G', 'See the glowing cracks? That’s lava way down. Don’t worry, it’s way down. Probably.']);
+    else if (n > 1) caveSay(n >= cave.W.floors ? ['G', 'That’s as deep as my scanner goes. Grab what you can and come back up!'] : n === 4 ? ['C', 'Floor four! It’s getting warmer. Is it supposed to get warmer?'] : n === 6 ? ['G', 'The crabs down here are bigger. That’s not science, I just looked.'] : null);
   }
   function caveStart(world) {
     const W = CAVE_WORLDS[world];
@@ -24357,7 +24375,7 @@ details.act > .limits { margin: 0 0 8px; }
     const el = document.createElement('div'); el.id = 'caveRun'; el.className = 'cv-run'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', `${W.title} on ${W.where}`);
     el.innerHTML = `<div class="cv-play"><div class="cv-stage" id="cvStage"><canvas class="cv" id="cvCv" width="170" height="106"></canvas>
         <div class="cv-hud2" style="--wc:${W.col}"><span class="fl" id="cvFloor">FLOOR 1</span><div class="o2"><span class="lab" id="cvO2t">O2 3:00</span><div class="cv-o2"><i id="cvO2"></i></div></div><div class="cv-hp" id="cvHp" aria-label="Suit"></div><button class="cv-pz" id="cvPz" aria-label="Pause"><i></i><i></i></button></div>
-        <div class="cv-loot" id="cvLoot"></div>
+        <div class="cv-loot" id="cvLoot"></div><canvas class="cv-mini" id="cvMini" width="48" height="30" aria-hidden="true"></canvas>
         <div class="cv-say" id="cvSay" aria-live="polite"></div>
         <div class="cv-keys" id="cvKeys"><span class="w">W</span><span class="a">A</span><span class="s">S</span><span class="d">D</span></div><div class="cv-mouse" id="cvMouse"><i></i>CLICK · SWING</div>
         <div class="cv-stick" id="cvStick" hidden><i></i></div><button class="cv-swing" id="cvSwing" hidden aria-label="Swing">${caveIco('wrench', 'ci sw')}</button>
@@ -24403,6 +24421,17 @@ details.act > .limits { margin: 0 0 8px; }
     const L = cave.loot, l = $('cvLoot');
     if (l) l.innerHTML = [['mush', L.mush], ['iron', L.iron], ['amethyst', L.amethyst], ['cell', L.cell], ['cr', L.cr], ['badge', L.badge]].filter(x => x[1]).map(([i, n]) => `<span>${caveIco(i)}${n}</span>`).join('');
   }
+  // loot pops out of what you broke, then flies to you
+  const DROP_COL = { iron: '#c8ccd8', amethyst: '#d8c8ff', cell: '#9fe0b8', cr: '#ffd23a', mush: '#ff9a8a' };
+  function caveDrop(kind, n, x, y, label) {
+    const c = cave, k = kind === 'cr' ? Math.min(4, Math.ceil(n / 12)) : n;
+    for (let q = 0; q < k; q++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 40 + Math.random() * 30; c.drops.push({ kind, n: kind === 'cr' ? (q === k - 1 ? n - Math.floor(n / k) * (k - 1) : Math.floor(n / k)) : 1, x, y, z: 0, vx: Math.cos(a) * v * 0.6, vz: 60 + Math.random() * 30, vy: Math.sin(a) * 10, t: 0 }); }
+    if (label) cavePop(x, y - 10, label, DROP_COL[kind] || '#fff');
+  }
+  function caveCollect(dr) { const c = cave; c.loot[dr.kind] = (c.loot[dr.kind] || 0) + dr.n; caveHud(); }
+  function caveCollectAll() { const c = cave; if (!c || !c.drops) return; c.drops.forEach(caveCollect); c.drops = []; }
+  const caveIcoImg = {};
+  function caveImg(k) { if (!caveIcoImg[k]) { caveIco(k); const im = new Image(); im.src = CV_ICO[k]; caveIcoImg[k] = im; } return caveIcoImg[k]; }
   function cavePop(x, y, text, col) { cave.pops.push({ x, y, text, col, t: 0 }); }
   function caveBurst(x, y, col, n = 8) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 40; cave.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, life: 0.4 + Math.random() * 0.3, col }); } }
   // ---- input: WASD and the mouse on a computer; a thumb stick and a button on a phone ----
@@ -24457,7 +24486,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (!inArc(f.x, f.y - 4, 22)) return;
       f.hp -= 2; f.hit = 0.15; hit = true; const a = Math.atan2(f.y - hy, f.x - hx); caveMove(f, Math.cos(a) * 9, Math.sin(a) * 9); f.state = 'chase'; f.wind = 0;
       cavePop(f.x, f.y - 14, '-2', '#ffe58a'); caveBurst(f.x, f.y - 4, '#e8703a', 5);
-      if (f.hp <= 0) { f.dead = true; c.kills++; caveBurst(f.x, f.y - 4, '#c8502a', 14); cavePop(f.x, f.y - 20, 'CRACK!', '#ff9a7a'); if (Math.random() < 0.3) { c.loot.iron++; cavePop(f.x, f.y - 6, '+IRON', '#c8ccd8'); } if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']); }
+      if (f.hp <= 0) { f.dead = true; c.kills++; c.freeze = 0.09; c.corpses.push({ x: f.x, y: f.y, t: 0, side: Math.cos(m.aim) >= 0 ? 1 : -1 }); caveBurst(f.x, f.y - 4, '#c8502a', 16); cavePop(f.x, f.y - 20, 'CRACK!', '#ff9a7a'); if (Math.random() < 0.3) caveDrop('iron', 1, f.x, f.y - 4); if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']); }
     });
     c.map.foes = c.map.foes.filter(f => !f.dead);
     c.map.items.forEach(o => {
@@ -24466,16 +24495,16 @@ details.act > .limits { margin: 0 0 8px; }
       o.hp--; hit = true; caveBurst(ox, oy, o.k === 'crate' ? '#a0703a' : o.type === 'amethyst' ? '#c8a2ff' : '#9a8a7a', 6);
       if (o.hp > 0) { cavePop(ox, oy - 8, 'CHIP', '#c8ccd8'); return; }
       o.gone = true; o.solid = false;
-      if (o.k === 'ore') { c.loot[o.type]++; cavePop(ox, oy - 10, o.type === 'amethyst' ? '+AMETHYST' : '+IRON', o.type === 'amethyst' ? '#d8c8ff' : '#c8ccd8'); if (o.type === 'amethyst' && c.loot.amethyst === 1) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays a fortune for those.']); }
+      if (o.k === 'ore') { const firstAm = o.type === 'amethyst' && !c.loot.amethyst && !c.drops.some(d => d.kind === 'amethyst'); caveDrop(o.type, 1, ox, oy, o.type === 'amethyst' ? '+AMETHYST' : '+IRON'); if (firstAm) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays a fortune for those.']); }
       else {
         const r = Math.random(), artifact = c.floor >= 5 && !c.loot.badge && !caveArtifacts().includes('apexbadge') && Math.random() < 0.5;
         if (artifact) { c.loot.badge = 1; cavePop(ox, oy - 10, '+???', '#c8a2ff'); caveSay(['G', 'Is that… an Apex badge? Down HERE? Bring that home. Dottie will want it for her board.']); }
-        else if (r < 0.3) { c.loot.cell++; cavePop(ox, oy - 10, '+FUEL CELL', '#9fe0b8'); }
-        else if (r < 0.65) { c.loot.iron += 2; cavePop(ox, oy - 10, '+2 IRON', '#c8ccd8'); }
-        else { const cr = 15 + Math.floor(Math.random() * 30); c.loot.cr += cr; cavePop(ox, oy - 10, `+${cr} CR`, '#ffd23a'); }
+        else if (r < 0.3) caveDrop('cell', 1, ox, oy, '+FUEL CELL');
+        else if (r < 0.65) caveDrop('iron', 2, ox, oy, '+2 IRON');
+        else { const cr = 15 + Math.floor(Math.random() * 30); caveDrop('cr', cr, ox, oy, `+${cr} CR`); }
       }
     });
-    if (hit) { sfx.thud(); c.shake = 0.12; } else sfx.click();
+    if (hit) { sfx.thud(); c.shake = 0.12; c.freeze = Math.max(c.freeze || 0, 0.05); } else sfx.click();
     caveHud();
   }
   function caveDescend() {
@@ -24488,6 +24517,7 @@ details.act > .limits { margin: 0 0 8px; }
     const c = cave; if (!c || c.ended) return;
     if (c.paused) { c.last = now; c.raf = requestAnimationFrame(caveLoop); return; }
     const dt = Math.min(0.05, (now - c.last) / 1000); c.last = now;
+    if (c.freeze > 0) { c.freeze -= dt; caveDraw(now); c.raf = requestAnimationFrame(caveLoop); return; }
     const m = c.me;
     // move
     let ix = (c.keys.r ? 1 : 0) - (c.keys.l ? 1 : 0), iy = (c.keys.d ? 1 : 0) - (c.keys.u ? 1 : 0);
@@ -24523,6 +24553,14 @@ details.act > .limits { margin: 0 0 8px; }
     if (c.o2 <= 0 || c.hp <= 0) { caveEnd(true); return; }
     // effects
     c.pops.forEach(p => p.t += dt); c.pops = c.pops.filter(p => p.t < 0.9);
+    c.drops.forEach(dr => {
+      dr.t += dt;
+      if (dr.t < 0.4) { dr.x += dr.vx * dt; dr.y += dr.vy * dt; dr.vz -= 260 * dt; dr.z = Math.max(0, dr.z + dr.vz * dt); if (dr.z === 0 && dr.vz < 0) dr.vz = -dr.vz * 0.35; }
+      else { const tx = m.x, ty = m.y - 8, dd = Math.hypot(tx - dr.x, ty - dr.y), sp = 90 + (dr.t - 0.4) * 400; dr.z = Math.max(0, dr.z - 60 * dt); if (dd < 6) { dr.got = true; caveCollect(dr); sfx.coin(); } else { dr.x += (tx - dr.x) / dd * Math.min(dd, sp * dt); dr.y += (ty - dr.y) / dd * Math.min(dd, sp * dt); } }
+    });
+    c.drops = c.drops.filter(dr => !dr.got);
+    c.corpses.forEach(k => k.t += dt); c.corpses = c.corpses.filter(k => k.t < 0.7);
+    { const ti = Math.floor(m.x / CT), tj = Math.floor((m.y - 4) / CT); for (let j = tj - 3; j <= tj + 3; j++) for (let i = ti - 3; i <= ti + 3; i++) if (c.seen[j] && i >= 0 && i < CW && (i - ti) ** 2 + (j - tj) ** 2 <= 10) { c.seen[j][i] = true; if (i === c.map.lad[0] && j === c.map.lad[1]) c.ladSeen = true; } }
     c.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; }); c.parts = c.parts.filter(p => p.t < p.life);
     c.shake = Math.max(0, c.shake - dt);
     if (m.moving) m.frame = Math.floor(now / 130) % 4; else m.frame = 0;
@@ -24533,7 +24571,7 @@ details.act > .limits { margin: 0 0 8px; }
   let caveCvs = null;
   function caveDraw(t) {
     const c = cave, out = $('cvCv'); if (!out) return;
-    const W = CW * CT, H = CH * CT, pal = c.W.pal;
+    const W = CW * CT, H = CH * CT, pal = Object.assign({}, c.W.pal, c.fp || {});
     if (!caveCvs || caveCvs[0].width !== W || caveCvs[0].height !== H) { const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; }; caveCvs = [mk(), mk()]; }
     const [cv, dk] = caveCvs, x = cv.getContext('2d'), d = dk.getContext('2d'); x.imageSmoothingEnabled = false;
     const P = (px0, py0, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(px0), Math.round(py0), w, h); };
@@ -24546,6 +24584,13 @@ details.act > .limits { margin: 0 0 8px; }
       for (let k = 0; k < 5; k++) P(X + Math.floor(hash(i * 5 + k, j * 11 + c.floor) * 15), Y + Math.floor(hash(i * 3 + c.floor, j + k * 7) * 15), 1 + (k % 2), 1, k % 2 ? pal.fd : pal.fs);
       if (hash(i + c.floor, j * 3) < 0.18) { P(X + 3, Y + 9, 6, 1, pal.fs); P(X + 8, Y + 10, 4, 1, pal.fs); }
     }
+    // lava cracks
+    (c.map.cracks || []).forEach(([i, j, v]) => {
+      const X = i * CT, Y = j * CT, fl = 0.75 + 0.25 * Math.sin(t / 300 + i * 2 + j), hot = `rgba(255,${Math.round(120 + 60 * fl)},60,1)`;
+      const path = [[[1, 4], [5, 6], [8, 5], [12, 8], [15, 9]], [[3, 1], [5, 5], [4, 9], [7, 12], [8, 15]], [[1, 12], [5, 10], [8, 11], [11, 7], [14, 5]]][v];
+      for (let k = 0; k < path.length - 1; k++) { const [ax, ay] = path[k], [bx, by] = path[k + 1], n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); for (let q = 0; q <= n; q++) { const px0 = X + Math.round(ax + (bx - ax) * q / n), py0 = Y + Math.round(ay + (by - ay) * q / n); P(px0 - 1, py0, 3, 1, pal.fs); P(px0, py0, 1, 1, hot); } }
+      lights.push([X + 8, Y + 8, 16 * fl, [255, 110, 40]]);
+    });
     // the ladder
     { const [li, lj] = c.map.lad, X = li * CT, Y = lj * CT; P(X + 1, Y + 1, 14, 14, '#000'); P(X + 1, Y + 1, 14, 2, pal.ws); P(X + 4, Y + 2, 1, 13, '#c8a070'); P(X + 11, Y + 2, 1, 13, '#c8a070'); for (let k = 0; k < 4; k++) P(X + 4, Y + 4 + k * 3, 8, 1, '#c8a070'); lights.push([X + 8, Y + 8, 20, [255, 210, 150]]); }
     // things on the floor
@@ -24569,7 +24614,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (j > 0 && at(i, j - 1) !== '#') P(X, Y, CT, 1, pal.wl);
       if (front) {
         P(X, Y + 7, CT, 9, pal.wf); for (let k = 0; k < 3; k++) P(X, Y + 9 + k * 2, CT, 1, k % 2 ? pal.ws : pal.wt); P(X, Y + CT - 1, CT, 1, pal.ws);
-        if (hash(i * 3, j + c.floor) < 0.35) { P(X + 2, Y + 11, 5, 1, '#ff8a4a'); P(X + 6, Y + 12, 4, 1, '#ff8a4a'); lights.push([X + 6, Y + 12, 12, [255, 120, 60]]); }
+        if (hash(i * 3, j + c.floor) < (c.fp ? c.fp.seam : 0.35)) { P(X + 2, Y + 11, 5, 1, '#ff8a4a'); P(X + 6, Y + 12, 4, 1, '#ff8a4a'); lights.push([X + 6, Y + 12, 12, [255, 120, 60]]); }
       }
     }
     // crabs
@@ -24581,6 +24626,14 @@ details.act > .limits { margin: 0 0 8px; }
       P(X + 5, Y + 4, 1, 3, dk2); P(X + 10, Y + 4, 1, 3, dk2); P(X + 5, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a'); P(X + 9, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a');
       if (f.hp < f.max) { P(X + 2, Y - 2, 12, 2, '#2a0e09'); P(X + 2, Y - 2, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
     });
+    // cracked crabs: two shell halves fly apart and fade
+    c.corpses.forEach(k => {
+      const a = 1 - k.t / 0.7, sp = k.t * 26, up = Math.sin(Math.min(1, k.t * 3) * Math.PI) * 6; x.globalAlpha = a;
+      P(k.x - 7 - sp, k.y - 9 - up, 6, 4, '#c8502a'); P(k.x - 7 - sp, k.y - 9 - up, 6, 1, '#e8703a'); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 4, '#c8502a'); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 1, '#e8703a');
+      P(k.x - 3, k.y - 3, 6, 2, '#7a2810'); x.globalAlpha = 1;
+    });
+    // loot on its way to you
+    c.drops.forEach(dr => { const im = caveImg(dr.kind), bob = 0; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(Math.round(dr.x - 3), Math.round(dr.y + 1), 6, 1); if (im.complete) x.drawImage(im, Math.round(dr.x - 5), Math.round(dr.y - 9 - dr.z + bob), 10, 10); lights.push([dr.x, dr.y - 4 - dr.z, 8, [255, 230, 170]]); });
     // the pilot and the wrench
     const m = c.me;
     x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(m.x, m.y, 6, 2, 0, 0, 6.283); x.fill();
@@ -24589,10 +24642,10 @@ details.act > .limits { margin: 0 0 8px; }
     x.save(); x.translate(m.x + Math.cos(ang) * 6, m.y - 10 + Math.sin(ang) * 4); x.rotate(ang + (sw ? -0.6 + (0.18 - m.swingT) * 8 : 0.9)); P(0, -1, 9, 2, '#d8dce8'); P(8, -2, 3, 4, '#8a93ab'); P(9, -1, 1, 2, '#2a2a36'); x.restore();
     if (sw) { x.strokeStyle = `rgba(255,240,200,${m.swingT * 5})`; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y - 8, 15, ang - 1, ang + 1); x.stroke(); }
     // light
-    d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H); d.fillStyle = `rgba(${pal.dark.join(',')},0.9)`; d.fillRect(0, 0, W, H);
+    d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H); d.fillStyle = `rgba(${c.W.pal.dark.join(',')},${c.fp ? c.fp.darkA : 0.9})`; d.fillRect(0, 0, W, H);
     d.globalCompositeOperation = 'destination-out';
     const cut = (px0, py0, r, a) => { const gr = d.createRadialGradient(px0, py0, 0, px0, py0, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.beginPath(); d.arc(px0, py0, r, 0, 6.283); d.fill(); };
-    cut(m.x, m.y - 10, 62, 1);
+    cut(m.x, m.y - 10, c.fp ? c.fp.lampR : 62, 1);
     d.save(); d.translate(m.x, m.y - 10); d.rotate(ang); const bg = d.createLinearGradient(0, 0, 100, 0); bg.addColorStop(0, 'rgba(0,0,0,.85)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = bg; d.beginPath(); d.moveTo(0, 0); d.lineTo(100, -30); d.lineTo(100, 30); d.closePath(); d.fill(); d.restore();
     lights.forEach(([lx, ly, r]) => cut(lx, ly, r, 0.85));
     x.drawImage(dk, 0, 0);
@@ -24616,6 +24669,23 @@ details.act > .limits { margin: 0 0 8px; }
     o.drawImage(cv, -vx + sh, -vy + sh);
     const vg = o.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.4, vw / 2, vh / 2, Math.max(vw, vh) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); o.fillStyle = vg; o.fillRect(0, 0, vw, vh);
     if (c.o2 < 30 && Math.floor(t / 400) % 2) { o.fillStyle = 'rgba(255,40,40,.08)'; o.fillRect(0, 0, vw, vh); }
+    caveMini(t);
+  }
+  // the little map in the corner: where you've been, and the ladder once you've seen it
+  function caveMini(t) {
+    const c = cave, mc = $('cvMini'); if (!mc || !c.seen) return;
+    const S = 3; if (mc.width !== CW * S || mc.height !== CH * S) { mc.width = CW * S; mc.height = CH * S; }
+    const q = mc.getContext('2d'); q.clearRect(0, 0, mc.width, mc.height);
+    q.fillStyle = 'rgba(5,7,15,.6)'; q.fillRect(0, 0, mc.width, mc.height);
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+      if (!c.seen[j][i]) continue;
+      const wall = c.map.g[j][i] === '#';
+      if (wall) { const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => c.map.g[j + dy] && c.map.g[j + dy][i + dx] === '.'); if (!edge) continue; q.fillStyle = 'rgba(160,74,48,.85)'; }
+      else q.fillStyle = 'rgba(232,200,170,.28)';
+      q.fillRect(i * S, j * S, S, S);
+    }
+    if (c.ladSeen) { const blink = Math.floor(t / 350) % 2; q.fillStyle = blink ? '#ffd23a' : '#c8a070'; q.fillRect(c.map.lad[0] * S, c.map.lad[1] * S, S, S); }
+    q.fillStyle = '#7fd6ff'; q.fillRect(Math.floor(c.me.x / CT) * S, Math.floor((c.me.y - 4) / CT) * S, S, S);
   }
   // ---- coming back up: bank the haul ----
   function caveEnd(fainted) {
@@ -24623,6 +24693,7 @@ details.act > .limits { margin: 0 0 8px; }
     c.ended = true; cancelAnimationFrame(c.raf);
     removeEventListener('keydown', c.keyFn, true); removeEventListener('keyup', c.keyFn, true);
     document.removeEventListener('visibilitychange', c.visFn); removeEventListener('blur', c.blurFn); removeEventListener('resize', c.fitFn); clearTimeout(c.sayT);
+    caveCollectAll();
     const L = c.loot, lost = {};
     if (fainted) for (const k of Object.keys(L)) { if (k === 'badge') continue; const keep = Math.floor(L[k] / 2); lost[k] = L[k] - keep; L[k] = keep; }
     const meals = L.mush ? pantryAdd('mushroom', L.mush * 2) : 0;
