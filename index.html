@@ -7749,6 +7749,7 @@ details.act > .limits { margin: 0 0 8px; }
       crumbIntroNext = i; walkEnter = 'office'; setMode('hall'); return;
     }
     if (restLocked(i)) { showToast(restText(), 4200); if (mode === 'encounter') { encSkip = null; setMode('missions'); } return; }
+    if (caveGate(i)) { caveGateGo(); return; }
     const fromEnc = encSkip === i; encSkip = null;
     if (emergActive()) { showToast(emergBlockText(), 4200); if (mode === 'encounter') setMode('missions'); return; }
     if (!fromEnc && emergBeforeMission(ALL[i])) return;
@@ -8122,7 +8123,7 @@ details.act > .limits { margin: 0 0 8px; }
   function storyTile(d, i) {
     const w = WORLDS.find(x => x.id === d.world), rest = missionOpen(i) && restLocked(i), open = missionOpen(i) && !rest, st = missionStars[d.id] || 0;
     const nx = i === nextStory();
-    return `<button class="mtile${nx ? ' next' : ''}${rest ? ' rest' : ''}" data-i="${i}"${open ? '' : ' disabled'}${rest ? ` title="${esc(restText())}"` : ''}>${nx && open ? `<i class="mnext">${evaGate(i) && !rest ? '🧑‍🚀 Spacewalk first' : 'Next'}</i>` : newChip(d)}
+    return `<button class="mtile${nx ? ' next' : ''}${rest ? ' rest' : ''}" data-i="${i}"${open ? '' : ' disabled'}${rest ? ` title="${esc(restText())}"` : ''}>${nx && open ? `<i class="mnext">${caveGate(i) && !rest ? 'Cave first' : evaGate(i) && !rest ? '🧑‍🚀 Spacewalk first' : 'Next'}</i>` : newChip(d)}
       <i class="orb" style="background:${w.orb}" aria-hidden="true"></i>
       <span class="mnum">${String(i + 1).padStart(2, '0')}</span>
       <b>${d.name}</b>
@@ -8210,10 +8211,10 @@ details.act > .limits { margin: 0 0 8px; }
       // the act you're on: the first one that's open and not finished
       let cur = acts.findIndex(([a, b]) => a < MISSIONS.length && missionOpen(a) && completedCount(a, b) < b - a);
       if (cur < 0) cur = acts.length - 1;
-      const nx = nextStory(), nd = nx >= 0 ? MISSIONS[nx] : null, nrest = nd && restLocked(nx), ng = nd && !nrest ? evaGate(nx) : null;
+      const nx = nextStory(), nd = nx >= 0 ? MISSIONS[nx] : null, nrest = nd && restLocked(nx), ng = nd && !nrest ? evaGate(nx) : null, cg = nd && !nrest && caveGate(nx);
       const up = nd ? `<button class="mup${nrest ? ' rest' : ''}" data-i="${nx}"${nrest ? ' disabled' : ''}>
-          <i class="orb" style="background:${WORLDS.find(x => x.id === nd.world).orb}" aria-hidden="true"></i>
-          ${ng ? `<span><small>Up next · Spacewalk</small><b>${EVAS[ng].name}</b><em>Outside the Second Wind · before Mission ${nx + 1}</em></span>` : `<span><small>${nrest ? '💤 Up next, after you sleep' : 'Up next'} · Mission ${nx + 1}</small><b>${nd.name}</b><em>${WORLDS.find(x => x.id === nd.world).name} · ${nd.label || KIND_LABEL[nd.kind]}</em></span>`}
+          <i class="orb" style="background:${WORLDS.find(x => x.id === (cg ? 'mars' : nd.world)).orb}" aria-hidden="true"></i>
+          ${cg ? `<span><small>Up next · Story</small><b>A Small Miracle</b><em>Tharsis Ridge cave · fly down from the bridge · before Mission ${nx + 1}</em></span>` : ng ? `<span><small>Up next · Spacewalk</small><b>${EVAS[ng].name}</b><em>Outside the Second Wind · before Mission ${nx + 1}</em></span>` : `<span><small>${nrest ? '💤 Up next, after you sleep' : 'Up next'} · Mission ${nx + 1}</small><b>${nd.name}</b><em>${WORLDS.find(x => x.id === nd.world).name} · ${nd.label || KIND_LABEL[nd.kind]}</em></span>`}
           ${nrest ? '' : '<span class="mup-go" aria-hidden="true">▶</span>'}
         </button>${nrest ? `<p class="limits mup-note">${restText()}</p>` : ''}`
         : completedCount() >= MISSIONS.length ? '<p class="limits mup-note">★ Story complete. Go for three stars everywhere, or take a side job.</p>' : '';
@@ -11774,7 +11775,7 @@ details.act > .limits { margin: 0 0 8px; }
         ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button>' : ''}${kind === 'bridge' && pcOpen('cargo') ? `<button class="btn ghost" id="shipCargo">📦 Cargo board${pcNewTag('cargo')}</button>` : ''}
         ${kind === 'bridge' && pcOpen('apexfile') ? `<button class="btn ghost" id="shipApex">📌 The Apex file${pcNewTag('apexfile') || pcNewTag('debt')}</button>` : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
-        ${kind === 'bridge' && siteOpen('cave') ? `<button class="btn" id="shipFly">🛬 Fly down${caveFirstPending() ? ' <i class="pc-dot">NEW</i>' : ''}</button>` : ''}
+        ${kind === 'bridge' && (siteOpen('cave') || siteOpen('city')) ? `<button class="btn" id="shipFly">🛬 Fly down${caveFirstPending() ? ' <i class="pc-dot">NEW</i>' : ''}</button>` : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
       </div>
@@ -24266,7 +24267,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 206;
+  const BUILD = 207;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24280,6 +24281,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 204, who: 'F', tag: 'NEW', sec: 'ship', t: 'A proper cover', s: 'The game now opens on the Second Wind cruising between worlds. Tap Continue and you wake up in your Pad.' },
     { v: 205, who: 'G', tag: 'NEW', sec: 'ship', t: 'Biscuit away!', s: 'Every launch from the ship now opens the hangar door and drops Biscuit out toward the planet. Tap to skip. Retries after a crash go straight back in.' },
     { v: 206, who: 'F', tag: 'NEW', sec: 'ship', t: 'Your look, your Pad', s: 'The pilot license has tabs now: 20 hairstyles, eyes, brows, mouths, facial hair, freckles and more, plus Shuffle. And nobody walks into your Pad uninvited anymore: invite who you like, and hang out with your partner.' },
+    { v: 207, who: 'F', tag: 'STORY', sec: 'cave', t: 'The cave joins the story', s: 'After Overdue, the crew is broke and Gus finds the ridge: your first cave trip is now part of Act 2. Look out for what Apex left down there, and what it changes at Eris.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24997,6 +24999,99 @@ details.act > .limits { margin: 0 0 8px; }
       else if (w === 'Y') { P(0, -1, 5, 1, '#f4f1e8'); P(1, -3, 3, 2, '#ff8fb8'); P(4, -3, 1, 1, '#ff8fb8'); }
     });
   }
+  // ==== The cave in the story: after Overdue the crew is broke, and Gus's scanner finds the ridge ====
+  // the cave opens once Sable has bought the loans (or if you'd already been down before this update)
+  const caveStoryOpen = () => storyDone('overdue') || +store.get('ds-caveRuns', '0') > 0;
+  // the story mission after Overdue waits until you've been down once
+  const CAVE_GATE_AFTER = 'overdue';
+  const caveGateIdx = () => MISSIONS.findIndex(d => d.id === CAVE_GATE_AFTER) + 1;
+  const caveGate = i => i === caveGateIdx() && i > 0 && i < MISSIONS.length && storyDone(CAVE_GATE_AFTER) && !storyDone(MISSIONS[i].id) && !(+store.get('ds-caveRuns', '0') > 0);
+  const CAVE_GATE_SCENE = [
+    ['F', 'Forty thousand credits. Ten days. I’ve checked every job board on Mars. Nothing pays like that.'],
+    ['G', 'About that miracle. My scanner’s been pinging Tharsis Ridge, just past the city, for a week. Ore. LOTS of ore.'],
+    ['J', 'My dock buys ore. Iron, amethyst, copper. Good prices, too. Most of the old mines closed when the wells started drying up.'],
+    ['W', 'Mining? Hell. I did a summer of that when I was twenty. Bring a lamp, and don’t trust the rocks.'],
+    ['F', 'It won’t be forty thousand. But every credit counts now. Pilot, fly down from the bridge and take a look.']
+  ];
+  // tap the cave step on the Missions screen: the crew talks it over, then off to the bridge
+  function caveGateGo() {
+    const toBridge = () => { walkEnter = 'hall'; setMode('bridge'); setTimeout(() => { try { openSitePicker(); } catch (e) { console.error(e); } }, 450); };
+    if (store.get('ds-caveGateSeen', '') === '1') { sfx.click(); toBridge(); return; }
+    store.set('ds-caveGateSeen', '1');
+    playStory(CAVE_GATE_SCENE.filter(l => l[0] !== 'J' || junoMet()).filter(l => l[0] !== 'W' || wrenHome()), { label: 'Act 2 · Interlude', title: 'A Small Miracle' }, toBridge);
+  }
+  // after the first trip down, the story moves on
+  function caveGateCleared() {
+    setTimeout(() => crewToast('F', 'Juno bought the ore. It’s a start, not forty thousand. But it’s a start. The next story mission is open.', 'Story'), 1600);
+  }
+  // breadcrumbs on the way down: Apex was here first
+  const CAVE_CRUMBS = {
+    5: ['G', 'Survey stakes! Apex orange, with little reflector tags. Somebody’s been mapping this cave. Somebody with money.'],
+    15: ['G', 'Hear that hum? That’s a drill. A BIG one. Way below us. And the crabs down here are all heading the same way. Away from it.']
+  };
+  function caveCrumb(n) {
+    const seen = (store.get('ds-caveCrumbs', '') || '').split(',');
+    if (seen.includes(String(n))) return false;
+    if (n === 10) { store.set('ds-caveCrumbs', seen.concat('10').filter(Boolean).join(',')); setTimeout(caveCampScene, 600); return true; }
+    if (!CAVE_CRUMBS[n]) return false;
+    store.set('ds-caveCrumbs', seen.concat(String(n)).filter(Boolean).join(','));
+    caveSay(CAVE_CRUMBS[n]); return true;
+  }
+  function caveCampArt(cv) {
+    const x = cv.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+    P(0, 0, 256, 128, '#1a0806'); P(0, 96, 256, 32, '#3a140c'); for (let k = 0; k < 40; k++) P((k * 71) % 256, 96 + (k * 13) % 30, 2, 1, '#5a2214');
+    const g = x.createRadialGradient(128, 80, 4, 128, 80, 90); g.addColorStop(0, 'rgba(255,190,110,.35)'); g.addColorStop(1, 'rgba(255,190,110,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+    // a collapsed Apex tent, crates, a lantern and a cot
+    x.fillStyle = '#c86a2a'; x.beginPath(); x.moveTo(40, 98); x.lineTo(86, 52); x.lineTo(118, 98); x.fill(); x.fillStyle = '#8a4418'; x.beginPath(); x.moveTo(86, 52); x.lineTo(118, 98); x.lineTo(104, 98); x.fill();
+    P(60, 70, 14, 3, '#e8ebf2'); x.fillStyle = '#c8202a'; x.font = 'bold 8px monospace'; x.fillText('A', 64, 80);
+    for (const [cx, cy] of [[150, 82], [168, 86], [158, 72]]) { P(cx, cy, 16, 12, '#6a5a44'); P(cx, cy, 16, 2, '#8a7a5a'); P(cx + 6, cy + 4, 4, 4, '#c86a2a'); }
+    P(128, 86, 4, 10, '#5a4636'); P(126, 78, 8, 8, '#ffd27a'); P(127, 79, 6, 6, '#fff3b0');
+    P(196, 90, 40, 5, '#4a5268'); P(198, 88, 36, 2, '#8a93ab'); P(206, 82, 14, 6, '#e8e0c8');   // the cot, and a logbook on it
+  }
+  function caveCampScene() {
+    const c = cave; if (!c || c.ended || $('caveScene')) return;
+    c.paused = true;
+    caveScene('Floor 10 · an old camp', caveCampArt, [
+      ['N', 'A camp. Apex orange. The tent’s collapsed, the crates are empty, and the lantern still works.'],
+      ['G', 'There’s a logbook on the cot. Read it, pilot!'],
+      ['P', '“Day 31. Survey done. Client upstairs wants the drill running before the colony notices. Bonus if we’re quiet.”'],
+      ['P', '“Day 40. The crabs are getting angry. Something big down there. Requesting transfer.” That’s the last page.'],
+      ['F', '“The client upstairs.” That’s Apex talk for Sable. Pilot, bring that logbook home. It’s going on the board.']
+    ], 'Keep going', () => { c.paused = false; });
+  }
+  // the reveal at the bottom knows where you are in the story
+  const undertowFound = () => store.get('ds-caveBoss', '') === '1';
+  function undertowLine() {
+    if (storyDone('home')) return ['F', 'Sable’s gone, but Apex isn’t. The Chair runs it now. This goes straight to the colony council.'];
+    if (storyDone('the-buyout')) return ['F', 'I wish we’d had this at Eris. Sable’s not done with us. Well, now we’re not done with her either.'];
+    return ['F', 'I’m pinning this to the board. Next time Sable Voss comes calling, she’s getting a surprise.'];
+  }
+  // payoffs: The Buyout, and Homecoming, change once you've found Undertow
+  {
+    const buy = STORY['the-buyout'], baseBuy = buy.intro;
+    Object.defineProperty(buy, 'intro', { configurable: true, get() {
+      if (!undertowFound()) return baseBuy;
+      const out = baseBuy.slice(0, -1);
+      out.push(['F', 'Before anyone signs anything. Project Undertow. Mars Site 4. We’ve been down there, Sable. We have the survey core and your crew’s logbook.'],
+        ['U', '…Where did you get that.'],
+        ['G', 'A crab gave it to us! A really big crab. You drilled through her nest. She’s still upset about it.'],
+        ['F', 'Here’s my offer. You stop pumping, or the colony council reads all of it tomorrow.'],
+        ['U', 'You have no idea who you’re dealing with.'],
+        ['W', 'I do. I taught her to fly.'],
+        baseBuy[baseBuy.length - 1]);
+      return out;
+    } });
+    const home = STORY['homecoming'], d = Object.getOwnPropertyDescriptor(home, 'intro'), baseHome = d.get ? d.get : () => d.value;
+    Object.defineProperty(home, 'intro', { configurable: true, get() {
+      const lines = baseHome.call(home);
+      if (!undertowFound()) return lines;
+      const out = lines.slice(0, -1); out.push(['F', 'And the Undertow drill is switched off. Juno says the Rust Market wells are already coming back.']); out.push(lines[lines.length - 1]); return out;
+    } });
+  }
+  // the water problem, planted early: a line or two on Mars before you ever go underground
+  STORY['red-dock'].intro.splice(2, 0, ['J', 'Mind the water-ration signs on your way in. The wells under the Rust Market keep dropping, and nobody can say why.']);
+  STORY['dust-bowl'].intro.push(['J', 'And if you pass Bev’s farm, tell her the water truck’s late again. Third time this month.']);
+  STORY['sun-side'].intro.splice(1, 0, ['G', 'The ore money paid for this week’s fuel, at least! Small miracle. We need a big one.']);
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
   const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 18 }, amethyst: { name: 'Amethyst', sell: 70 }, copper: { name: 'Copper', sell: 22 }, meat: { name: 'Crab meat', sell: 8 }, opal: { name: 'Fire opal', sell: 100, bag: true } };
   // little pixel icons for the cave, instead of emoji
@@ -25053,7 +25148,7 @@ details.act > .limits { margin: 0 0 8px; }
         15: ['G', 'We’re past where any map goes. Apex’s survey tags say there’s something at the very bottom.'],
         19: ['G', 'My scanner’s picking up something huge right under us. And a big metal thing. Pilot… be careful.'],
         deepest: ['G', 'That’s the bottom. Something big is moving in here…'],
-        boss: ['G', 'That’s… that’s the biggest crab I’ve ever seen. That’s the mother of ALL the crabs. Pilot, RUN. Or hit her. Mostly hit her!']
+        boss: ['G', 'That’s the mother of ALL the crabs. And look: drill pipe, right through her nest. No wonder she’s angry. Pilot, RUN. Or hit her. Mostly hit her!']
       },
       deep: { f1: '#2e100c', f2: '#36110b', fd: '#5a1e12', fs: '#1c0805', wt: '#5e2416', wf: '#33100a', wl: '#c0502a', ws: '#1a0604' },
       pal: { f1: '#4a2016', f2: '#521f15', fd: '#6e2c1c', fs: '#2c100b', wt: '#7a3826', wf: '#4a1c12', wl: '#a04a30', ws: '#2a0e09', dark: [10, 3, 2], lamp: [255, 190, 120], mote: '#ffcf9a' } }
@@ -25075,7 +25170,7 @@ details.act > .limits { margin: 0 0 8px; }
   };
   ALL.push(SITE_DEFS.cave, SITE_DEFS.city);
   const SITE_IDX = { cave: ALL.length - 2, city: ALL.length - 1 };
-  const siteOpen = k => k === 'cave' ? !inBase() : k === 'city' ? marsOk() : false;
+  const siteOpen = k => k === 'cave' ? !inBase() && caveStoryOpen() : k === 'city' ? marsOk() : false;
   function siteGo(k) { if (!siteOpen(k)) return; const p = $('sitePick'); if (p) p.hidden = true; openMission(SITE_IDX[k]); }
   function openSitePicker() {
     let el = $('sitePick'); if (!el) { el = document.createElement('div'); el.id = 'sitePick'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fly down'); document.body.appendChild(el); }
@@ -25083,7 +25178,7 @@ details.act > .limits { margin: 0 0 8px; }
     const row = (k, ico, name, sub, tag, ok, btn) => `<div class="site-row${ok ? '' : ' off'}"><span class="ic">${ico}</span><div><b>${name}</b><small>${sub}</small>${tag ? `<em>${tag}</em>` : ''}</div>${ok ? `<button class="btn" data-site="${k}">${btn}</button>` : `<span class="dn">${btn}</span>`}</div>`;
     el.innerHTML = `<div class="qnew-card site-card"><span class="eyebrow">Bridge · Mars</span><b>Fly down</b>
       <p class="sub">Short landings to places on Mars. Pick one, take the controls.</p>
-      ${row('cave', caveIco('lamp', 'ci big'), 'Tharsis Ridge · the cave', first ? 'Gus has something to show you down there.' : used ? 'The cave settles overnight. Back tomorrow.' : 'Land by the cave mouth and climb down.', first ? 'NEW' : used ? '' : `Scanner: ${esc(hint)}`, siteOpen('cave') && !used, used ? 'TOMORROW' : 'Fly down')}
+      ${row('cave', caveIco('lamp', 'ci big'), 'Tharsis Ridge · the cave', !caveStoryOpen() ? 'Nothing on Gus’s scanner yet.' : first ? 'Gus has something to show you down there.' : used ? 'The cave settles overnight. Back tomorrow.' : 'Land by the cave mouth and climb down.', first ? 'NEW' : used ? '' : `Scanner: ${esc(hint)}`, siteOpen('cave') && !used, !caveStoryOpen() ? 'LATER' : used ? 'TOMORROW' : 'Fly down')}
       ${row('city', '<span class="city-ic"></span>', 'Mars City · Juno’s dock', marsOk() ? 'Main Street, the diner, the Rust Market.' : 'Juno hasn’t given you a docking slot yet.', '', siteOpen('city'), marsOk() ? 'Fly down' : 'LOCKED')}
       <div class="btns"><button class="btn ghost" id="siteNo">Not now</button></div></div>`;
     el.hidden = false; paintFaces(el);
@@ -25100,7 +25195,7 @@ details.act > .limits { margin: 0 0 8px; }
   const caveUsed = () => { const v = store.get('ds-caveUsed', ''), [day, ids] = v.split('|'); return +day === shipDay ? (ids || '').split(',').filter(Boolean) : []; };
   const caveUse = id => { const u = caveUsed(); if (!u.includes(id)) u.push(id); store.set('ds-caveUsed', shipDay + '|' + u.join(',')); };
   function caveSites(day = shipDay) {
-    if (inBase() || !ALL || !ALL.length) return [];
+    if (inBase() || !ALL || !ALL.length || !caveStoryOpen()) return [];
     return ['site-cave'];
     const pool = ALL.map((d, i) => i).filter(i => { const d = ALL[i]; return !!CAVE_WORLDS[d.world] && d.race == null && !d.smuggle && !d.foodRun && missionOpen(i) && !(i < MISSIONS.length && restLocked(i)); });
     // a fixed shuffled order of the open Mars missions, walked through a day at a time, so each gets its turn
@@ -25122,7 +25217,7 @@ details.act > .limits { margin: 0 0 8px; }
   const CAVE_HINTS = { amethyst: 'Strong amethyst reading', iron: 'Lots of iron on the scope', crowd: 'Something big moving down there', nest: 'Faint clicking: could be a nest' };
   const caveHint = id => { const k = Object.keys(CAVE_HINTS); return k[Math.floor(lvHash(shipDay + ':hint:' + id) * k.length) % k.length]; };
   // the very first cave: Gus shows you one on your first Mars landing after Liftoff
-  const caveFirstPending = () => !+store.get('ds-caveRuns', '0') && !store.get('ds-caveIntro', '');
+  const caveFirstPending = () => caveStoryOpen() && !+store.get('ds-caveRuns', '0') && !store.get('ds-caveIntro', '');
   function caveHere(d) {
     if (!d || d.site !== 'cave' || tut || inBase()) return false;
     return caveFirstPending() || !caveUsed().includes(d.id);
@@ -25145,7 +25240,7 @@ details.act > .limits { margin: 0 0 8px; }
   // the very first cave: a short scene where Gus and Dottie own up to it, and Gus hands over the whole cave kit
   const CAVE_FIRST = [
     ['G', 'Pilot! Before you say anything: yes, we’re a landing company. We land ON things. We don’t normally go INSIDE them.'],
-    ['F', 'We don’t. But the fuel bill came in this morning, Apex undercut us on two more jobs, and the ship eats money. So. We need cash.'],
+    ['F', 'We don’t. But Sable Voss owns our loans now, the clock is ticking, and the ship eats money. So. We need cash.'],
     ['G', 'And that ridge is FULL of ore! My scanner won’t shut up about it. Iron, amethyst, maybe better, and Mars City pays real money for rocks. Plus: it’s a cave! Who doesn’t love spelunking?'],
     ['F', 'Me. I don’t love spelunking. I’ll be up here on the radio. Not spelunking.'],
     ['G', 'Here: our entire cave kit. One old flashlight. It flickers if you shake it, so don’t shake it. And my wrench. My GOOD wrench. It’s for rocks. And crabs. Bring it back.', 'give'],
@@ -25325,7 +25420,8 @@ details.act > .limits { margin: 0 0 8px; }
     else if (n > 1 && cave.hint === 'nest' && !cave.nestDone) { caveSurprise(n, 'nest'); cave.nestDone = true; }
     else if (n > 1 && Math.random() < 0.35) caveSurprise(n);
     if (cave.tut && n === 1) caveTutSetup();
-    if (cave.surprise) caveSay(CAVE_SURPRISE[cave.surprise].line);
+    if (cave.world === 'mars' && n > 1 && caveCrumb(n)) { /* a story find */ }
+    else if (cave.surprise) caveSay(CAVE_SURPRISE[cave.surprise].line);
     else if (n > 1 && cave.map.big) caveSay(n >= 5 ? L.bigDeep : L.big);
     else if (n > 1) caveSay(n >= cave.W.floors ? L.deepest : L[n] || null);
     caveHud();
@@ -26213,7 +26309,7 @@ details.act > .limits { margin: 0 0 8px; }
       ['F', 'Aquifer. They’re pumping the water out from under the Rust Market.'],
       ['G', 'That’s why the wells keep going dry! That’s why everything at Bev’s costs more every week!'],
       ['F', 'And then Apex sells the colony its own water back. In bottles. With a little red A on them.'],
-      ['F', 'I’m pinning this to the board. Sable Voss is about to have a very, very bad week.'],
+      undertowLine(),
       ['G', 'Grab the survey core for Dottie. And that giant claw. For the hangar. For science. Mostly for the hangar.']
     ] : [
       ['N', 'The drill rig is still humming. Apex hasn’t been back. The Matriarch has, apparently.'],
@@ -26286,7 +26382,9 @@ details.act > .limits { margin: 0 0 8px; }
     if (L.cr) credits += L.cr;
     if (L.badge) { const a = caveArtifacts(); if (!a.includes('apexbadge')) { a.push('apexbadge'); store.set('ds-artifacts', JSON.stringify(a)); } }
     saveCosmetics(); saveGarden();
+    const wasGate = caveGate(caveGateIdx());
     store.set('ds-caveRuns', String((+store.get('ds-caveRuns', '0')) + 1));
+    if (wasGate) caveGateCleared();
     store.set('ds-caveDeep', String(Math.max(+store.get('ds-caveDeep', '0'), c.deepest)));
     if (mission) mission.caveDone = true;
     const row = (icon, title, sub, to, rare) => `<div class="cv-row${rare ? ' rare' : ''}">${caveIco(icon, 'ci big')}<div><b>${title}</b><small>${sub}</small></div><span class="to">${to}</span></div>`;
@@ -26339,7 +26437,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (it.bag) { if (!(garden.basket[id] > 0)) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; saveGarden(); } else { if (!(caveInv[id] > 0)) return; caveInv[id]--; caveInvSave(); }
       credits += p; saveCosmetics(); sfx.coin(); openFoodStall({ amethyst: `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.`, copper: `Bev bites it. “Copper. Real copper.” +${p} cr.`, meat: `Bev sniffs it. “Rust crab? Bao’s gonna be jealous.” +${p} cr.`, opal: `Bev goes very quiet. “Where did you GET this?” +${p} cr.` }[id] || `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
   }
-  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Bridge → Fly down → Tharsis Ridge (also from the Morning Report and the hangar wall screen)', lock: 'Leave the Moon, then fly down to Tharsis Ridge from the bridge', what: 'Fly down to Tharsis Ridge, land by the cave mouth, and climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
+  GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Bridge → Fly down → Tharsis Ridge (also from the Morning Report and the hangar wall screen)', lock: 'Finish Overdue (Act 2), then fly down to Tharsis Ridge from the bridge', what: 'Fly down to Tharsis Ridge, land by the cave mouth, and climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
