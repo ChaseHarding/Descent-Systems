@@ -618,6 +618,45 @@ button.mr-tile { cursor: pointer; } button.mr-tile:active { transform: scale(0.9
 .savebox .limits.bad { color: #ff6b5e; }
 .bk-nudge { position: relative; text-align: left; background: #0d1224; border: 1px solid #7fd6ff; border-radius: 10px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; }
 .bk-nudge .mr-h { color: #7fd6ff; } .bk-nudge small { font: 10.5px/1.4 var(--f-mono); color: #c9cfdc; }
+.fi-slow { position: fixed; inset: 0; z-index: 80; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 30%, rgba(4,6,14,.72) 100%); opacity: 0; transition: opacity .25s; }
+.fi-slow.in { opacity: 1; }
+.fi-slow::after { content: 'SLOW-MO'; position: absolute; top: max(118px, calc(env(safe-area-inset-top) + 100px)); right: 22px; font: 800 10px var(--f-mono); letter-spacing: .3em; color: rgba(255,181,71,.8); }
+.fi-hl { position: fixed; border-radius: 6px; box-shadow: 0 0 0 2px #ffb547, 0 0 18px 3px rgba(255,181,71,.6); }
+.fi-ban { position: fixed; left: 50%; bottom: max(118px, calc(env(safe-area-inset-bottom) + 100px)); width: min(366px, calc(100vw - 24px)); z-index: 81; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #1a1408 0%, #0d1224 55%); border: 1px solid #ffb547; box-shadow: 0 16px 40px rgba(0,0,0,.6), 0 0 30px rgba(255,181,71,.25); transform: translate(-50%, 40px); opacity: 0; transition: transform .3s cubic-bezier(.2,.9,.3,1.2), opacity .25s; cursor: pointer; text-align: left; }
+.fi-ban.in { transform: translate(-50%, 0); opacity: 1; }
+.fi-ban .bar { height: 4px; background: linear-gradient(90deg, #ffb547, #ff6b5e, #ff9ad5); }
+.fi-ban .in { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 12px 14px; align-items: center; }
+.fi-ban canvas { width: 56px; height: 56px; border-radius: 8px; }
+.fi-ban .eb { font: 800 9.5px var(--f-mono); letter-spacing: .28em; color: #ffb547; }
+.fi-ban .t { display: block; font: 900 24px/1 var(--f-display); letter-spacing: .05em; color: #fff; text-transform: uppercase; margin: 3px 0 5px; }
+.fi-ban p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #f2ead8; } .fi-ban p b { color: #ffb547; }
+.fi-ban .ft { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 10px; font: 10px var(--f-mono); color: #8a7a5a; }
+.fi-ban .chip { display: inline-flex; padding: 3px 8px; border-radius: 999px; border: 1px solid #ffb547; color: #ffb547; font: 800 10px var(--f-mono); letter-spacing: .1em; }
+.fi-ban.cool { border-color: #7fd6ff; box-shadow: 0 16px 40px rgba(0,0,0,.6), 0 0 30px rgba(127,214,255,.25); } .fi-ban.cool .bar { background: linear-gradient(90deg, #7fd6ff, #9fe0b8); } .fi-ban.cool .eb, .fi-ban.cool .chip, .fi-ban.cool p b { color: #7fd6ff; border-color: #7fd6ff; }
+.fi-ban.pink { border-color: #ff9ad5; } .fi-ban.pink .bar { background: linear-gradient(90deg, #ff9ad5, #c8a2ff); } .fi-ban.pink .eb, .fi-ban.pink .chip, .fi-ban.pink p b { color: #ff9ad5; border-color: #ff9ad5; }
+@media (prefers-reduced-motion: reduce) { .fi-ban, .fi-slow { transition: none; } }
+.betwhy { display: block; margin-top: 5px; font: 10.5px/1.4 var(--f-mono); color: #c9b98a; }
+.shiplog { position: fixed; inset: 0; z-index: 90; background: #070a16; overflow-y: auto; font-family: var(--f-mono); opacity: 0; transition: opacity .25s; }
+.shiplog.in { opacity: 1; }
+.sl-in { max-width: 390px; margin: 0 auto; box-sizing: border-box; padding: max(18px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.sl-top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #1b2340; padding-bottom: 10px; }
+.sl-eb { font: 700 10px var(--f-mono); letter-spacing: .24em; color: #8a93ab; text-transform: uppercase; }
+.sl-top h2 { margin: 2px 0 0; font: 900 30px/1 var(--f-display); color: #ffb547; letter-spacing: .03em; text-transform: uppercase; }
+.sl-ver { font: 10px var(--f-mono); color: #6c7690; text-align: right; line-height: 1.5; }
+.sl-lead { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; }
+.sl-lead canvas { width: 44px; height: 44px; border-radius: 6px; } .sl-lead p { margin: 0; font: 11.5px/1.45 var(--f-mono); color: #e8e2ea; }
+.sl-sec { font: 800 10px var(--f-mono); letter-spacing: .2em; color: #6c7690; text-transform: uppercase; margin-top: 2px; }
+.sl-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sl-it { border: 1px solid #2a3458; border-radius: 10px; background: #0d1224; padding: 8px 9px; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.sl-it.big { grid-column: 1 / 3; flex-direction: row; gap: 10px; align-items: center; border-color: #ffb547; background: linear-gradient(135deg, rgba(255,181,71,.12), #0d1224 60%); }
+.sl-col { display: flex; flex-direction: column; gap: 3px; }
+.sl-hd { display: flex; gap: 7px; align-items: center; }
+.sl-it canvas { width: 26px; height: 26px; border-radius: 5px; flex: none; } .sl-it.big canvas { width: 46px; height: 46px; }
+.sl-it b { font: 800 12px/1.15 var(--f-display); color: #fff; letter-spacing: .03em; }
+.sl-it small { font: 10.5px/1.4 var(--f-mono); color: #c9cfdc; }
+.sl-tag { font: 800 8.5px var(--f-mono); letter-spacing: .14em; color: #0a0e1c; background: #7fd6ff; border-radius: 3px; padding: 1px 5px; align-self: flex-start; } .sl-tag.hot { background: #ffb547; }
+.sl-go { display: flex; gap: 8px; margin-top: 4px; } .sl-go .btn { flex: 1; margin: 0; }
+@media (min-width: 760px) and (min-height: 860px) { .sl-in { zoom: 1.25; } .fi-ban { zoom: 1.2; } }
 .zstall.night { border-color: #ffb547; background: linear-gradient(#120e18, #0a0e1c); } .zstall.night .ztrade { display: block; border-color: #ffb547; background: rgba(255,181,71,0.05); }
 .zstall.paint { border-color: #ff8fd8; } .zstall.paint .ztrade { border-color: #ff8fd8; background: rgba(255,143,216,0.06); } .zstall.paint b { color: #ff8fd8; }
 .zstall.tailor { border-color: #c8a2ff; } .zstall.tailor .ztrade { border-color: #c8a2ff; } .zstall.tailor b { color: #e6d4ff; }
@@ -4828,7 +4867,7 @@ details.act > .limits { margin: 0 0 8px; }
       if (alt > 1.5 && alt < 12 && -L.vy > safeVy() + 0.5) {
         mission.gusUsed = true; L.vy = Math.max(-1.1, L.vy * 0.25); L.vx *= 0.6; mission.gusOD = simT + 3;
         for (let k = 0; k < 14; k++) emitExhaust();
-        addShake(3); popText('OVERDRIVE!', '#ffb547', L.x, L.y + 5); copSay('save');
+        addShake(3); popText('OVERDRIVE!', '#ffb547', L.x, L.y + 5); copSay('save'); flightIntro('overdrive');
       }
     }
     if (copHas('H') && !mission.baoUsed && L.fuel <= 0 && !L.grounded) { mission.baoUsed = true; L.fuel = Math.min(L.fuelMax, 40 * tankMul() * ship().tank); popText('+40 kg', '#7fd6ff', L.x, L.y + 5); copSay('save'); }
@@ -6287,6 +6326,7 @@ details.act > .limits { margin: 0 0 8px; }
 
   // ---- Simulation ----
   function step(dt) {
+    if (fiSlowActive()) dt *= 0.15;
     simT += dt;
     updateMovers();
     windNow = windAt(simT);
@@ -7971,7 +8011,7 @@ details.act > .limits { margin: 0 0 8px; }
     let raf = 0; const t0 = performance.now();
     const loop = now => { contDraw(c, (now - t0) / 1000, st); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
-    const close = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); el.classList.add('out'); setTimeout(() => el.remove(), 250); };
+    const close = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); el.classList.add('out'); setTimeout(() => el.remove(), 250); setTimeout(() => { try { shipLogMaybe(); } catch (e) { console.error(e); } }, 450); };
     const key = e => { if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); close(); } };
     addEventListener('keydown', key, true);
     el.addEventListener('click', e => { if (e.target === el) close(); });
@@ -15277,7 +15317,7 @@ details.act > .limits { margin: 0 0 8px; }
     const { E, to } = enc;
     if (phase === 'scene') {
       card.innerHTML = `<div class="mining enc">
-        <span class="eyebrow">On the way to ${to.name}</span><h1 class="good">${E.title}</h1>
+        <span class="eyebrow">On the way to ${to.name}</span><h1 class="good">${E.title}${traderTag(E)}</h1>
         <canvas id="encCv" width="512" height="200" aria-hidden="true"></canvas>
         <p class="sub">${E.text}</p>
         <div class="radio quote">${faceTag(E.who, SIGN[E.who])}<div class="said"><span class="who" style="color:${SPEAKERS[E.who].color}">${SPEAKERS[E.who].name}</span><p>${E.say}</p></div></div>
@@ -15306,7 +15346,7 @@ details.act > .limits { margin: 0 0 8px; }
     }
     const d = ALL[enc.i], em = emergActive();
     card.innerHTML = `<div class="mining enc">
-      <span class="eyebrow">On the way to ${to.name}</span><h1 class="good">${E.title}</h1>
+      <span class="eyebrow">On the way to ${to.name}</span><h1 class="good">${E.title}${traderSeen(E)}</h1>
       <p class="sub">${out}</p>
       ${react ? `<div class="radio quote">${faceTag(react[0], SIGN[react[0]])}<div class="said"><span class="who" style="color:${SPEAKERS[react[0]].color}">${SPEAKERS[react[0]].name}</span><p>${react[1]}</p></div></div>` : ''}
       ${notes.length ? `<ul class="enc-notes">${notes.map(n => `<li class="${/^−|⚠|Fined|lampshade/i.test(n) ? 'bad' : ''}">${n}</li>`).join('')}</ul>` : ''}
@@ -18911,6 +18951,7 @@ details.act > .limits { margin: 0 0 8px; }
     let el = $('bakeCard');
     if (!el) { el = document.createElement('div'); el.id = 'bakeCard'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ines’ bakery'); document.body.appendChild(el); }
     const b = bakeDay(), first = store.get('ds-pimFree', '') !== '1', left = 2 - b.n, party = deck ? deck.npcs.filter(n => shoreParty.includes(n.who)).map(n => n.who) : [];
+    if (!first && !msg && foodLive() && !fiSeen('bread') && (garden.pantry.wheat || 0) >= BREAD.wheat) { fiMark('bread'); msg = 'Oh, is that Mars wheat in your hold? Bring it here, love. Ten of it makes sixteen loaves of proper bread, and a crew that’s had bread night is a happy crew.'; }
     if (first) { store.set('ds-pimFree', '1'); garden.basket.pastry = (garden.basket.pastry || 0) + 1; saveGarden(); sfx.coin(); msg = 'Here. Your first one is on the house. 🥐 A Moonbase Pim pastry, still warm. Give it to someone you like. Or eat it on the way to the airlock. I won’t tell.'; }
     el.innerHTML = `<div class="qnew-card zstall">${faceTag('I', '')}<span class="eyebrow">Ines’ Bakery · Moonbase Pim</span>
       <p class="zsay" aria-live="polite">${esc(msg || 'What can I get you, love? Everything’s fresh. Well. Everything except the pie.')}</p>
@@ -21248,6 +21289,7 @@ details.act > .limits { margin: 0 0 8px; }
   function styleMove(k) {
     const S = sHost() && sHost().style; if (!S) return;
     const [label, col, pts] = STYLE_MOVES[k]; S.pend.push(k); S.meterT = performance.now();
+    if (!fiSeen('style')) { store.set('ds-hintStyle', '1'); flightIntro('style'); }
     popText(`${label}! +${pts}`, col, lander.x, lander.y + 7, k === 'flip');
     if (k === 'flip' || k === 'skim') sfx.chime && sfx.chime();
   }
@@ -21299,7 +21341,7 @@ details.act > .limits { margin: 0 0 8px; }
     S.banner = { t0: performance.now(), big: td.includes('cat') ? 'cat' : td[0] || all[0], chips: all, line: `${all.length > 1 ? `×${all.length} COMBO · ` : ''}+${fmt(pts)} STYLE` };
     if (td.length || all.length >= 2) styleSlowUntil = performance.now() + 650;
     sfx.coin(); setTimeout(() => (pts >= 500 && sfx.kaching ? sfx.kaching() : sfx.chime && sfx.chime()), 250);
-    if (store.get('ds-hintStyle', '') !== '1') { store.set('ds-hintStyle', '1'); setTimeout(() => showToast('✨ Style! Flips, low skims, soft and dead-centre landings score style points. Bank them after the mission for new paints.', 4200), 2200); }
+    if (!fiSeen('style')) { store.set('ds-hintStyle', '1'); setTimeout(() => flightIntro('style'), 900); }
     styleCheer(all);
     return true;
   }
@@ -23730,12 +23772,12 @@ details.act > .limits { margin: 0 0 8px; }
     const w = garden.pantry.wheat || 0, room = PANTRY_CAP - pantryTotal() >= BREAD.out - BREAD.wheat;
     const ok = !b.bread && w >= BREAD.wheat && credits >= BREAD.cost && room;
     const why = b.bread ? 'baked today · back tomorrow' : w < BREAD.wheat ? `needs ${BREAD.wheat} Mars wheat in your pantry (you have ${w})` : !room ? 'your pantry is too full' : `${BREAD.wheat} 🌾 wheat in, ${BREAD.out} loaves out · counts as a staple`;
-    return `<button class="ztrade" data-bk="bread"${ok ? '' : ' disabled'}><span>🍞 Bake your wheat into bread<br><small>${why}</small></span><i aria-hidden="true">·</i><b>${BREAD.cost} cr</b></button>`;
+    return `<button class="ztrade" data-bk="bread"${ok ? '' : ' disabled'}><span>🍞 Bake your wheat into bread${fiSeen('bread-baked') ? '' : ' <i class="pc-dot">NEW</i>'}<br><small>${why}</small></span><i aria-hidden="true">·</i><b>${BREAD.cost} cr</b></button>`;
   }
   function bakeBread() {
     const d = bakeDay();
     if (d.bread || (garden.pantry.wheat || 0) < BREAD.wheat || credits < BREAD.cost) return false;
-    pantryTake('wheat', BREAD.wheat); credits -= BREAD.cost; d.bread = true;
+    pantryTake('wheat', BREAD.wheat); credits -= BREAD.cost; d.bread = true; fiMark('bread'); fiMark('bread-baked');
     const got = pantryAdd('bread', BREAD.out);
     saveCosmetics(); saveGarden(); store.set('ds-pimBake', JSON.stringify(d)); sfx.coin();
     openBakery(`There. ${got} loaves, still warm, boxed up for Bao. Mars wheat makes a lovely crust. Don’t tell the Martians I said so. Bread night does wonders for a crew, love.`);
@@ -23786,6 +23828,7 @@ details.act > .limits { margin: 0 0 8px; }
   ];
   // the spotlight steps for each system, shown right after its scene (or when you're sent there to finish the task)
   function guidedSteps(id) {
+    if (GUIDED_STEPS_X[id]) return GUIDED_STEPS_X[id]();
     if (id === 'pantry') return [
       { room: 'galley', sel: '#galleyPanel .fpantry', text: 'This is the pantry: everything the crew can eat. The big number is how many days of food you have left.' },
       { room: 'galley', sel: '#galleyPanel .fmeal', text: 'Tonight’s dinner, if nothing changes. Staple + veg + protein makes it hearty; add a chilli for a feast. Empty shelves mean RationBars, and lost hearts.' },
@@ -23848,8 +23891,9 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function guidedFinish(G) {
     if (!G) return;
+    if (G.id === 'hungry') pcMark('t-hungry');
     if (G.id === 'pantry' && garden.beds.some(b => b && seedOf(b) && seedOf(b).food)) pcMark('t-pantry');
-    if (G.done()) setTimeout(() => crewToast(G.who, G.id === 'pantry' ? 'That’s the pantry sorted. Keep it stocked and I’ll keep you fed.' : G.id === 'cargo' ? 'That’s the board. Fly a run when the pantry can spare it.' : G.id === 'debt' ? 'Now you know the number. Sorry.' : 'That’s the file. If you ever lose the plot, it’s all on there.', '✓ Done'), 400);
+    if (G.done()) setTimeout(() => crewToast(G.who, G.id === 'pantry' ? 'That’s the pantry sorted. Keep it stocked and I’ll keep you fed.' : G.id === 'hungry' ? 'Proper dinner tonight, and everyone’s sharp again tomorrow.' : G.id === 'cargo' ? 'That’s the board. Fly a run when the pantry can spare it.' : G.id === 'debt' ? 'Now you know the number. Sorry.' : 'That’s the file. If you ever lose the plot, it’s all on there.', '✓ Done'), 400);
   }
   // 1) the morning trip: the next introduction that's ready and unseen
   function guidedMorning() {
@@ -23905,6 +23949,7 @@ details.act > .limits { margin: 0 0 8px; }
   function streakHud() {
     const row = $('streakRow'); if (!row) return;
     const on = streak.n > 0 && !tut; row.hidden = !on;
+    if (on && mode === 'flying' && flightT > 1.5 && !fiSeen('streak')) flightIntro('streak');
     if (on) { $('streakTxt').textContent = `${streak.n} · +${streakPct()}%`; }
   }
   // ---- crew bets: once a ship day, someone bets you can't pull something off ----
@@ -23937,11 +23982,13 @@ details.act > .limits { margin: 0 0 8px; }
   function betCardHtml(d) {
     const b = betOffer(d); if (!b) return '';
     return `<div class="betcard${b.accepted ? ' on' : ''}">${faceTag(b.who, '')}<div><span class="h">${b.accepted ? `Bet on with ${SIGN[b.who]} · ${b.stake} cr` : `${SIGN[b.who]} wants a bet`}</span><p>${esc(b.accepted ? `To win: ${betGoal(b)}.` : betText(b))}</p>
+      ${b.accepted || fiSeen('bet') ? '' : '<small class="betwhy">First bet? Win and you take the stake, plus hearts. Lose and you pay it, plus a gloating text. You can always say no.</small>'}
       ${b.accepted ? '' : `<div class="betbtns"><button class="btn" data-bet="yes" ${credits >= b.stake ? '' : 'disabled'}>Take it · ${b.stake} cr</button><button class="btn ghost" data-bet="no">No thanks</button></div>`}</div></div>`;
   }
   function betWire(card) {
     card.querySelectorAll('[data-bet]').forEach(x => x.addEventListener('click', () => {
       const b = betToday(); if (!b) return;
+      fiMark('bet');
       if (x.dataset.bet === 'yes') { if (credits < b.stake) return; b.accepted = true; sfx.coin(); }
       else { b.done = true; b.declined = true; sfx.click(); }
       betSave(b); setMode('brief');
@@ -23976,8 +24023,9 @@ details.act > .limits { margin: 0 0 8px; }
   function curveStep(dt) {
     const c = curve; if (!c || mode !== 'flying' || !lander) return;
     if (!c.told && simT > c.at) {
-      c.told = true; sfx.radio && sfx.radio();
-      showToast(c.kind === 'comet' ? 'JUNO: Comet shower on your approach! Watch the red markers.' : c.kind === 'gust' ? `JUNO: Big gust coming from the ${c.dir < 0 ? 'right' : 'left'}! Brace in 3…` : 'JUNO: A drifting cargo pod! Fly through it for a bonus.', 2600);
+      c.told = true;
+      if (!fiSeen('curve-' + c.kind)) flightIntro('curve-' + c.kind);
+      else showToast(c.kind === 'comet' ? 'JUNO: Comet shower on your approach! Watch the red markers.' : c.kind === 'gust' ? `JUNO: Big gust coming from the ${c.dir < 0 ? 'right' : 'left'}! Brace in 3…` : 'JUNO: A drifting cargo pod! Fly through it for a bonus.', 2600);
     }
     if (c.kind === 'pod' && !c.got) {
       c.x += c.vx * dt; c.y -= 0.6 * dt; if (c.x < 10 || c.x > W - 10) c.vx = -c.vx;
@@ -24012,6 +24060,107 @@ details.act > .limits { margin: 0 0 8px; }
       ctx.restore();
     }
   }
+  // ==== Introductions, part 2: first-time moments in flight, first touches on the ship, and the Ship's log ====
+  const fiSeen = id => store.get('ds-fi-' + id, '') === '1';
+  const fiMark = id => store.set('ds-fi-' + id, '1');
+  let fiNow = null; const fiQueue = [];
+  const fiSlowActive = () => !!fiNow && mode === 'flying';
+  const curveSeenN = () => ['gust', 'comet', 'pod'].filter(k => fiSeen('curve-' + k)).length;
+  const FI = {
+    streak: () => ({ who: 'F', cls: '', eb: 'NEW · FLYING', title: 'Landing streak', text: 'Clean or Butter landings in a row build your streak. Every one adds <b>+5% credits</b>, up to +50%. One crash and it’s gone. No pressure.', chip: `STREAK ${streak.n} · +${streakPct()}%`, hl: 'streakRow' }),
+    'curve-gust': () => ({ who: 'J', cls: 'cool', eb: 'NEW · CURVEBALL', title: 'Big gust incoming', text: 'Now and then a site throws something at you: a gust, a comet shower, a cargo pod worth grabbing. I’ll always call it. Lean into the wind. <b>Gust in 3…</b>', chip: `CURVEBALL ${curveSeenN()} OF 3 SEEN` }),
+    'curve-comet': () => ({ who: 'J', cls: 'cool', eb: 'NEW · CURVEBALL', title: 'Comet shower', text: 'Rocks incoming! Red rings on the ground show where each one lands. Stay out of them and you’re fine. Mostly fine.', chip: `CURVEBALL ${curveSeenN()} OF 3 SEEN` }),
+    'curve-pod': () => ({ who: 'J', cls: 'cool', eb: 'NEW · CURVEBALL', title: 'Cargo pod adrift', text: 'Somebody lost a cargo pod. Fly right through it and it’s ours: free credits. Finders keepers is basically space law.', chip: `CURVEBALL ${curveSeenN()} OF 3 SEEN` }),
+    style: () => ({ who: 'W', cls: 'pink', eb: 'NEW · STYLE', title: 'Style tricks', text: 'Flips, low skims, feather-soft and dead-centre landings all score <b>style points</b>. They bank toward new paint and flames, in missions, free flight and dailies.', chip: `STYLE BANK ${fmt(styleBank())}` }),
+    overdrive: () => ({ who: 'G', cls: '', eb: 'CO-PILOT · GUS', title: 'Overdrive kick!', text: 'That was me! You were falling too fast, so I kicked in a little Overdrive. Once per flight. You’ve got <b>three seconds of extra thrust</b>. Set her down!', chip: 'ONCE PER FLIGHT' })
+  };
+  function flightIntro(id) {
+    if (tut || fiSeen(id) || !FI[id]) return;
+    fiMark(id);
+    if (fiNow) { fiQueue.push(id); return; }
+    fiShow(id);
+  }
+  function fiShow(id) {
+    const d = FI[id](); fiNow = { id };
+    const ov = document.createElement('div'); ov.id = 'fiSlow'; ov.className = 'fi-slow';
+    const b = document.createElement('div'); b.id = 'fiBan'; b.className = 'fi-ban ' + d.cls; b.setAttribute('role', 'status');
+    b.innerHTML = `<div class="bar"></div><div class="in">${faceTag(d.who, '')}<div><span class="eb">${d.eb}</span><b class="t">${esc(d.title)}</b><p>${d.text}</p></div></div><div class="ft"><span class="chip">${esc(d.chip)}</span><span>tap to keep flying</span></div>`;
+    document.body.append(ov, b); paintFaces(b);
+    if (d.hl) { const t = $(d.hl); if (t && t.offsetParent) { const r = t.getBoundingClientRect(), h = document.createElement('div'); h.className = 'fi-hl'; h.style.cssText = `left:${r.left - 4}px;top:${r.top - 2}px;width:${r.width + 8}px;height:${r.height + 4}px`; ov.appendChild(h); } }
+    requestAnimationFrame(() => { b.classList.add('in'); ov.classList.add('in'); });
+    sfx.chime && sfx.chime();
+    const hide = () => { if (!fiNow || fiNow.id !== id) return; fiNow = null; b.classList.remove('in'); ov.classList.remove('in'); setTimeout(() => { b.remove(); ov.remove(); }, 260); if (fiQueue.length) setTimeout(() => fiShow(fiQueue.shift()), 700); };
+    b.addEventListener('click', hide);
+    setTimeout(hide, 5200);
+  }
+  // ---- the Ship's log: what's new since a returning player last opened the game ----
+  const BUILD = 191;
+  const SHIPLOG = [
+    { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
+    { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
+    { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
+    { v: 188, who: 'J', tag: 'NEW', sec: 'fly', t: 'Curveballs', s: 'Gusts, comets and cargo pods on everyday flights.' },
+    { v: 189, who: 'W', tag: 'NEW', sec: 'fly', t: 'Style everywhere', s: 'Flips and Butters score in free flight, dailies and runs.' },
+    { v: 183, who: 'H', tag: 'HARDER', sec: 'ship', t: 'Hunger bites', s: 'An empty night costs half a heart. Bad dinners switch perks off.' },
+    { v: 180, who: 'I', tag: 'NEW', sec: 'ship', t: 'Ines’ bread', s: 'Bake your wheat into extra meals on Moonbase Pim.' },
+    { v: 180, who: 'G', tag: 'NEW', sec: 'ship', t: 'Food traders', s: 'Swap food for fuel on the way to jobs.' },
+    { v: 190, who: 'F', tag: 'NEW', sec: 'ship', t: 'Save backup', s: 'Settings → Save. Copy a code and keep it somewhere safe.' }
+  ];
+  const slPrevSeen = +store.get('ds-lastSeenAt', '0'); store.set('ds-lastSeenAt', String(Date.now()));
+  function shipLogMaybe() {
+    if (store.get('ds-intro', '') !== 'done' || $('shipLog')) return;
+    let last = +store.get('ds-lastBuild', '0');
+    if (!last) {
+      const veteran = Object.keys(missionStars || {}).length > 0 || shipDay > 1;
+      if (!veteran) { store.set('ds-lastBuild', String(BUILD)); return; }
+      last = 179;
+    }
+    const items = SHIPLOG.filter(e => e.v > last);
+    store.set('ds-lastBuild', String(BUILD));
+    if (!items.length) return;
+    const seen = slPrevSeen, days = seen ? Math.floor((Date.now() - seen) / 864e5) : 0;
+    const card = e => e.big
+      ? `<div class="sl-it big">${faceTag(e.who, '')}<div class="sl-col"><span class="sl-tag hot">${e.tag}</span><b>${esc(e.t)}</b><small>${esc(e.s)}</small></div></div>`
+      : `<div class="sl-it"><div class="sl-hd">${faceTag(e.who, '')}<span class="sl-tag${e.tag === 'NEW' ? '' : ' hot'}">${e.tag}</span></div><b>${esc(e.t)}</b><small>${esc(e.s)}</small></div>`;
+    const sec = (k, name) => { const L = items.filter(e => e.sec === k); return L.length ? `<span class="sl-sec">${name}</span><div class="sl-items">${L.map(card).join('')}</div>` : ''; };
+    const el = document.createElement('div'); el.id = 'shipLog'; el.className = 'shiplog'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ship’s log: what’s new');
+    el.innerHTML = `<div class="sl-in"><div class="sl-top"><div><span class="sl-eb">Ship’s log</span><h2>While you<br>were away</h2></div><div class="sl-ver">${days >= 1 ? `${days} day${days === 1 ? '' : 's'} since<br>your last flight<br>` : ''}${items.length} new thing${items.length === 1 ? '' : 's'}</div></div>
+      <div class="sl-lead">${faceTag('F', '')}<p>Pilot! A lot’s changed. Gus touched things. Somebody started a betting ring. Here’s the short version, then go fly.</p></div>
+      ${sec('fly', 'Flying')}${sec('ship', 'On the ship')}
+      <div class="sl-go"><button class="btn" id="slGo">Let’s fly</button><button class="btn ghost" id="slGuide">Open ship guide</button></div></div>`;
+    document.body.appendChild(el); paintFaces(el); requestAnimationFrame(() => el.classList.add('in'));
+    const close = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); };
+    $('slGo').addEventListener('click', () => { sfx.click(); close(); });
+    $('slGuide').addEventListener('click', () => { sfx.click(); close(); menuTab = 'guide'; setMode('shipmenu'); });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    setTimeout(() => $('slGo') && $('slGo').focus({ preventScroll: true }), 50);
+  }
+  // ---- first touches on the ship ----
+  // a hungry morning: Bao waits in the galley
+  ROOM_SCENES.push({ id: 'pc-hungry', room: 'galley', when: () => crewHungry(), need: ['H'],
+    cast: [['H', 112, 120], ['F', 64, 122]],
+    lines: [['H', 'Pilot. Sit. Last night was thin. Not enough food for everyone.'],
+      ['F', 'And a hungry crew is a useless crew. Nobody’s sharp enough to help you fly today.'],
+      ['H', 'No co-pilot perks until they’ve had a proper dinner. That’s not a punishment. That’s biology.'],
+      ['F', 'And every empty night costs half a heart with everyone. Half. A. Heart.'],
+      ['H', 'Garden. Bev’s stall on Mars. A farm pickup. Juno’s crate. Pick one. I’ll do the rest.']] });
+  GUIDED.push({ id: 'hungry', scene: 'pc-hungry', room: 'galley', ready: () => crewHungry() && baoMet(), done: () => pcFlag('t-hungry'),
+    who: 'H', block: 'Pilot. Galley. Now. We need to talk about last night.', task: 'Hear Bao out in the galley', go: 'galley' });
+  const GUIDED_STEPS_X = {
+    hungry: () => [{ room: 'galley', sel: '#galleyPanel .fmeal', text: 'Last night was too thin. A hungry crew means no co-pilot perks today. Fill these shelves before tonight: the garden, Bev’s stall, a farm pickup, or Juno’s crate.' }]
+  };
+  // the ship guide learns the new things once you've met them
+  GUIDE.push(
+    { id: 'streaks', name: 'Build a landing streak', where: 'Any flight · the STREAK line on the HUD', lock: 'Land cleanly once', what: 'Clean or Butter landings in a row: +5% credits each, up to +50%. A crash ends it.', open: () => fiSeen('streak'), tried: () => streak.best >= 3, hi: ['F', 'Three clean landings in a row and I stop worrying. Five and I start bragging.'] },
+    { id: 'bets', name: 'Take a crew bet', where: 'Mission briefs, now and then', lock: 'Fly a few missions', what: 'A crewmate bets you can’t pull something off. Win the stake and some hearts, or pay up and get teased.', open: () => fiSeen('bet'), tried: () => { const b = betToday(); return !!b && b.accepted; }, hi: ['R', 'Darling, I have a little wager for you. Next mission brief.'] },
+    { id: 'curveballs', name: 'Survive a curveball', where: 'Free flight, dailies and endless runs', lock: 'Fly some free flights', what: 'Gusts, comet showers and drifting cargo pods. Juno always calls them.', open: () => curveSeenN() > 0, tried: () => curveSeenN() >= 3, hi: ['J', 'Keep your eyes open out there. Space throws things.'] },
+    { id: 'style', name: 'Land with style', where: 'Any flight', lock: 'Pull off a trick', what: 'Flips, skims, Butters and dead-centre landings score style points toward new paint and flames.', open: () => fiSeen('style'), tried: () => styleBank() >= 1000, hi: ['W', 'Do a flip. Don’t tell Dottie I said that.'] },
+    { id: 'bread', name: 'Bake bread with Ines', where: 'Moonbase Pim · Ines’ Bakery', lock: 'Grow some Mars wheat, then visit the Moon', what: 'Ten wheat in, sixteen loaves out. Bread night warms everyone up.', open: () => foodLive() && fiSeen('bread'), tried: () => fiSeen('bread-baked'), hi: ['H', 'Ines bakes bread from our wheat. Real bread. Please.'] },
+    { id: 'traders', name: 'Trade with a passing ship', where: 'Encounters on the way to jobs', lock: 'Keep food running for a while', what: 'Hungry freighters swap fuel for food; a floating grocer sells veg and spice.', open: () => fiSeen('trader'), tried: () => fiSeen('trader'), hi: ['G', 'There’s a grocer barge out there with a parrot. I’m not scared of it.'] }
+  );
+  // first food trader gets a NEW tag
+  const traderTag = E => (E.id === 'hungry-freighter' || E.id === 'grocer-barge') && !fiSeen('trader') ? ' <i class="pc-dot">NEW</i>' : '';
+  const traderSeen = E => { if (E.id === 'hungry-freighter' || E.id === 'grocer-barge') fiMark('trader'); return ''; };
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
