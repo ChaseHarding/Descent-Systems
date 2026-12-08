@@ -24209,7 +24209,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 197;
+  const BUILD = 198;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24281,7 +24281,7 @@ details.act > .limits { margin: 0 0 8px; }
   const traderTag = E => (E.id === 'hungry-freighter' || E.id === 'grocer-barge') && !fiSeen('trader') ? ' <i class="pc-dot">NEW</i>' : '';
   const traderSeen = E => { if (E.id === 'hungry-freighter' || E.id === 'grocer-barge') fiMark('trader'); return ''; };
   // ==== Expeditions: explore a cave after a mission landing. Stage one: the Mars rust cave ====
-  const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 30 }, amethyst: { name: 'Amethyst', sell: 120 } };
+  const CAVE_ITEMS = { iron: { name: 'Iron ore', sell: 18 }, amethyst: { name: 'Amethyst', sell: 70 } };
   // little pixel icons for the cave, instead of emoji
   const CV_ICO = {};
   function caveIco(k, cls = 'ci') {
@@ -24634,14 +24634,14 @@ details.act > .limits { margin: 0 0 8px; }
       o.hp--; hit = true; caveBurst(ox, oy, o.k === 'crate' ? '#a0703a' : o.type === 'amethyst' ? '#c8a2ff' : '#9a8a7a', 6);
       if (o.hp > 0) { cavePop(ox, oy - 8, 'CHIP', '#c8ccd8'); return; }
       o.gone = true; o.solid = false;
-      if (o.k === 'nest') { const cr = 30 + Math.floor(Math.random() * 30); caveDrop('cr', cr, ox, oy, 'NEST SMASHED'); caveBurst(ox, oy, '#e8e0c8', 18); c.freeze = 0.09; caveSay(['G', 'Nest’s gone! No more surprise crabs. Well. Fewer.']); }
-      else if (o.k === 'ore') { const firstAm = o.type === 'amethyst' && !c.loot.amethyst && !c.drops.some(d => d.kind === 'amethyst'); caveDrop(o.type, 1, ox, oy, o.type === 'amethyst' ? '+AMETHYST' : '+IRON'); if (firstAm) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays a fortune for those.']); }
+      if (o.k === 'nest') { const cr = 20 + Math.floor(Math.random() * 20); caveDrop('cr', cr, ox, oy, 'NEST SMASHED'); caveBurst(ox, oy, '#e8e0c8', 18); c.freeze = 0.09; caveSay(['G', 'Nest’s gone! No more surprise crabs. Well. Fewer.']); }
+      else if (o.k === 'ore') { const firstAm = o.type === 'amethyst' && !c.loot.amethyst && !c.drops.some(d => d.kind === 'amethyst'); caveDrop(o.type, 1, ox, oy, o.type === 'amethyst' ? '+AMETHYST' : '+IRON'); if (firstAm) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays good money for those.']); }
       else {
         const r = Math.random(), artifact = c.floor >= 5 && !c.loot.badge && !caveArtifacts().includes('apexbadge') && Math.random() < 0.5;
         if (artifact) { c.loot.badge = 1; cavePop(ox, oy - 10, '+???', '#c8a2ff'); caveSay(['G', 'Is that… an Apex badge? Down HERE? Bring that home. Dottie will want it for her board.']); }
         else if (r < 0.3) caveDrop('cell', 1, ox, oy, '+FUEL CELL');
         else if (r < 0.65) caveDrop('iron', 2, ox, oy, '+2 IRON');
-        else { const cr = 15 + Math.floor(Math.random() * 30); caveDrop('cr', cr, ox, oy, `+${cr} CR`); }
+        else { const cr = 10 + Math.floor(Math.random() * 20); caveDrop('cr', cr, ox, oy, `+${cr} CR`); }
       }
     });
     if (hit) { sfx.thud(); c.shake = 0.12; c.freeze = Math.max(c.freeze || 0, 0.05); } else sfx.click();
@@ -24969,7 +24969,7 @@ details.act > .limits { margin: 0 0 8px; }
   function caveTutStep(dt) {
     const c = cave, S = c.tutSteps; if (!S) return;
     let ch = false;
-    if (!S[1] && c.tutRock && (c.tutRock.gone || c.tutRock.hp < 3)) { if (c.tutRock.gone) { S[1] = true; ch = true; caveSay(['G', 'Purple! That’s amethyst. Bev pays a fortune. Now: crabs. One’s coming. Swing when it’s close.']); } }
+    if (!S[1] && c.tutRock && (c.tutRock.gone || c.tutRock.hp < 3)) { if (c.tutRock.gone) { S[1] = true; ch = true; caveSay(['G', 'Purple! That’s amethyst. Bev pays good money for it. Now: crabs. One’s coming. Swing when it’s close.']); } }
     if (!S[2] && c.kills > 0) { S[2] = true; ch = true; }
     if (!S[3] && c.onLadder) { S[3] = true; ch = true; caveSay(['G', 'That’s the job! Down the ladder for more, or head back up whenever you like. Watch your air.']); }
     if (ch) caveTutPaint();
