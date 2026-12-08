@@ -24165,9 +24165,10 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 194;
+  const BUILD = 195;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
+    { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -24332,7 +24333,14 @@ details.act > .limits { margin: 0 0 8px; }
     const cracks = [];
     if (floor >= 3) for (let k = 0; k < Math.min(7, floor - 1); k++) { const p = take(1); if (!p || cracks.some(q => q[0] === p[0] && q[1] === p[1])) continue; cracks.push([p[0], p[1], Math.floor(Math.random() * 3)]); }
     const foes = [], nFoe = Math.min(7, 1 + Math.floor(floor * 0.7) + (big ? 1 : 0));
-    for (let k = 0; k < nFoe; k++) { const p = take(4) || take(3); if (!p) break; const hp = 4 + Math.floor((floor - 1) / 3); foes.push({ x: p[0] * CT + 8, y: p[1] * CT + 10, hp, max: hp, dir: Math.random() * 6.28, t: Math.random() * 2, state: 'wander', cd: 1, hit: 0, wind: 0 }); }
+    for (let k = 0; k < nFoe; k++) {
+      const p = take(4) || take(3); if (!p) break;
+      const roll = Math.random(), kind = floor >= 4 && roll < 0.25 ? 'plated' : floor >= 2 && roll < 0.5 ? 'spitter' : 'crab';
+      const hp = kind === 'plated' ? 6 + Math.floor((floor - 4) / 2) : kind === 'spitter' ? 2 : 4 + Math.floor((floor - 1) / 3);
+      foes.push({ kind, x: p[0] * CT + 8, y: p[1] * CT + 10, hp, max: hp, dir: Math.random() * 6.28, t: Math.random() * 2, state: 'wander', cd: 1, hit: 0, wind: 0 });
+    }
+    // ore mimics: they sit where a rock would, from floor three down
+    if (floor >= 3) for (let k = 0; k < (floor >= 6 ? 2 : 1); k++) { const p = take(3); if (!p) break; items.push({ k: 'mimicspot', tx: p[0], ty: p[1] }); foes.push({ kind: 'mimic', x: p[0] * CT + 8, y: p[1] * CT + 14, hp: 5, max: 5, dir: 0, t: 0, state: 'sleep', cd: 0, hit: 0, wind: 0 }); }
     return { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad, big, cracks };
   }
   const caveSolidAt = (px, py) => {
@@ -24361,7 +24369,7 @@ details.act > .limits { margin: 0 0 8px; }
     cave.map = caveGen(n);
     cave.me.x = cave.map.spawn[0]; cave.me.y = cave.map.spawn[1];
     caveCollectAll();
-    cave.pops = []; cave.parts = []; cave.drops = []; cave.corpses = []; cave.onLadder = false; cave.fp = caveLook(n);
+    cave.pops = []; cave.parts = []; cave.drops = []; cave.corpses = []; cave.globs = []; cave.splats = []; cave.onLadder = false; cave.fp = caveLook(n);
     cave.seen = Array.from({ length: CH }, () => Array(CW).fill(false)); cave.ladSeen = false;
     caveHud();
     if (n > 1 && cave.map.big) caveSay(['G', n >= 5 ? 'Big cavern. Big caverns mean big crabs. I don’t make the rules.' : 'Whoa, big cavern! More rock, more ore, more… everything. Watch your back.']);
@@ -24475,7 +24483,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (c.mouse && !autoAim) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
     if (autoAim) { // on a phone, swing at whatever's closest in reach
       let best = null, bd = 30;
-      c.map.foes.forEach(f => { const d = Math.hypot(f.x - m.x, f.y - m.y); if (d < bd) { bd = d; best = [f.x, f.y - 4]; } });
+      c.map.foes.forEach(f => { const d = Math.hypot(f.x - m.x, f.y - m.y); if (f.state === 'sleep' ? d < 26 : true) if (d < bd) { bd = d; best = [f.x, f.y - 4]; } });
       if (!best) c.map.items.forEach(o => { if (!o.solid) return; const ox = o.tx * CT + 8, oy = o.ty * CT + 10, d = Math.hypot(ox - m.x, oy - m.y); if (d < 26 && d < bd) { bd = d; best = [ox, oy - 4]; } });
       if (best) m.aim = Math.atan2(best[1] - (m.y - 8), best[0] - m.x);
     }
@@ -24484,9 +24492,14 @@ details.act > .limits { margin: 0 0 8px; }
     let hit = false;
     c.map.foes.forEach(f => {
       if (!inArc(f.x, f.y - 4, 22)) return;
-      f.hp -= 2; f.hit = 0.15; hit = true; const a = Math.atan2(f.y - hy, f.x - hx); caveMove(f, Math.cos(a) * 9, Math.sin(a) * 9); f.state = 'chase'; f.wind = 0;
-      cavePop(f.x, f.y - 14, '-2', '#ffe58a'); caveBurst(f.x, f.y - 4, '#e8703a', 5);
-      if (f.hp <= 0) { f.dead = true; c.kills++; c.freeze = 0.09; c.corpses.push({ x: f.x, y: f.y, t: 0, side: Math.cos(m.aim) >= 0 ? 1 : -1 }); caveBurst(f.x, f.y - 4, '#c8502a', 16); cavePop(f.x, f.y - 20, 'CRACK!', '#ff9a7a'); if (Math.random() < 0.3) caveDrop('iron', 1, f.x, f.y - 4); if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']); }
+      const dmg = f.kind === 'plated' && f.state === 'dazed' ? 4 : 2;
+      f.hp -= dmg; f.hit = 0.15; hit = true; const a = Math.atan2(f.y - hy, f.x - hx);
+      if (f.kind === 'mimic') { if (f.state === 'sleep') caveWake(f); }
+      else if (f.kind === 'plated') { if (f.state !== 'charge') caveMove(f, Math.cos(a) * 3, Math.sin(a) * 3); }
+      else { caveMove(f, Math.cos(a) * 9, Math.sin(a) * 9); if (f.kind === 'crab') { f.state = 'chase'; f.wind = 0; } }
+      cavePop(f.x, f.y - 14, dmg > 2 ? '-4!' : '-2', dmg > 2 ? '#ff9a3a' : '#ffe58a'); caveBurst(f.x, f.y - 4, '#e8703a', 5);
+      if (f.hp <= 0) { f.dead = true; c.kills++; c.freeze = 0.09; const KC = CAVE_FOE_COL[f.kind] || CAVE_FOE_COL.crab; c.corpses.push({ x: f.x, y: f.y, t: 0, col: KC[0], hi: KC[1], dk: KC[2] }); caveBurst(f.x, f.y - 4, KC[0], 16); cavePop(f.x, f.y - 20, f.kind === 'mimic' ? 'CRUNCH!' : 'CRACK!', '#ff9a7a');
+        if (f.kind === 'mimic') caveDrop('iron', 3, f.x, f.y - 4, '+3 IRON'); else if (f.kind === 'plated') caveDrop('iron', 1, f.x, f.y - 4); else if (Math.random() < 0.3) caveDrop('iron', 1, f.x, f.y - 4); if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']); }
     });
     c.map.foes = c.map.foes.filter(f => !f.dead);
     c.map.items.forEach(o => {
@@ -24507,6 +24520,71 @@ details.act > .limits { margin: 0 0 8px; }
     if (hit) { sfx.thud(); c.shake = 0.12; c.freeze = Math.max(c.freeze || 0, 0.05); } else sfx.click();
     caveHud();
   }
+  // ---- creatures: how each one moves and hurts you ----
+  const CAVE_FOE_COL = { crab: ['#c8502a', '#e8703a', '#7a2810'], plated: ['#5a6a8a', '#8a9ab8', '#2a3048'], spitter: ['#e0b860', '#fff0b0', '#8a6420'], mimic: ['#6a5e52', '#8a7a6a', '#3a2a22'] };
+  function caveHurt(fx, fy, label) {
+    const c = cave, m = c.me; if (m.inv > 0) return;
+    c.hp--; m.inv = 1; const a = Math.atan2(m.y - fy, m.x - fx) || 0; m.kx = Math.cos(a) * 120; m.ky = Math.sin(a) * 120; c.shake = 0.25; sfx.thud();
+    cavePop(m.x, m.y - 28, label, '#ff6b7a'); caveHud();
+    if (c.hp === 2) caveSay(['F', 'Pilot, your suit’s reading two out of five. Don’t be a hero. Be a pilot.']);
+  }
+  const caveSees = (f, m) => caveLOS(f.x, f.y - 4, m.x, m.y - 4);
+  function caveWander(f, dt, sp) { if (f.t > 1.4) { f.t = 0; f.dir = Math.random() * 6.28; } caveMove(f, Math.cos(f.dir) * sp * dt, Math.sin(f.dir) * sp * dt); }
+  function caveWake(f) { if (f.state !== 'sleep') return; f.state = 'wake'; f.wind = 0.5; sfx.thud(); cavePop(f.x, f.y - 20, '!!', '#ff6a5a'); const spot = cave.map.items.find(o => o.k === 'mimicspot' && o.tx === Math.floor(f.x / CT) && o.ty === Math.floor((f.y - 6) / CT)); if (spot) spot.gone = true; if (!cave.saidMimic) { cave.saidMimic = true; caveSay(['G', 'The rock has TEETH! Rule of thumb: if the rock winks at you… actually, hit it. It’s full of iron.']); } }
+  const CAVE_AI = {
+    crab(f, dt, c, m, d) {
+      if (f.wind > 0) { f.wind -= dt; if (f.wind <= 0) { if (d < 15 && caveSees(f, m)) caveHurt(f.x, f.y, 'PINCH!'); f.cd = 1.1; } return; }
+      if (d < 70 && f.state !== 'chase' && caveSees(f, m)) f.state = 'chase';
+      if (f.state === 'chase' && d > 110) f.state = 'wander';
+      if (f.state === 'chase' && d > 4) { const sp = 24 + c.floor * 1.5; caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt); if (d < 12 && f.cd <= 0 && caveSees(f, m)) f.wind = 0.4; }
+      else caveWander(f, dt, 10);
+    },
+    // plods, winds up (flashing), charges in a straight line; a wall stuns it
+    plated(f, dt, c, m, d) {
+      if (f.state === 'dazed') { f.wind -= dt; if (f.wind <= 0) { f.state = 'chase'; f.cd = 1.2; } return; }
+      if (f.state === 'windup') { f.wind -= dt; if (f.wind <= 0) { f.state = 'charge'; f.run = 0; sfx.thud(); } return; }
+      if (f.state === 'charge') {
+        const sp = 150, ox = f.x, oy = f.y; caveMove(f, f.cx * sp * dt, f.cy * sp * dt); const moved = Math.hypot(f.x - ox, f.y - oy); f.run += moved;
+        if (Math.random() < 0.6) c.parts.push({ x: f.x - f.cx * 6, y: f.y, vx: -f.cx * 10, vy: -8, t: 0, life: 0.4, col: '#a07050' });
+        if (d < 13 && caveSees(f, m)) { caveHurt(f.x, f.y, 'BONK!'); }
+        if (moved < sp * dt * 0.4) { f.state = 'dazed'; f.wind = 2; c.shake = 0.3; sfx.thud(); cavePop(f.x, f.y - 20, 'DAZED', '#ffe58a'); caveBurst(f.x + f.cx * 6, f.y - 6, '#c8ccd8', 10); if (!c.saidDaze) { c.saidDaze = true; caveSay(['G', 'It hit the wall! It’s seeing stars. Hit it now, it takes double!']); } }
+        else if (f.run > 130) { f.state = 'chase'; f.cd = 1.4; }
+        return;
+      }
+      if (d < 80 && f.state !== 'chase' && caveSees(f, m)) { f.state = 'chase'; if (!c.saidPlated) { c.saidPlated = true; caveSay(['G', 'Plated crab. When it flashes, it charges. Don’t stand in front of it. That’s it, that’s the advice.']); } }
+      if (f.state === 'chase' && d > 120) f.state = 'wander';
+      if (f.state === 'chase') {
+        if (f.cd <= 0 && d < 85 && d > 18 && caveSees(f, m)) { f.state = 'windup'; f.wind = 0.65; f.cx = (m.x - f.x) / d; f.cy = (m.y - f.y) / d; return; }
+        const sp = 14 + c.floor; if (d > 4) caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt);
+        if (d < 12 && f.cd <= 0 && caveSees(f, m)) { caveHurt(f.x, f.y, 'PINCH!'); f.cd = 1.4; }
+      } else caveWander(f, dt, 7);
+    },
+    // keeps its distance, rears up, lobs a glob of rust at where you're standing
+    spitter(f, dt, c, m, d) {
+      if (f.state === 'rear') { f.wind -= dt; if (f.wind <= 0) { f.state = 'chase'; f.cd = 2.2; c.globs.push({ sx: f.x, sy: f.y - 8, tx: f.tx, ty: f.ty, t: 0, dur: 0.75 }); sfx.click(); f.spat = 0.2; if (!c.saidSpit) { c.saidSpit = true; caveSay(['C', 'It SPAT at me! Is that allowed?! Pilot, is that allowed?!', 'That one spits. Watch for the red ring and get out of it.']); } } return; }
+      f.spat = Math.max(0, (f.spat || 0) - dt);
+      if (d < 90 && f.state !== 'chase' && caveSees(f, m)) f.state = 'chase';
+      if (f.state === 'chase' && d > 130) f.state = 'wander';
+      if (f.state !== 'chase') return caveWander(f, dt, 14);
+      const sp = 40, ux = (m.x - f.x) / (d || 1), uy = (m.y - f.y) / (d || 1);
+      if (d < 46) caveMove(f, -ux * sp * dt, -uy * sp * dt);
+      else if (d > 85) caveMove(f, ux * sp * 0.8 * dt, uy * sp * 0.8 * dt);
+      else { const side = Math.sin(f.t * 0.9 + f.x) > 0 ? 1 : -1; caveMove(f, -uy * side * 18 * dt, ux * side * 18 * dt); }
+      if (f.cd <= 0 && d > 30 && d < 110 && caveSees(f, m)) { f.state = 'rear'; f.wind = 0.6; f.tx = m.x; f.ty = m.y; }
+    },
+    // looks like ore until you get close, then hops after you
+    mimic(f, dt, c, m, d) {
+      if (f.state === 'sleep') { if (d < 20) caveWake(f); return; }
+      if (f.state === 'wake') { f.wind -= dt; if (f.wind <= 0) { f.state = 'rest'; f.wind = 0.2; } return; }
+      if (f.state === 'rest') { f.wind -= dt; if (f.wind <= 0 && d < 140) { f.state = 'hop'; f.wind = 0.42; f.cx = (m.x - f.x) / (d || 1); f.cy = (m.y - f.y) / (d || 1); } return; }
+      if (f.state === 'hop') {
+        f.wind -= dt; caveMove(f, f.cx * 70 * dt, f.cy * 70 * dt);
+        if (f.wind <= 0) { f.state = 'chomp'; f.wind = 0.25; if (d < 14 && caveSees(f, m)) caveHurt(f.x, f.y, 'CHOMP!'); }
+        return;
+      }
+      if (f.state === 'chomp') { f.wind -= dt; if (f.wind <= 0) { f.state = 'rest'; f.wind = 0.5; } }
+    }
+  };
   function caveDescend() {
     if (!cave || !cave.onLadder) return;
     if (cave.floor >= cave.W.floors) { caveEnd(false); return; }
@@ -24537,16 +24615,10 @@ details.act > .limits { margin: 0 0 8px; }
     // the ladder
     const onL = Math.floor(m.x / CT) === c.map.lad[0] && Math.floor((m.y - 2) / CT) === c.map.lad[1];
     if (onL !== c.onLadder) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { lb.hidden = !onL; $('cvDown').textContent = c.floor >= c.W.floors ? 'Deepest floor · go up ↑' : `Down to floor ${c.floor + 1} ↓`; } }
-    // crabs
-    c.map.foes.forEach(f => {
-      f.hit = Math.max(0, f.hit - dt); f.cd = Math.max(0, f.cd - dt); f.t += dt;
-      const d = Math.hypot(m.x - f.x, m.y - f.y);
-      if (f.wind > 0) { f.wind -= dt; if (f.wind <= 0) { if (d < 15 && m.inv <= 0 && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) { c.hp--; m.inv = 1; const a = Math.atan2(m.y - f.y, m.x - f.x); m.kx = Math.cos(a) * 120; m.ky = Math.sin(a) * 120; c.shake = 0.25; sfx.thud(); cavePop(m.x, m.y - 28, 'PINCH!', '#ff6b7a'); caveHud(); if (c.hp === 2) caveSay(['F', 'Pilot, your suit’s reading two out of five. Don’t be a hero. Be a pilot.']); } f.cd = 1.1; } return; }
-      if (d < 70 && f.state !== 'chase' && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) f.state = 'chase';
-      if (f.state === 'chase' && d > 110) f.state = 'wander';
-      if (f.state === 'chase' && d > 4) { const sp = 24 + c.floor * 1.5; caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt); if (d < 12 && f.cd <= 0 && caveLOS(f.x, f.y - 4, m.x, m.y - 4)) f.wind = 0.4; }
-      else { if (f.t > 1.4) { f.t = 0; f.dir = Math.random() * 6.28; } caveMove(f, Math.cos(f.dir) * 10 * dt, Math.sin(f.dir) * 10 * dt); }
-    });
+    // creatures
+    c.map.foes.forEach(f => { f.hit = Math.max(0, f.hit - dt); f.cd = Math.max(0, f.cd - dt); f.t += dt; (CAVE_AI[f.kind] || CAVE_AI.crab)(f, dt, c, m, Math.hypot(m.x - f.x, m.y - f.y)); });
+    c.globs.forEach(gb => { gb.t += dt; if (gb.t >= gb.dur && !gb.done) { gb.done = true; caveBurst(gb.tx, gb.ty - 2, '#ff8a3a', 10); sfx.thud(); if (Math.hypot(m.x - gb.tx, m.y - gb.ty) < 10) caveHurt(gb.tx, gb.ty, 'SPLAT!'); c.splats.push({ x: gb.tx, y: gb.ty, t: 0 }); } });
+    c.globs = c.globs.filter(gb => !gb.done); c.splats.forEach(sp => sp.t += dt); c.splats = c.splats.filter(sp => sp.t < 1.2);
     // air and suit
     c.o2 -= dt; if (Math.floor(c.o2) !== Math.floor(c.o2 + dt)) caveHud();
     if (c.o2 <= 30 && !c.warned) { c.warned = true; caveSay(['G', 'Thirty seconds of air! Ladder or rope, pilot, NOW!']); sfx.alarm && sfx.alarm(); }
@@ -24617,20 +24689,26 @@ details.act > .limits { margin: 0 0 8px; }
         if (hash(i * 3, j + c.floor) < (c.fp ? c.fp.seam : 0.35)) { P(X + 2, Y + 11, 5, 1, '#ff8a4a'); P(X + 6, Y + 12, 4, 1, '#ff8a4a'); lights.push([X + 6, Y + 12, 12, [255, 120, 60]]); }
       }
     }
-    // crabs
+    // spit splats and landing rings under everything
+    c.splats.forEach(sp => { x.globalAlpha = 1 - sp.t / 1.2; P(sp.x - 4, sp.y - 1, 8, 3, '#c85a2a'); P(sp.x - 6, sp.y, 2, 1, '#c85a2a'); P(sp.x + 4, sp.y, 2, 1, '#c85a2a'); P(sp.x - 1, sp.y - 1, 2, 1, '#ffb060'); x.globalAlpha = 1; });
+    c.globs.forEach(gb => { const k = gb.t / gb.dur; x.strokeStyle = `rgba(255,70,50,${0.5 + 0.5 * k})`; x.lineWidth = 1; x.beginPath(); x.ellipse(gb.tx, gb.ty, 10 - 4 * k, 5 - 2 * k, 0, 0, 6.283); x.stroke(); x.beginPath(); x.ellipse(gb.tx, gb.ty, 4, 2, 0, 0, 6.283); x.stroke(); lights.push([gb.tx, gb.ty, 10, [255, 60, 40]]); });
+    // creatures
     c.map.foes.forEach(f => {
-      const X = f.x - 8, Y = f.y - 14, hit = f.hit > 0, raise = f.wind > 0 ? -2 : 0, col = hit ? '#fff' : '#c8502a', dk2 = hit ? '#ffe0d0' : '#7a2810', walk = Math.floor(t / 120 + f.x) % 2;
-      x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(f.x, f.y, 6, 2, 0, 0, 6.283); x.fill();
-      P(X + 3, Y + 7, 10, 5, col); P(X + 4, Y + 6, 8, 1, col); P(X + 4, Y + 7, 8, 1, hit ? '#fff' : '#e8703a'); P(X + 1, Y + 5 + raise, 3, 3, dk2); P(X + 12, Y + 5 + raise, 3, 3, dk2); P(X, Y + 3 + raise, 2, 3, col); P(X + 14, Y + 3 + raise, 2, 3, col);
-      for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 12 + ((k + walk) % 2), 1, 2, dk2);
-      P(X + 5, Y + 4, 1, 3, dk2); P(X + 10, Y + 4, 1, 3, dk2); P(X + 5, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a'); P(X + 9, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a');
-      if (f.hp < f.max) { P(X + 2, Y - 2, 12, 2, '#2a0e09'); P(X + 2, Y - 2, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
+      const X = f.x - 8, Y = f.y - 14, hit = f.hit > 0, walk = Math.floor(t / 120 + f.x) % 2;
+      if (f.kind !== 'mimic' || f.state !== 'sleep') { x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(f.x, f.y, f.kind === 'plated' ? 7 : 6, 2, 0, 0, 6.283); x.fill(); }
+      (CAVE_DRAW[f.kind] || CAVE_DRAW.crab)(P, X, Y, f, hit, walk, t);
+      if (f.kind !== 'mimic' || f.state !== 'sleep') lights.push([f.x, f.y - 10, f.kind === 'spitter' ? 11 : 8, f.kind === 'spitter' ? [255, 90, 60] : [255, 200, 120]]);   // eyes in the dark
+      if (f.kind === 'spitter' && f.state === 'rear') lights.push([f.x, f.y - 6, 10, [255, 140, 60]]);
+      if (f.kind === 'plated' && f.state === 'windup') lights.push([f.x, f.y - 6, 18, [255, 255, 255]]);
+      if (f.hp < f.max && f.state !== 'sleep') { P(X + 2, Y - 3, 12, 2, '#2a0e09'); P(X + 2, Y - 3, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
     });
+    // spit in the air
+    c.globs.forEach(gb => { const k = gb.t / gb.dur, gx = gb.sx + (gb.tx - gb.sx) * k, gy = gb.sy + (gb.ty - 4 - gb.sy) * k - Math.sin(k * Math.PI) * 26; P(gx - 2, gy - 2, 4, 4, '#ff8a3a'); P(gx - 1, gy - 3, 2, 1, '#ffb060'); P(gx - 1, gy - 1, 1, 1, '#fff0b0'); lights.push([gx, gy, 9, [255, 140, 60]]); });
     // cracked crabs: two shell halves fly apart and fade
     c.corpses.forEach(k => {
       const a = 1 - k.t / 0.7, sp = k.t * 26, up = Math.sin(Math.min(1, k.t * 3) * Math.PI) * 6; x.globalAlpha = a;
-      P(k.x - 7 - sp, k.y - 9 - up, 6, 4, '#c8502a'); P(k.x - 7 - sp, k.y - 9 - up, 6, 1, '#e8703a'); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 4, '#c8502a'); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 1, '#e8703a');
-      P(k.x - 3, k.y - 3, 6, 2, '#7a2810'); x.globalAlpha = 1;
+      P(k.x - 7 - sp, k.y - 9 - up, 6, 4, k.col); P(k.x - 7 - sp, k.y - 9 - up, 6, 1, k.hi); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 4, k.col); P(k.x + 1 + sp, k.y - 9 - up * 0.7, 6, 1, k.hi);
+      P(k.x - 3, k.y - 3, 6, 2, k.dk); x.globalAlpha = 1;
     });
     // loot on its way to you
     c.drops.forEach(dr => { const im = caveImg(dr.kind), bob = 0; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(Math.round(dr.x - 3), Math.round(dr.y + 1), 6, 1); if (im.complete) x.drawImage(im, Math.round(dr.x - 5), Math.round(dr.y - 9 - dr.z + bob), 10, 10); lights.push([dr.x, dr.y - 4 - dr.z, 8, [255, 230, 170]]); });
@@ -24687,6 +24765,47 @@ details.act > .limits { margin: 0 0 8px; }
     if (c.ladSeen) { const blink = Math.floor(t / 350) % 2; q.fillStyle = blink ? '#ffd23a' : '#c8a070'; q.fillRect(c.map.lad[0] * S, c.map.lad[1] * S, S, S); }
     q.fillStyle = '#7fd6ff'; q.fillRect(Math.floor(c.me.x / CT) * S, Math.floor((c.me.y - 4) / CT) * S, S, S);
   }
+  // ---- how each creature looks (X, Y = top-left of its 16x16 box) ----
+  const CAVE_DRAW = {
+    crab(P, X, Y, f, hit, walk) {
+      const raise = f.wind > 0 ? -2 : 0, col = hit ? '#fff' : '#c8502a', dk2 = hit ? '#ffe0d0' : '#7a2810';
+      P(X + 3, Y + 7, 10, 5, col); P(X + 4, Y + 6, 8, 1, col); P(X + 4, Y + 7, 8, 1, hit ? '#fff' : '#e8703a'); P(X + 1, Y + 5 + raise, 3, 3, dk2); P(X + 12, Y + 5 + raise, 3, 3, dk2); P(X, Y + 3 + raise, 2, 3, col); P(X + 14, Y + 3 + raise, 2, 3, col);
+      for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 12 + ((k + walk) % 2), 1, 2, dk2);
+      P(X + 5, Y + 4, 1, 3, dk2); P(X + 10, Y + 4, 1, 3, dk2); P(X + 5, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a'); P(X + 9, Y + 3, 2, 2, f.wind > 0 ? '#ff4a3a' : '#ffe58a');
+    },
+    plated(P, X, Y, f, hit, walk, t) {
+      const wind = f.state === 'windup', fl = hit || (wind && Math.floor(t / 80) % 2), dz = f.state === 'dazed', raise = wind || f.state === 'charge' ? -1 : 0;
+      const sh = fl ? '#ffffff' : '#5a6a8a', sh2 = fl ? '#e8ecff' : '#8a9ab8', dk = '#2a3048', claw = fl ? '#fff' : '#c8502a';
+      P(X + 2, Y + 6, 12, 7, sh); P(X + 3, Y + 5, 10, 1, sh); P(X + 3, Y + 6, 10, 1, sh2); P(X + 4, Y + 8, 1, 1, '#c8ccd8'); P(X + 8, Y + 8, 1, 1, '#c8ccd8'); P(X + 11, Y + 8, 1, 1, '#c8ccd8'); P(X + 2, Y + 12, 12, 1, dk);
+      P(X, Y + 5 + raise, 4, 4, claw); P(X + 12, Y + 5 + raise, 4, 4, claw); P(X, Y + 5 + raise, 4, 1, fl ? '#fff' : '#e8703a'); P(X + 12, Y + 5 + raise, 4, 1, fl ? '#fff' : '#e8703a');
+      for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 13 + ((k + walk) % 2), 1, 2, dk);
+      P(X + 5, Y + 3, 1, 3, dk); P(X + 10, Y + 3, 1, 3, dk);
+      const e = dz ? '#8a93ab' : (wind || f.state === 'charge' ? '#ff4a3a' : '#ffe58a'); P(X + 4, Y + 2, 2, 2, e); P(X + 10, Y + 2, 2, 2, e);
+      if (dz) for (let k = 0; k < 3; k++) { const a = t / 200 + k * 2.1; P(X + 8 + Math.cos(a) * 6, Y - 1 + Math.sin(a) * 2, 1, 1, '#ffe58a'); }
+    },
+    spitter(P, X, Y, f, hit, walk) {
+      const up = f.state === 'rear' ? 2 : f.spat > 0 ? 1 : 0, col = hit ? '#fff' : '#e0b860', dk = hit ? '#fff0e0' : '#8a6420', hi = hit ? '#fff' : '#fff0b0';
+      P(X + 4, Y + 8 - up, 8, 4, col); P(X + 5, Y + 7 - up, 6, 1, col); P(X + 5, Y + 8 - up, 6, 1, hi); P(X + 2, Y + 6 - up, 2, 2, dk); P(X + 12, Y + 6 - up, 2, 2, dk);
+      for (let k = 0; k < 4; k++) P(X + 4 + k * 2, Y + 12 + ((k + walk) % 2), 1, 2 + up, dk);
+      P(X + 6, Y + 5 - up, 1, 2, dk); P(X + 9, Y + 5 - up, 1, 2, dk); P(X + 6, Y + 4 - up, 1, 1, '#ff4a3a'); P(X + 9, Y + 4 - up, 1, 1, '#ff4a3a');
+      if (up) { P(X + 7, Y + 9 - up, 2, 2, '#3a1a08'); P(X + 7, Y + 9 - up, 2, 1, '#ff8a3a'); }
+    },
+    mimic(P, X, Y, f, hit, walk, t) {
+      if (f.state === 'sleep') {
+        const a = hit ? ['#fff', '#fff', '#fff'] : ['#4a4038', '#8a7a6a', '#c8b8a0'];
+        P(X + 2, Y + 8, 12, 6, '#3a2a22'); P(X + 3, Y + 7, 3, 7, a[0]); P(X + 4, Y + 3, 3, 11, a[1]); P(X + 5, Y + 2, 1, 4, a[2]); P(X + 8, Y + 6, 3, 8, a[1]); P(X + 9, Y + 5, 1, 3, a[2]); P(X + 11, Y + 9, 2, 5, a[0]);
+        if (Math.floor(t / 260 + X) % 5 === 0) P(X + 5, Y + 3, 1, 1, '#ff4a3a');   // the tell: a red sparkle
+        return;
+      }
+      const st = f.state, lift = st === 'hop' ? -Math.round(Math.sin((1 - f.wind / 0.42) * Math.PI) * 5) : 0, open = st === 'wake' ? 2 : st === 'hop' ? 3 : st === 'chomp' ? 5 : 1, y0 = Y + lift;
+      const lid = hit ? '#fff' : '#6a5e52', lid2 = hit ? '#fff' : '#8a7a6a', jaw = hit ? '#fff' : '#4a4038';
+      P(X + 2, y0 + 2, 12, 6, lid); P(X + 3, y0 + 1, 10, 1, lid2); P(X + 4, y0 + 2, 3, 2, '#c8b8a0'); P(X + 9, y0 + 3, 2, 1, '#c8b8a0');
+      P(X + 3, y0 + 8, 10, open, '#2a0808'); for (let k = 0; k < 5; k++) { P(X + 3 + k * 2, y0 + 8, 1, 1 + (k % 2), '#f0e8d8'); P(X + 4 + k * 2, y0 + 7 + open, 1, 1 + ((k + 1) % 2), '#f0e8d8'); }
+      if (open > 2) P(X + 6, y0 + 9, 4, open - 2, '#c83a3a');
+      P(X + 2, y0 + 8 + open, 12, 5, jaw); P(X + 3, y0 + 8 + open, 10, 1, lid);
+      P(X + 4, y0 + 4, 2, 2, '#ffe58a'); P(X + 10, y0 + 4, 2, 2, '#ffe58a'); P(X + 5, y0 + 4, 1, 1, '#2a0808'); P(X + 11, y0 + 4, 1, 1, '#2a0808');
+    }
+  };
   // ---- coming back up: bank the haul ----
   function caveEnd(fainted) {
     const c = cave; if (!c || c.ended) return;
