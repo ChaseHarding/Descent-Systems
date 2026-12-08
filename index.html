@@ -4674,19 +4674,22 @@ details.act > .limits { margin: 0 0 8px; }
     const off = Math.abs(lander.x - (pad.x1 + pad.x2) / 2) / ((pad.x2 - pad.x1) / 2);
     const g = vy < 0.7 && ang < 4 && off < 0.45 ? 'butter' : vy < 1.3 && ang < 8 ? 'clean' : 'bumpy';
     const [label, colr, cr] = GRADES[g];
-    mission.grades.push(g);
-    mission.bonus += cr + (copHas('C') && cr ? 10 : 0);
+    sHost().grades.push(g);
+    sHost().bonus += cr + (copHas('C') && cr ? 10 : 0);
     if (!quiet) popText(label + (cr ? ` +${cr + (copHas('C') ? 10 : 0)}` : ''), colr, lander.x, lander.y + 6, g === 'butter');
     if (g === 'butter') { sfx.coin(); if (Math.random() < 0.7) setTimeout(() => copSay('nice'), 700); }
     if (g === 'bumpy' && Math.random() < 0.6) setTimeout(() => copSay('oops'), 700);
   }
   // little words that float up from where something happened
-  function popText(text, colr, x, y, big) { if (mission) mission.pops.push({ text, colr, x, y, t0: performance.now(), big }); }
+  // free flights, dailies and runs have no mission, so grades, style and pop-up words live on ffHost instead
+  let ffHost = null;
+  const sHost = () => mission || ffHost;
+  function popText(text, colr, x, y, big) { const h = sHost(); if (h) h.pops.push({ text, colr, x, y, t0: performance.now(), big }); }
   function drawPops(time) {
-    if (!mission || !mission.pops.length) return;
+    const ph = sHost(); if (!ph || !ph.pops.length) return;
     ctx.textAlign = 'center';
-    mission.pops = mission.pops.filter(p => time - p.t0 < 1600);
-    for (const p of mission.pops) {
+    ph.pops = ph.pops.filter(p => time - p.t0 < 1600);
+    for (const p of ph.pops) {
       const k = (time - p.t0) / 1600;
       ctx.globalAlpha = Math.min(1, (1 - k) * 2);
       ctx.font = `700 ${Math.round((p.big ? 18 : 14) * Math.min(1.4, Math.max(0.8, scale / 3)))}px ${C('--f-display')}`;
@@ -6466,14 +6469,17 @@ details.act > .limits { margin: 0 0 8px; }
       const base = 50 * pad.mult;
       const fuelBonus = Math.round(L.fuel * 2);
       const soft = vy < 0.8 ? 50 : 0;
-      const pts = Math.round((base + fuelBonus + soft) * world.bonus);
-      credits += pts;
+      const basePts = Math.round((base + fuelBonus + soft) * world.bonus);
+      let gradeCr = 0, grade = null, styleSite = null;
+      if (ffHost) { try { gradeLanding(pad, vy, angDeg); grade = ffHost.grades[ffHost.grades.length - 1]; gradeCr = ffHost.bonus; ffHost.bonus = 0; styleTouchdown(pad, vy, angDeg); styleSite = styleBankMission(); } catch (e) { console.error(e); } }
+      const credPts = basePts + gradeCr, pts = credPts + (styleSite ? styleSite.total : 0);
+      credits += credPts;
       saveCosmetics();
-      lastResult = { pad, pts, base, fuelBonus, soft, ...stats };
+      lastResult = { pad, pts, basePts, gradeCr, grade, style: styleSite, base, fuelBonus, soft, ...stats };
       lastRun = { frames: recording, result: 'landed' };
       sfx.thud(); sfx.landed(soft > 0);
       onLanded(pad, vy, vx, angDeg, L.fuel);
-      { const stb = streakBonusCr(pts); if (stb) { credits += stb; saveCosmetics(); lastResult.streak = stb; setTimeout(() => showToast(`Landing streak ${streak.n}: +${stb} cr`, 2000), 600); } }
+      { const stb = streakBonusCr(credPts); if (stb) { credits += stb; saveCosmetics(); lastResult.streak = stb; setTimeout(() => showToast(`Landing streak ${streak.n}: +${stb} cr`, 2000), 600); } }
       noteLanding(pad, vy, pts);
       if (match) { endTurn(); return; }
       if (run) { runLanded(pts, pad); return; }
@@ -6867,9 +6873,10 @@ details.act > .limits { margin: 0 0 8px; }
     } else if (m === 'landed') {
       const r = lastResult;
       html = `<h1 class="good">Contact on ${world.name}</h1>
-        <p>×${r.pad.mult} pad · ${r.base} pts + fuel bonus ${r.fuelBonus}${r.soft ? ' + soft landing 50' : ''}${world.bonus !== 1 ? ` × ${world.bonus} world bonus` : ''} = <b>${r.pts}</b></p>
+        <p>×${r.pad.mult} pad · ${r.base} pts + fuel bonus ${r.fuelBonus}${r.soft ? ' + soft landing 50' : ''}${world.bonus !== 1 ? ` × ${world.bonus} world bonus` : ''}${r.gradeCr ? ` + ${r.grade === 'butter' ? 'Butter' : 'Clean'} ${r.gradeCr}` : ''} = <b>${fmt((r.basePts ?? r.pts) + (r.gradeCr || 0))}</b></p>
+        ${r.style ? styleCardHTML(r.style) + `<p>Site score <b>${fmt(r.pts)}</b> with style</p>` : ''}
         <p class="limits">Touchdown at ${r.vy.toFixed(2)} m/s vertical, ${r.vx.toFixed(2)} m/s horizontal, ${r.ang.toFixed(1)}° tilt</p>
-        <p class="balance">+${fmt(r.pts)} credits banked · ${fmt(credits)} total</p>
+        <p class="balance">+${fmt((r.basePts ?? r.pts) + (r.gradeCr || 0))} credits banked${r.streak ? ` · +${fmt(r.streak)} streak bonus` : ''} · ${fmt(credits)} total</p>
         <div class="btns"><button class="btn" id="go">Next site</button>${!daily && !match && siteSeed != null ? '<button class="btn ghost" id="chalBtn">Challenge a friend</button>' : ''}${replayBtn()}</div>`;
     } else if (m === 'runPerk') {
       reqEvent('run', { site: run.site });
@@ -21135,20 +21142,20 @@ details.act > .limits { margin: 0 0 8px; }
   const STYLE_UNLOCKS = [[2500, 'style1', 'Butter Yellow paint'], [10000, 'style2', 'Disco flame']];
   function styleBank() { return +store.get('ds-styleBank', '0'); }
   let styleSlowUntil = 0, apoImg = null;
-  function styleOn() { return mode === 'flying' && mission && !tut && !mission.rover && mission.docking == null; }
+  function styleOn() { return mode === 'flying' && !!sHost() && !tut && !(mission && (mission.rover || mission.docking != null)); }
   function styleInit() {
-    const d = mission.def, force = store.get('ds-apogeeTest', '') === '1', today = store.get('ds-apogeeDay', '') === String(shipDay);
-    const ok = force || (d.race == null && !today && Object.keys(missionStars || {}).length >= 4 && Math.random() < 0.06);
-    return (mission.style = { total: 0, pend: [], log: [], combos: [], fuel0: lander.fuel, spin: 0, lastA: lander.a, skimT: 0, skimCd: 0, banner: null, apo: null, apoAt: ok ? (force ? 2 : 4 + Math.random() * 6) : null, apoHad: false });
+    const d = mission ? mission.def : null, force = !!mission && store.get('ds-apogeeTest', '') === '1', today = store.get('ds-apogeeDay', '') === String(shipDay);
+    const ok = force || (!!d && d.race == null && !today && Object.keys(missionStars || {}).length >= 4 && Math.random() < 0.06);
+    return (sHost().style = { total: 0, pend: [], log: [], combos: [], fuel0: lander.fuel, spin: 0, lastA: lander.a, skimT: 0, skimCd: 0, banner: null, apo: null, apoAt: ok ? (force ? 2 : 4 + Math.random() * 6) : null, apoHad: false });
   }
   function styleMove(k) {
-    const S = mission && mission.style; if (!S) return;
+    const S = sHost() && sHost().style; if (!S) return;
     const [label, col, pts] = STYLE_MOVES[k]; S.pend.push(k); S.meterT = performance.now();
     popText(`${label}! +${pts}`, col, lander.x, lander.y + 7, k === 'flip');
     if (k === 'flip' || k === 'skim') sfx.chime && sfx.chime();
   }
   function styleTick(dt) {
-    const L = lander, S = mission.style || styleInit(), now = performance.now();
+    const L = lander, S = sHost().style || styleInit(), now = performance.now();
     if (!L.grounded) {
       let d = L.a - S.lastA; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; S.spin += d;
       if (Math.abs(S.spin) >= Math.PI * 2 - 0.05) { S.spin = 0; styleMove('flip'); }
@@ -21164,16 +21171,16 @@ details.act > .limits { margin: 0 0 8px; }
     if (now - A.t0 > 7000) apoShoo(true);
     if (now > A.nextPaw) { A.nextPaw = now + 330; A.paws.push({ x: 0.1 + Math.random() * 0.8, y: 0.24 + Math.random() * 0.5, r: (Math.random() - 0.5) * 1.2, t: now }); if (A.paws.length > 18) A.paws.shift(); }
   }
-  function apoSay(text) { const S = mission && mission.style; if (S) S.apoSay = { text, t: performance.now() }; sfx.radio(); }
-  const apoOn = () => { const S = mission && mission.style; return !!(S && S.apo && S.apo.on && !S.apo.away); };
+  function apoSay(text) { const S = sHost() && sHost().style; if (S) S.apoSay = { text, t: performance.now() }; sfx.radio(); }
+  const apoOn = () => { const S = sHost() && sHost().style; return !!(S && S.apo && S.apo.on && !S.apo.away); };
   const apoKnead = () => apoOn() && Math.floor(flightT / 0.45) % 2 === 0;
   function apoStart() {
-    const S = mission.style; S.apo = { on: true, t0: performance.now(), visits: 1, away: false, awayUntil: 0, paws: [], nextPaw: 0 }; S.apoHad = true;
+    const S = sHost().style; S.apo = { on: true, t0: performance.now(), visits: 1, away: false, awayUntil: 0, paws: [], nextPaw: 0 }; S.apoHad = true;
     store.set('ds-apogeeDay', String(shipDay)); sfx.purr && sfx.purr(); sfx.alarm && sfx.alarm();
     apoSay('NOBODY MOVE. Apogee is on the console. She can smell fear.');
   }
   function apoShoo(bored) {
-    const S = mission && mission.style, A = S && S.apo; if (!A || !A.on || A.away) return;
+    const S = sHost() && sHost().style, A = S && S.apo; if (!A || !A.on || A.away) return;
     sfx.pop && sfx.pop();
     if (A.visits >= 3 || bored && A.visits >= 2) { A.on = false; A.leftAt = performance.now(); apoSay('She’s gone to sleep in the cargo hold. Fly normally. We never speak of this.'); return; }
     A.away = true; A.awayUntil = performance.now() + 3200 + Math.random() * 1200; A.leftAt = performance.now();
@@ -21181,7 +21188,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   // ---- touchdown: grade the landing and bank the combo ----
   function styleTouchdown(pad, vy, ang) {
-    const S = mission && mission.style; if (!S) return false;
+    const S = sHost() && sHost().style; if (!S) return false;
     const L = lander, off = Math.abs(L.x - (pad.x1 + pad.x2) / 2) / ((pad.x2 - pad.x1) / 2), td = [];
     if (vy < 0.6 && ang < 4) td.push('butter');
     if (off < 0.12) td.push('needle');
@@ -21207,11 +21214,11 @@ details.act > .limits { margin: 0 0 8px; }
       : all.includes('butter') ? ['G', 'BUTTER! I felt NOTHING! Biscuit felt nothing! Good girl!']
       : all.includes('needle') ? ['R', 'Dead centre! Put that on a poster. Put ME on the poster, next to it.']
       : all.includes('skim') ? ['J', 'You were close enough to read the rocks. I’m filing a report. A glowing one.'] : null;
-    if (L) setTimeout(() => { if (mission) radio(L[0], L[1], 2800); }, 700);
+    if (L) setTimeout(() => { if (sHost()) radio(L[0], L[1], 2800); }, 700);
   }
   // ---- bank it when the mission is won ----
   function styleBankMission() {
-    const S = mission && mission.style; if (!S || !S.total) return null;
+    const S = sHost() && sHost().style; if (!S || !S.total) return null;
     const before = styleBank(), after = before + S.total; store.set('ds-styleBank', String(after));
     for (const [n, id] of STYLE_UNLOCKS) if (before < n && after >= n) try { award(id); } catch (e) {}
     return { total: S.total, log: S.log.slice(), combos: S.combos.slice(), before, after };
@@ -21228,7 +21235,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   // ---- drawing: the banner, the meter, and the cat ----
   function drawStyleFx(time) {
-    const S = mission && mission.style; if (!S || !(mode === 'flying' || mode === 'touchdown' || mode === 'paused')) return;
+    const S = sHost() && sHost().style; if (!S || !(mode === 'flying' || mode === 'touchdown' || mode === 'paused')) return;
     const c = ctx, now = performance.now(), U = Math.min(cw, ch * 0.62) / 390;
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     const pill = (txt, x, y, size, fg, bg, border) => { c.font = `800 ${size}px system-ui, sans-serif`; const w = c.measureText(txt).width + size * 1.2, h = size * 1.8; c.fillStyle = bg; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fill(); if (border) { c.strokeStyle = border; c.lineWidth = 2; c.stroke(); } c.fillStyle = fg; c.fillText(txt, x, y + 1); return w; };
@@ -25276,6 +25283,7 @@ details.act > .limits { margin: 0 0 8px; }
 
   function fly(ghostRun) {
     ghost = ghostRun || null;
+    ffHost = !mission && !tut ? { pops: [], grades: [], bonus: 0, style: null } : null;
     setMode('flying');
     if (match) { showToast(`${names[cur()]}’s turn · round ${match.round} of ${ROUNDS}`); sfx.turn(); }
     if (daily) showToast(`Daily · site ${daily.site} of ${DAILY_SITES}`);
