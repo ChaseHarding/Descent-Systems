@@ -13744,7 +13744,7 @@ details.act > .limits { margin: 0 0 8px; }
       for (const x of [93, 100, 107]) { px(c, x, 59, 1, 5, '#ff9ad5'); px(c, x, 57 + (Math.floor(t / 160 + x) % 2), 1, 2, '#ffd27a'); }
       dGlow(c, 100, 58, 12, 'rgba(255,220,140,A)', 0.35);
     }
-    if (ev.id === 'apogee') { px(c, 84, 46, 32, 2, '#3a4668'); drawCatSprite(c, 92, 36, true, t); px(c, 99, 33, 3, 1, '#ff9ad5'); px(c, 100, 31, 1, 2, '#ff9ad5'); }
+    if (ev.id === 'apogee') { px(c, 84, 46, 32, 2, '#3a4668'); px(c, 92, 36, 16, 10, '#c8945a'); px(c, 92, 36, 16, 2, '#e0b07a'); px(c, 99, 36, 2, 10, '#ff9ad5'); px(c, 92, 40, 16, 2, '#ff9ad5'); px(c, 97, 33, 3, 3, '#ff9ad5'); px(c, 101, 33, 3, 3, '#ff9ad5'); }   // her birthday box, waiting (she walks in herself)
     // falling confetti
     if (!reduceMotion) for (let i = 0; i < 16; i++) { const y = (t / 30 + i * 37) % (DH + 10) - 6, x = (i * 53 + Math.sin(t / 500 + i) * 4) % W; px(c, x, y, 2, 1, ev.cols[i % ev.cols.length]); }
   }
@@ -24267,7 +24267,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 208;
+  const BUILD = 209;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24283,6 +24283,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 206, who: 'F', tag: 'NEW', sec: 'ship', t: 'Your look, your Pad', s: 'The pilot license has tabs now: 20 hairstyles, eyes, brows, mouths, facial hair, freckles and more, plus Shuffle. And nobody walks into your Pad uninvited anymore: invite who you like, and hang out with your partner.' },
     { v: 207, who: 'F', tag: 'STORY', sec: 'cave', t: 'The cave joins the story', s: 'After Overdue, the crew is broke and Gus finds the ridge: your first cave trip is now part of Act 2. Look out for what Apex left down there, and what it changes at Eris.' },
     { v: 208, who: 'N', tag: 'NEW', sec: 'cave', t: 'The Europa ice tunnels', s: 'After Under the Ice, fly down to Europa and explore Nerri’s family’s old tunnels: lampreys in the pools, glass worms in the ice, rollshells and glimmer jellies, new ice gear, song shells, and the Glacier Wurm at the bottom of floor 15.' },
+    { v: 209, who: 'A', tag: 'FIX', sec: 'ship', t: 'Only one Apogee', s: 'At Apogee’s birthday party there were two of her: one on the shelf and one walking in. The shelf one is now her birthday box.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
