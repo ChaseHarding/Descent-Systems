@@ -11775,7 +11775,7 @@ details.act > .limits { margin: 0 0 8px; }
         ${kind === 'bridge' ? '<button class="btn ghost" id="shipMap">🗺️ System map</button>' : ''}${kind === 'bridge' && pcOpen('cargo') ? `<button class="btn ghost" id="shipCargo">📦 Cargo board${pcNewTag('cargo')}</button>` : ''}
         ${kind === 'bridge' && pcOpen('apexfile') ? `<button class="btn ghost" id="shipApex">📌 The Apex file${pcNewTag('apexfile') || pcNewTag('debt')}</button>` : ''}
         ${GANY_KINDS.includes(kind) ? '<button class="btn ghost" id="ganyMapBtn">🗺️ Cavern map</button><button class="btn ghost" id="ganyBookBtn">📖 Glow Book</button>' : ''}
-        ${kind === 'bridge' && (siteOpen('cave') || siteOpen('city')) ? `<button class="btn" id="shipFly">🛬 Fly down${caveFirstPending() ? ' <i class="pc-dot">NEW</i>' : ''}</button>` : ''}
+        ${kind === 'bridge' && (siteOpen('cave') || siteOpen('city') || siteOpen('ecave')) ? `<button class="btn" id="shipFly">🛬 Fly down${caveFirstPending() ? ' <i class="pc-dot">NEW</i>' : ''}</button>` : ''}
         ${kind === 'bridge' && mapShore(shipAt()) ? `<button class="btn ghost" id="shipAshore">${SHORE_PLACES[mapShore(shipAt())].icon} Go ashore</button>` : ''}
         <button class="btn ghost" id="back">${kind === 'ggrotto' || kind === 'gpool' || kind === 'gice' ? '⬅ Back to the cavern' : SHORE_KINDS.includes(kind) ? '🚀 Back to the ship' : '☰ Menu'}</button>
       </div>
@@ -24267,7 +24267,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 207;
+  const BUILD = 208;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24282,6 +24282,7 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 205, who: 'G', tag: 'NEW', sec: 'ship', t: 'Biscuit away!', s: 'Every launch from the ship now opens the hangar door and drops Biscuit out toward the planet. Tap to skip. Retries after a crash go straight back in.' },
     { v: 206, who: 'F', tag: 'NEW', sec: 'ship', t: 'Your look, your Pad', s: 'The pilot license has tabs now: 20 hairstyles, eyes, brows, mouths, facial hair, freckles and more, plus Shuffle. And nobody walks into your Pad uninvited anymore: invite who you like, and hang out with your partner.' },
     { v: 207, who: 'F', tag: 'STORY', sec: 'cave', t: 'The cave joins the story', s: 'After Overdue, the crew is broke and Gus finds the ridge: your first cave trip is now part of Act 2. Look out for what Apex left down there, and what it changes at Eris.' },
+    { v: 208, who: 'N', tag: 'NEW', sec: 'cave', t: 'The Europa ice tunnels', s: 'After Under the Ice, fly down to Europa and explore Nerri’s family’s old tunnels: lampreys in the pools, glass worms in the ice, rollshells and glimmer jellies, new ice gear, song shells, and the Glacier Wurm at the bottom of floor 15.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -25052,7 +25053,7 @@ details.act > .limits { margin: 0 0 8px; }
     const c = cave; if (!c || c.ended || $('caveScene')) return;
     c.paused = true;
     caveScene('Floor 10 · an old camp', caveCampArt, [
-      ['N', 'A camp. Apex orange. The tent’s collapsed, the crates are empty, and the lantern still works.'],
+      ['*', 'A camp. Apex orange. The tent’s collapsed, the crates are empty, and the lantern still works.'],
       ['G', 'There’s a logbook on the cot. Read it, pilot!'],
       ['P', '“Day 31. Survey done. Client upstairs wants the drill running before the colony notices. Bonus if we’re quiet.”'],
       ['P', '“Day 40. The crabs are getting angry. Something big down there. Requesting transfer.” That’s the last page.'],
@@ -25170,16 +25171,17 @@ details.act > .limits { margin: 0 0 8px; }
   };
   ALL.push(SITE_DEFS.cave, SITE_DEFS.city);
   const SITE_IDX = { cave: ALL.length - 2, city: ALL.length - 1 };
-  const siteOpen = k => k === 'cave' ? !inBase() && caveStoryOpen() : k === 'city' ? marsOk() : false;
+  const siteOpen = k => k === 'cave' ? !inBase() && caveStoryOpen() : k === 'city' ? marsOk() : k === 'ecave' ? eOpen() : false;
   function siteGo(k) { if (!siteOpen(k)) return; const p = $('sitePick'); if (p) p.hidden = true; openMission(SITE_IDX[k]); }
   function openSitePicker() {
     let el = $('sitePick'); if (!el) { el = document.createElement('div'); el.id = 'sitePick'; el.className = 'qnew'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fly down'); document.body.appendChild(el); }
-    const used = caveUsed().includes('site-cave'), first = caveFirstPending(), hint = CAVE_HINTS[caveHint('site-cave')];
+    const used = caveUsed().includes('site-cave'), eUsed = caveUsed().includes('site-ecave'), first = caveFirstPending(), hint = CAVE_HINTS[caveHint('site-cave')];
     const row = (k, ico, name, sub, tag, ok, btn) => `<div class="site-row${ok ? '' : ' off'}"><span class="ic">${ico}</span><div><b>${name}</b><small>${sub}</small>${tag ? `<em>${tag}</em>` : ''}</div>${ok ? `<button class="btn" data-site="${k}">${btn}</button>` : `<span class="dn">${btn}</span>`}</div>`;
-    el.innerHTML = `<div class="qnew-card site-card"><span class="eyebrow">Bridge · Mars</span><b>Fly down</b>
-      <p class="sub">Short landings to places on Mars. Pick one, take the controls.</p>
+    el.innerHTML = `<div class="qnew-card site-card"><span class="eyebrow">Bridge · Fly down</span><b>Fly down</b>
+      <p class="sub">Short landings to places you know. Pick one, take the controls. The ship sails there first if it has to.</p>
       ${row('cave', caveIco('lamp', 'ci big'), 'Tharsis Ridge · the cave', !caveStoryOpen() ? 'Nothing on Gus’s scanner yet.' : first ? 'Gus has something to show you down there.' : used ? 'The cave settles overnight. Back tomorrow.' : 'Land by the cave mouth and climb down.', first ? 'NEW' : used ? '' : `Scanner: ${esc(hint)}`, siteOpen('cave') && !used, !caveStoryOpen() ? 'LATER' : used ? 'TOMORROW' : 'Fly down')}
       ${row('city', '<span class="city-ic"></span>', 'Mars City · Juno’s dock', marsOk() ? 'Main Street, the diner, the Rust Market.' : 'Juno hasn’t given you a docking slot yet.', '', siteOpen('city'), marsOk() ? 'Fly down' : 'LOCKED')}
+      ${row('ecave', caveIco('frost', 'ci big'), 'Europa · the ice tunnels', !eOpen() ? 'Finish Under the Ice first.' : eUsed ? 'The ice settles overnight. Back tomorrow.' : !store.get('ds-ecaveIntro', '') ? 'Nerri has something to show you.' : 'Land by the crack in the ice and climb down.', eOpen() && !store.get('ds-ecaveIntro', '') ? 'NEW' : '', eOpen() && !eUsed, !eOpen() ? 'LOCKED' : eUsed ? 'TOMORROW' : 'Fly down')}
       <div class="btns"><button class="btn ghost" id="siteNo">Not now</button></div></div>`;
     el.hidden = false; paintFaces(el);
     el.querySelectorAll('[data-site]').forEach(b => b.addEventListener('click', () => { sfx.click(); siteGo(b.dataset.site); }));
@@ -25196,7 +25198,7 @@ details.act > .limits { margin: 0 0 8px; }
   const caveUse = id => { const u = caveUsed(); if (!u.includes(id)) u.push(id); store.set('ds-caveUsed', shipDay + '|' + u.join(',')); };
   function caveSites(day = shipDay) {
     if (inBase() || !ALL || !ALL.length || !caveStoryOpen()) return [];
-    return ['site-cave'];
+    return ['site-cave'].concat(eOpen() ? ['site-ecave'] : []);
     const pool = ALL.map((d, i) => i).filter(i => { const d = ALL[i]; return !!CAVE_WORLDS[d.world] && d.race == null && !d.smuggle && !d.foodRun && missionOpen(i) && !(i < MISSIONS.length && restLocked(i)); });
     // a fixed shuffled order of the open Mars missions, walked through a day at a time, so each gets its turn
     const key = i => { let h = (lvHash('cave-order:' + ALL[i].id) * 4294967296) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
@@ -25215,7 +25217,7 @@ details.act > .limits { margin: 0 0 8px; }
   }
   // Gus's scanner reads something about each cave; it changes what's down there
   const CAVE_HINTS = { amethyst: 'Strong amethyst reading', iron: 'Lots of iron on the scope', crowd: 'Something big moving down there', nest: 'Faint clicking: could be a nest' };
-  const caveHint = id => { const k = Object.keys(CAVE_HINTS); return k[Math.floor(lvHash(shipDay + ':hint:' + id) * k.length) % k.length]; };
+  const caveHint = id => { const k = id === 'site-ecave' ? ['frost', 'iron', 'crowd'] : ['amethyst', 'iron', 'crowd', 'nest']; return k[Math.floor(lvHash(shipDay + ':hint:' + id) * k.length) % k.length]; };
   // the very first cave: Gus shows you one on your first Mars landing after Liftoff
   const caveFirstPending = () => caveStoryOpen() && !+store.get('ds-caveRuns', '0') && !store.get('ds-caveIntro', '');
   function caveHere(d) {
@@ -25229,13 +25231,15 @@ details.act > .limits { margin: 0 0 8px; }
     return caveHere(d);
   }
   function caveOfferHtml() {
+    if (mission && mission.def && mission.def.world === 'europa' && mission.def.site === 'cave' && !caveOfferable() && !mission.caveDone) return `<div class="cv-offer"><span class="h">${caveIco('frost')} The ice tunnels</span><b>The tunnels are settling</b><p>Nerri: “The ice shifts after every trip. Tomorrow it’ll be all new tunnels. Ice is like that.”</p></div>`;
     if (mission && mission.def && mission.def.site === 'cave' && !caveOfferable() && !mission.caveDone) return `<div class="cv-offer"><span class="h">${caveIco('lamp')} Tharsis Ridge</span><b>The cave is settling</b><p>Gus: “Rocks shift down there after every trip. Give it a night and it’ll be a whole new cave. Promise.”</p></div>`;
     if (!caveOfferable()) return '';
     const W = CAVE_WORLDS[mission.def.world];
-    return `<div class="cv-offer"><span class="h">${caveIco('lamp')} Something past the pad</span><b>A cave mouth in the ridge</b>
-      <p>Gus’s scanner pings ore down there, and something moving. Your suit has three minutes of air. Want a look?</p>
-      <div class="chips"><span>FLOORS 1–${W.floors}</span><span>${W.creatures}</span><span>ORE · MUSHROOMS · SALVAGE</span></div>
-      ${+store.get('ds-caveDeep', '0') >= 5 ? `<div class="btns"><button class="btn" id="caveGo">From floor 1</button></div><div class="cv-ropes"><span>ROPE DOWN TO</span>${[5, 10, 15].filter(f => +store.get('ds-caveDeep', '0') >= f).map(f => `<button class="cv-rope" data-rope="${f}">Floor ${f}</button>`).join('')}</div><div class="btns"><button class="btn ghost" id="caveGearO">Cave gear</button><button class="btn ghost" id="caveNo">Not today</button></div>` : `<div class="btns"><button class="btn" id="caveGo">Explore the cave</button><button class="btn ghost" id="caveNo">Not today</button></div><button class="cv-gearlink" id="caveGearO">Cave gear</button>`}</div>`;
+    const eu = W.id === 'europa', dk = caveDeepKey(mission.def.world);
+    return `<div class="cv-offer"><span class="h">${caveIco(eu ? 'frost' : 'lamp')} ${eu ? 'The crack in the ice' : 'Something past the pad'}</span><b>${eu ? 'Nerri’s family’s old tunnels' : 'A cave mouth in the ridge'}</b>
+      <p>${eu ? 'Frost crystals, lampreys in the pools, and something singing far below. Your suit has three minutes of air.' : 'Gus’s scanner pings ore down there, and something moving. Your suit has three minutes of air. Want a look?'}</p>
+      <div class="chips"><span>FLOORS 1–${W.floors}</span><span>${W.creatures}</span><span>${eu ? 'FROST · SONG SHELLS · SALVAGE' : 'ORE · MUSHROOMS · SALVAGE'}</span></div>
+      ${+store.get(dk, '0') >= 5 ? `<div class="btns"><button class="btn" id="caveGo">From floor 1</button></div><div class="cv-ropes"><span>ROPE DOWN TO</span>${[5, 10, 15].filter(f => f < W.floors && +store.get(dk, '0') >= f).map(f => `<button class="cv-rope" data-rope="${f}">Floor ${f}</button>`).join('')}</div><div class="btns"><button class="btn ghost" id="caveGearO">Cave gear</button><button class="btn ghost" id="caveNo">Not today</button></div>` : `<div class="btns"><button class="btn" id="caveGo">Explore the cave</button><button class="btn ghost" id="caveNo">Not today</button></div><button class="cv-gearlink" id="caveGearO">Cave gear</button>`}</div>`;
   }
   // the very first cave: a short scene where Gus and Dottie own up to it, and Gus hands over the whole cave kit
   const CAVE_FIRST = [
@@ -25294,7 +25298,8 @@ details.act > .limits { margin: 0 0 8px; }
   }
   function caveWire(card) {
     { const cg = $('cityGo'); if (cg) cg.addEventListener('click', () => { sfx.click(); openShore('mars'); }); }
-    if (caveFirstPending() && $('caveGo')) setTimeout(caveFirstScene, 700);
+    if (mission && mission.def && mission.def.world === 'europa') { if (!store.get('ds-ecaveIntro', '') && $('caveGo')) setTimeout(caveEurFirst, 700); }
+    else if (caveFirstPending() && $('caveGo')) setTimeout(caveFirstScene, 700);
     const go = $('caveGo'), no = $('caveNo');
     if (go) go.addEventListener('click', () => { sfx.click(); caveUse(mission.def.id); caveStart(mission.def.world); });
     card.querySelectorAll('[data-rope]').forEach(b => b.addEventListener('click', () => { sfx.click(); caveUse(mission.def.id); caveStart(mission.def.world, +b.dataset.rope); }));
@@ -25311,7 +25316,7 @@ details.act > .limits { margin: 0 0 8px; }
   const caveSizeFor = (floor, W) => floor >= W.floors && W.boss ? [26, 16] : floor >= 15 ? [32, 20] : floor >= 10 ? [28, 16] : floor >= 5 ? [22, 14] : [16, 10];
   function caveGen(floor) {
     const W = cave.W;
-    if (floor >= W.floors && W.boss) return caveGenBoss(floor);
+    if (floor >= W.floors && W.boss) return (W.genBoss || caveGenBoss)(floor);
     const g = Array.from({ length: CH }, () => Array(CW).fill('#')), area = CW * CH, a = area / 160;
     let x = 2 + Math.floor(Math.random() * (CW - 4)), y = 2 + Math.floor(Math.random() * (CH - 4));
     const sx = x, sy = y; let carved = 0, guard = 0;
@@ -25329,14 +25334,15 @@ details.act > .limits { margin: 0 0 8px; }
     let lad = [sx, sy], far = 0;
     for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) if (dist[j][i] > far) { far = dist[j][i]; lad = [i, j]; }
     // lava pools from floor 10: never on the way to the ladder, never cutting the floor in half
-    if (W.lavaFrom && floor >= W.lavaFrom) {
-      const pools = 2 + Math.floor((floor - W.lavaFrom) / 3) + (a > 3 ? 1 : 0);
+    const poolCh = W.waterFrom ? 'w' : '~';
+    if ((W.lavaFrom && floor >= W.lavaFrom) || (W.waterFrom && floor >= W.waterFrom)) {
+      const pools = 2 + Math.floor((floor - (W.lavaFrom || W.waterFrom)) / 3) + (a > 3 ? 1 : 0);
       for (let k = 0; k < pools; k++) {
         const cand = []; for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) if (g[j][i] === '.' && dist[j][i] > 3 && Math.abs(i - lad[0]) + Math.abs(j - lad[1]) > 2) cand.push([i, j]);
         if (!cand.length) break;
         const [ci, cj] = cand[Math.floor(Math.random() * cand.length)], put = [[ci, cj]], size = 3 + Math.floor(Math.random() * 4);
         while (put.length < size) { const [pi, pj] = put[Math.floor(Math.random() * put.length)], d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)], ni = pi + d[0], nj = pj + d[1]; if (g[nj] && g[nj][ni] === '.' && !(ni === lad[0] && nj === lad[1]) && !(ni === sx && nj === sy) && !put.some(p => p[0] === ni && p[1] === nj)) put.push([ni, nj]); else if (Math.random() < 0.2) break; }
-        put.forEach(([i, j]) => g[j][i] = '~');
+        put.forEach(([i, j]) => g[j][i] = poolCh);
         const [d2, r2] = bfs();
         if (d2[lad[1]][lad[0]] < 0 || r2 < reach - put.length - 2) put.forEach(([i, j]) => g[j][i] = '.'); else { dist = d2; reach = r2; }
       }
@@ -25346,8 +25352,8 @@ details.act > .limits { margin: 0 0 8px; }
     const items = [];
     const take = (minD) => { const opts = free.filter(([i, j, dd]) => dd >= minD && !(i === lad[0] && j === lad[1]) && !items.some(o => o.tx === i && o.ty === j)); if (!opts.length) return null; return opts[Math.floor(Math.random() * opts.length)]; };
     const nOre = Math.min(30, Math.round((3 + floor * 0.22) * a) + (big ? 2 : 0) + (cave.hint === 'iron' ? 2 : 0) + (cave.tut ? -1 : 0));
-    for (let k = 0; k < nOre; k++) { const p = take(2); if (!p) break; const type = caveWeighted(W.ore(floor).filter(e => e[1] > 0).map(([k, w]) => [k, k === 'amethyst' && cave.hint === 'amethyst' ? w * 2.5 : w])); items.push({ k: 'ore', type, tx: p[0], ty: p[1], hp: CAVE_ORE_HP[type] || 2, solid: true }); }
-    for (let k = 0; k < Math.round((2 + Math.random() * 2) * Math.min(a, 2.5)); k++) { const p = take(1); if (!p) break; items.push({ k: 'mush', tx: p[0], ty: p[1] }); }
+    for (let k = 0; k < nOre; k++) { const p = take(2); if (!p) break; const type = caveWeighted(W.ore(floor).filter(e => e[1] > 0).map(([k, w]) => [k, k === cave.hint && (k === 'amethyst' || k === 'frost') ? w * 2.5 : w])); items.push({ k: 'ore', type, tx: p[0], ty: p[1], hp: CAVE_ORE_HP[type] || 2, solid: true }); }
+    if (!W.noMush) for (let k = 0; k < Math.round((2 + Math.random() * 2) * Math.min(a, 2.5)); k++) { const p = take(1); if (!p) break; items.push({ k: 'mush', tx: p[0], ty: p[1] }); }
     for (let k = 0; k < Math.round((1 + Math.random()) * Math.min(a, 2.5)); k++) { const p = take(2); if (!p) break; items.push({ k: 'crate', tx: p[0], ty: p[1], hp: 1, solid: true }); }
     for (let k = 0; k < Math.round(2 * Math.min(a, 2)); k++) { const p = take(1); if (!p) break; items.push({ k: 'bones', tx: p[0], ty: p[1] }); }
     if (W.glowFrom && floor >= W.glowFrom) for (let k = 0; k < Math.round(1 + a * 0.5); k++) { const p = take(2); if (!p) break; items.push({ k: 'glow', tx: p[0], ty: p[1] }); }
@@ -25362,7 +25368,9 @@ details.act > .limits { margin: 0 0 8px; }
       foes.push({ kind, x: p[0] * CT + 8, y: p[1] * CT + 10, hp, max: hp, dir: Math.random() * 6.28, t: Math.random() * 2, state: 'wander', cd: 1, hit: 0, wind: 0 });
     }
     if (W.mimicFrom && floor >= W.mimicFrom) for (let k = 0; k < Math.min(4, 1 + Math.floor((floor - W.mimicFrom) / 4)); k++) { const p = take(3); if (!p) break; const hp = CAVE_HP.mimic(floor); items.push({ k: 'mimicspot', tx: p[0], ty: p[1] }); foes.push({ kind: 'mimic', x: p[0] * CT + 8, y: p[1] * CT + 14, hp, max: hp, dir: 0, t: 0, state: 'sleep', cd: 0, hit: 0, wind: 0 }); }
-    return { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad, big, cracks };
+    const out = { g, items, foes, spawn: [sx * CT + 8, sy * CT + 10], lad, big, cracks };
+    if (W.post) W.post(out, floor);
+    return out;
   }
   // the bottom of the Mars cave: a big round chamber, an Apex drill rig, and the Matriarch
   function caveGenBoss(floor) {
@@ -25417,7 +25425,7 @@ details.act > .limits { margin: 0 0 8px; }
     const L = cave.W.lines || {};
     cave.surprise = null; cave.rockT = 3; cave.rocks = []; cave.nestT = 4;
     if (cave.map.boss) { cave.surprise = null; caveBossBar(); }
-    else if (n > 1 && cave.hint === 'nest' && !cave.nestDone) { caveSurprise(n, 'nest'); cave.nestDone = true; }
+    else if (n > 1 && cave.hint === 'nest' && !cave.nestDone && !cave.W.noNest) { caveSurprise(n, 'nest'); cave.nestDone = true; }
     else if (n > 1 && Math.random() < 0.35) caveSurprise(n);
     if (cave.tut && n === 1) caveTutSetup();
     if (cave.world === 'mars' && n > 1 && caveCrumb(n)) { /* a story find */ }
@@ -25429,8 +25437,8 @@ details.act > .limits { margin: 0 0 8px; }
   function caveStart(world, startFloor = 1, opts = {}) {
     const W = CAVE_WORLDS[world], up = caveUps(), o2 = 180 + 30 * up.air, hpMax = 5 + up.plate;
     caveRivetCheck();
-    cave = { world, W, floor: startFloor, deepest: startFloor, start: startFloor, o2, o2Max: o2, hp: hpMax, hpMax, loot: { mush: 0, iron: 0, amethyst: 0, cell: 0, cr: 0, badge: 0, shell: 0, copper: 0, opal: 0, glow: 0, meat: 0, tag: 0 }, kills: 0,
-      tut: !!opts.tut, hint: opts.tut ? null : (mission && mission.def ? caveHint(mission.def.id) : null), gun: store.get('ds-rivet', '') === 'own', ammo: store.get('ds-rivet', '') === 'own' ? 10 + (up.pouch ? 6 : 0) : 0, lampMul: up.lamp ? 1.3 : 1, speedMul: up.boots ? 1.15 : 1, shots: [], rocks: [], prevDeep: +store.get('ds-caveDeep', '0'),
+    cave = { world, W, floor: startFloor, deepest: startFloor, start: startFloor, o2, o2Max: o2, hp: hpMax, hpMax, loot: { mush: 0, iron: 0, amethyst: 0, cell: 0, cr: 0, badge: 0, shell: 0, copper: 0, opal: 0, glow: 0, meat: 0, tag: 0, frost: 0, iceplate: 0, teeth: 0, gel: 0, gheart: 0, song: 0 }, kills: 0,
+      tut: !!opts.tut, hint: opts.tut ? null : (mission && mission.def ? caveHint(mission.def.id) : null), gun: store.get('ds-rivet', '') === 'own', ammo: store.get('ds-rivet', '') === 'own' ? 10 + (up.pouch ? 6 : 0) : 0, lampMul: (up.lamp ? 1.3 : 1) * (up.hlamp2 ? 1.3 : 1), gear: up, trail: [], rings: [], speedMul: up.boots ? 1.15 : 1, shots: [], rocks: [], prevDeep: +store.get(caveDeepKey(world), '0'),
       me: { x: 0, y: 0, dir: 0, aim: 0, frame: 0, moving: false, swingT: 0, swingCd: 0, inv: 0, kx: 0, ky: 0 }, keys: {}, stick: null, mouse: null, pops: [], parts: [], shake: 0, t0: performance.now(), last: performance.now(), raf: 0, ended: false, touch: matchMedia('(pointer: coarse)').matches };
     const el = document.createElement('div'); el.id = 'caveRun'; el.className = 'cv-run'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', `${W.title} on ${W.where}`);
     el.innerHTML = `<div class="cv-play"><div class="cv-stage" id="cvStage"><canvas class="cv" id="cvCv" width="170" height="106"></canvas><canvas class="cvfx" id="cvFx" aria-hidden="true"></canvas>
@@ -25450,7 +25458,7 @@ details.act > .limits { margin: 0 0 8px; }
     { const r0 = $('cvCv').getBoundingClientRect(); cave.portrait = r0.height > r0.width * 1.15; }
     caveFit(); caveFloor(startFloor); caveWireInput(el);
     if (cave.tut) caveTutUi();
-    caveSay(startFloor > 1 ? ['G', `Rope’s tied off. Floor ${startFloor}, straight down. Mind the crabs at the bottom.`] : opts.tut ? ['G', 'Flashlight on? Great. Purple rock is money: whack it with the wrench. Red crabs are trouble: whack those too. Gently. It’s my good wrench.'] : (W.lines && W.lines.start));
+    caveSay(startFloor > 1 ? (W.lines && W.lines.rope ? W.lines.rope(startFloor) : ['G', `Rope’s tied off. Floor ${startFloor}, straight down. Mind the crabs at the bottom.`]) : opts.tut ? ['G', 'Flashlight on? Great. Purple rock is money: whack it with the wrench. Red crabs are trouble: whack those too. Gently. It’s my good wrench.'] : (W.lines && W.lines.start));
     if (!cave.tut) setTimeout(() => { const k = $('cvKeys'), m = $('cvMouse'); if (k) k.classList.add('fade'); if (m) m.classList.add('fade'); }, 6000);
     cave.raf = requestAnimationFrame(caveLoop);
   }
@@ -25482,7 +25490,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (ot) ot.textContent = `O2 ${Math.floor(Math.max(0, cave.o2) / 60)}:${String(Math.floor(Math.max(0, cave.o2) % 60)).padStart(2, '0')}`;
     const h = $('cvHp'); if (h) h.innerHTML = Array.from({ length: cave.hpMax }, (_, k) => `<i${k < cave.hp ? '' : ' class="off"'}></i>`).join('');
     const L = cave.loot, l = $('cvLoot');
-    if (l) l.innerHTML = [...(cave.gun && !cave.touch ? [['rivet', cave.ammo || '0']] : []), ['mush', L.mush], ['iron', L.iron], ['amethyst', L.amethyst], ['cell', L.cell], ['cr', L.cr], ['shell', L.shell], ['copper', L.copper], ['opal', L.opal], ['glow', L.glow], ['meat', L.meat], ['tag', L.tag], ['badge', L.badge]].filter(x => x[1]).map(([i, n]) => `<span>${caveIco(i)}${n}</span>`).join('');
+    if (l) l.innerHTML = [...(cave.gun && !cave.touch ? [['rivet', cave.ammo || '0']] : []), ['mush', L.mush], ['iron', L.iron], ['amethyst', L.amethyst], ['cell', L.cell], ['cr', L.cr], ['shell', L.shell], ['copper', L.copper], ['opal', L.opal], ['glow', L.glow], ['meat', L.meat], ['tag', L.tag], ['frost', L.frost], ['iceplate', L.iceplate], ['teeth', L.teeth], ['gel', L.gel], ['gheart', L.gheart], ['song', L.song], ['badge', L.badge]].filter(x => x[1]).map(([i, n]) => `<span>${caveIco(i)}${n}</span>`).join('');
   }
   // loot pops out of what you broke, then flies to you
   const DROP_COL = { iron: '#c8ccd8', amethyst: '#d8c8ff', cell: '#9fe0b8', cr: '#ffd23a', mush: '#ff9a8a', shell: '#9ab0d8', copper: '#5ad08a', opal: '#ffb060', meat: '#ff9a6a', tag: '#e8ebf2' };
@@ -25495,7 +25503,7 @@ details.act > .limits { margin: 0 0 8px; }
   function caveCollectAll() { const c = cave; if (!c || !c.drops) return; c.drops.forEach(caveCollect); c.drops = []; }
   const caveIcoImg = {};
   function caveImg(k) { if (!caveIcoImg[k]) { caveIco(k); const im = new Image(); im.src = CV_ICO[k]; caveIcoImg[k] = im; } return caveIcoImg[k]; }
-  function cavePop(x, y, text, col) { const near = cave.pops.filter(p => p.t < 0.45 && Math.abs(p.x - x) < 18 && Math.abs(p.y - y) < 14).length; cave.pops.push({ x, y: y - near * 9, text, col, t: 0, big: /^\+?(FIRE OPAL|\?\?\?|SURVEY TAG|NEST|STUNNED)|^\+SURVEY/.test(text) }); }
+  function cavePop(x, y, text, col) { const near = cave.pops.filter(p => p.t < 0.45 && Math.abs(p.x - x) < 18 && Math.abs(p.y - y) < 14).length; cave.pops.push({ x, y: y - near * 9, text, col, t: 0, big: /^\+?(FIRE OPAL|\?\?\?|SURVEY TAG|NEST|STUNNED)|^\+SURVEY|^\+(SONG SHELL|GLASS HEART)|^THE WURM|^♪/.test(text) }); }
   function caveBurst(x, y, col, n = 8) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 40; cave.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, t: 0, life: 0.4 + Math.random() * 0.3, col }); } }
   // ---- input: WASD and the mouse on a computer; a thumb stick and a button on a phone ----
   function caveWireInput(el) {
@@ -25539,6 +25547,8 @@ details.act > .limits { margin: 0 0 8px; }
   function caveKill(f) {
     const c = cave, m = c.me;
     f.dead = true; c.kills++; c.freeze = 0.09; const KC = CAVE_FOE_COL[f.kind] || CAVE_FOE_COL.crab; c.corpses.push({ x: f.x, y: f.y, t: 0, col: KC[0], hi: KC[1], dk: KC[2] }); caveBurst(f.x, f.y - 4, KC[0], 16); cavePop(f.x, f.y - 20, f.kind === 'mimic' ? 'CRUNCH!' : 'CRACK!', '#ff9a7a');
+    if (f.kind === 'wurm') { c.W.bossDown(f); return; }
+    if (CAVE_KILLDROP[f.kind]) { CAVE_KILLDROP[f.kind](f); if (c.kills === 1 && c.W.lines && c.W.lines.firstKill) caveSay(c.W.lines.firstKill); return; }
     if ((f.kind === 'crab' || f.kind === 'plated') && Math.random() < 0.34) caveDrop('meat', 1, f.x - 4, f.y - 4);
     if (f.kind === 'matriarch') { caveBossDown(f); return; }
     if (f.kind === 'mimic') caveDrop('iron', 3, f.x, f.y - 4, '+3 IRON'); else if (f.kind === 'plated') { caveDrop('iron', 1, f.x, f.y - 4); if (caveNeedsShell() && !c.loot.shell && !c.drops.some(d => d.kind === 'shell') && Math.random() < (c.W.shellDrop || 0.35)) { caveDrop('shell', 1, f.x + 4, f.y - 4, '+PLATED SHELL'); caveSay(['G', 'That shell! Bring it home. With some iron and amethyst I can build you a rivet gun.']); } } else if (Math.random() < 0.3) caveDrop('iron', 1, f.x, f.y - 4); if (c.kills === 1) caveSay(['C', 'You got it! It’s just a big angry crab. Was. Was a big angry crab.', 'Got it! Big angry crab. Was a big angry crab. Ha!']);
@@ -25548,7 +25558,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (c.mouse && !autoAim) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
     if (autoAim) { // on a phone, swing at whatever's closest in reach
       let best = null, bd = 30;
-      c.map.foes.forEach(f => { const d = Math.hypot(f.x - m.x, f.y - m.y); if (f.state === 'sleep' ? d < 26 : true) if (d < bd) { bd = d; best = [f.x, f.y - 4]; } });
+      c.map.foes.forEach(f => { if (f.hidden) return; const d = Math.hypot(f.x - m.x, f.y - m.y); if (f.state === 'sleep' ? d < 26 : true) if (d < bd) { bd = d; best = [f.x, f.y - 4]; } });
       if (!best) c.map.items.forEach(o => { if (!o.solid) return; const ox = o.tx * CT + 8, oy = o.ty * CT + 10, d = Math.hypot(ox - m.x, oy - m.y); if (d < 26 && d < bd) { bd = d; best = [ox, oy - 4]; } });
       if (best) m.aim = Math.atan2(best[1] - (m.y - 8), best[0] - m.x);
     }
@@ -25556,12 +25566,15 @@ details.act > .limits { margin: 0 0 8px; }
     const hx = m.x, hy = m.y - 8, inArc = (x, y, r) => { const d = Math.hypot(x - hx, y - hy); if (d > r) return false; if (d > 10 && !caveLOS(hx, hy, x, y) && !caveLOS(hx, hy + 6, x, y + 4)) return false; let a = Math.atan2(y - hy, x - hx) - m.aim; while (a > Math.PI) a -= 6.283; while (a < -Math.PI) a += 6.283; return Math.abs(a) < 1.15 || d < 7; };
     let hit = false;
     c.map.foes.forEach(f => {
-      if (!inArc(f.x, f.y - (f.kind === 'matriarch' ? 10 : 4), f.kind === 'matriarch' ? 34 : 22)) return;
+      const big = CAVE_BIG[f.kind], fy0 = f.kind === 'wurm' ? 30 : big ? 10 : f.kind === 'lamprey' ? 12 : 4;
+      if (!inArc(f.x, f.y - fy0, big ? 34 : 22)) return;
       if (f.kind === 'matriarch' && f.state === 'sleep') caveBossWake(f);
-      const dmg = (f.kind === 'plated' && f.state === 'dazed') || (f.kind === 'matriarch' && f.state === 'stunned') ? 4 : 2;
+      if (caveHitRule(f)) return;
+      const dmg = (f.kind === 'plated' && f.state === 'dazed') || (f.kind === 'matriarch' && f.state === 'stunned') || (f.kind === 'wurm' && (f.state === 'stunned' || f.state === 'tired')) || (f.kind === 'rollshell' && f.state === 'dizzy') ? 4 : 2;
       f.hp -= dmg; f.hit = 0.15; hit = true; const a = Math.atan2(f.y - hy, f.x - hx);
       if (f.kind === 'mimic') { if (f.state === 'sleep') caveWake(f); }
-      else if (f.kind === 'matriarch') { caveBossHud(); }
+      else if (f.kind === 'matriarch' || f.kind === 'wurm') { caveBossHud(); }
+      else if (f.anchored || f.kind === 'jelly') { caveEHit(f); }
       else if (f.kind === 'plated') { if (f.state !== 'charge') caveMove(f, Math.cos(a) * 3, Math.sin(a) * 3); }
       else { caveMove(f, Math.cos(a) * 9, Math.sin(a) * 9); if (f.kind === 'crab') { f.state = 'chase'; f.wind = 0; } }
       cavePop(f.x, f.y - 14, dmg > 2 ? '-4!' : '-2', dmg > 2 ? '#ff9a3a' : '#ffe58a'); caveBurst(f.x, f.y - 4, '#e8703a', 5);
@@ -25571,15 +25584,17 @@ details.act > .limits { margin: 0 0 8px; }
     c.map.items.forEach(o => {
       if (!o.solid || o.gone) return; const ox = o.tx * CT + 8, oy = o.ty * CT + 8;
       if (!inArc(ox, oy, 24)) return;
+      { const er = caveEuropaSwingItem(o, c, ox, oy); if (er === 'skip') { hit = true; return; } }
       o.hp--; hit = true; caveBurst(ox, oy, o.k === 'crate' ? '#a0703a' : o.type === 'amethyst' ? '#c8a2ff' : '#9a8a7a', 6);
       if (o.hp > 0) { cavePop(ox, oy - 8, 'CHIP', '#c8ccd8'); return; }
       o.gone = true; o.solid = false;
-      if (o.k === 'nest') { const cr = 20 + Math.floor(Math.random() * 20); caveDrop('cr', cr, ox, oy, 'NEST SMASHED'); caveBurst(ox, oy, '#e8e0c8', 18); c.freeze = 0.09; caveSay(['G', 'Nest’s gone! No more surprise crabs. Well. Fewer.']); }
+      if (o.k === 'icecache') caveEuropaCacheBreak(o, c, ox, oy);
+      else if (o.k === 'nest') { const cr = 20 + Math.floor(Math.random() * 20); caveDrop('cr', cr, ox, oy, 'NEST SMASHED'); caveBurst(ox, oy, '#e8e0c8', 18); c.freeze = 0.09; caveSay(['G', 'Nest’s gone! No more surprise crabs. Well. Fewer.']); }
       else if (o.k === 'apexcrate') { if (!c.tagFound) { c.tagFound = true; caveDrop('tag', 1, ox, oy, '+SURVEY TAG'); caveSay(['G', 'An Apex survey tag! “DEPTH SURVEY.” Why is Apex mapping caves? Bring it to Dottie.']); } else caveDrop('iron', 2, ox, oy, '+2 IRON'); }
       else if (o.k === 'ore' && (o.type === 'copper' || o.type === 'opal')) { caveDrop(o.type, 1, ox, oy, o.type === 'opal' ? '+FIRE OPAL' : '+COPPER'); if (o.type === 'opal' && !c.saidOpal) { c.saidOpal = true; caveSay(['G', 'A FIRE OPAL. Pilot. Everyone on the ship would cry if you gave them that. Happy crying.']); } if (o.type === 'copper' && !c.saidCopper && !(caveInv.copper > 0)) { c.saidCopper = true; caveSay(['G', 'Copper! Finally. You have no idea how long I’ve been wiring things with paperclips.']); } }
-      else if (o.k === 'ore') { const firstAm = o.type === 'amethyst' && !c.loot.amethyst && !c.drops.some(d => d.kind === 'amethyst'); caveDrop(o.type, 1, ox, oy, o.type === 'amethyst' ? '+AMETHYST' : '+IRON'); if (firstAm) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays good money for those.']); }
+      else if (o.k === 'ore') { const firstAm = o.type === 'amethyst' && !c.loot.amethyst && !c.drops.some(d => d.kind === 'amethyst'); caveDrop(o.type, 1, ox, oy, o.type === 'amethyst' ? '+AMETHYST' : o.type === 'frost' ? '+FROST CRYSTAL' : '+IRON'); if (firstAm) caveSay(['G', 'PURPLE! That’s the good stuff. Bev pays good money for those.']); }
       else {
-        const r = Math.random(), artifact = c.floor >= 5 && !c.loot.badge && !caveArtifacts().includes('apexbadge') && Math.random() < 0.5;
+        const r = Math.random(), artifact = c.world === 'mars' && c.floor >= 5 && !c.loot.badge && !caveArtifacts().includes('apexbadge') && Math.random() < 0.5;
         if (artifact) { c.loot.badge = 1; cavePop(ox, oy - 10, '+???', '#c8a2ff'); caveSay(['G', 'Is that… an Apex badge? Down HERE? Bring that home. Dottie will want it for her board.']); }
         else if (r < 0.3) caveDrop('cell', 1, ox, oy, '+FUEL CELL');
         else if (r < 0.65) caveDrop('iron', 2, ox, oy, '+2 IRON');
@@ -25656,7 +25671,7 @@ details.act > .limits { margin: 0 0 8px; }
   };
   function caveDescend() {
     if (!cave || !cave.onLadder) return;
-    if (cave.map.boss) { if (cave.bossDown) caveReveal(); return; }
+    if (cave.map.boss) { if (cave.bossDown) (cave.W.reveal || caveReveal)(); return; }
     if (cave.floor >= cave.W.floors) { caveEnd(false); return; }
     sfx.click(); caveFloor(cave.floor + 1);
   }
@@ -25671,11 +25686,14 @@ details.act > .limits { margin: 0 0 8px; }
     let ix = (c.keys.r ? 1 : 0) - (c.keys.l ? 1 : 0), iy = (c.keys.d ? 1 : 0) - (c.keys.u ? 1 : 0);
     if (c.stick) { ix = c.stick[0]; iy = c.stick[1]; }
     const mag = Math.hypot(ix, iy); m.moving = mag > 0.1;
-    if (m.moving) {
-      const sp = 52 * (c.speedMul || 1) * Math.min(1, mag) * (mag > 1 ? 1 / mag : 1);
-      caveMove(m, ix * sp * dt, iy * sp * dt);
-      m.dir = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 1 : 2) : (iy < 0 ? 3 : 0);
-      if (!c.mouse) m.aim = Math.atan2(iy, ix);
+    {
+      const sp = 52 * (c.speedMul || 1) * caveSpeedMod() * Math.min(1, mag) * (mag > 1 ? 1 / mag : 1), tx = m.moving ? ix * sp : 0, ty = m.moving ? iy * sp : 0;
+      if (caveOnSlick(m)) {   // slick ice: you keep sliding, and turning takes a moment
+        m.vx = (m.vx || 0) + (tx - (m.vx || 0)) * Math.min(1, dt * 1.5); m.vy = (m.vy || 0) + (ty - (m.vy || 0)) * Math.min(1, dt * 1.5);
+        const ox = m.x, oy = m.y; caveMove(m, m.vx * dt, m.vy * dt); if (m.x === ox) m.vx = 0; if (m.y === oy) m.vy = 0;
+        if (Math.hypot(m.vx, m.vy) > 12) m.moving = true;
+      } else { m.vx = tx; m.vy = ty; if (m.moving) caveMove(m, tx * dt, ty * dt); }
+      if (m.moving && mag > 0.1) { m.dir = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 1 : 2) : (iy < 0 ? 3 : 0); if (!c.mouse) m.aim = Math.atan2(iy, ix); }
     }
     if (c.mouse) m.aim = Math.atan2(c.mouse[1] - (m.y - 8), c.mouse[0] - m.x);
     if (m.kx || m.ky) { caveMove(m, m.kx * dt, m.ky * dt); m.kx *= 0.82; m.ky *= 0.82; if (Math.abs(m.kx) + Math.abs(m.ky) < 2) m.kx = m.ky = 0; }
@@ -25685,10 +25703,10 @@ details.act > .limits { margin: 0 0 8px; }
     c.map.items.forEach(o => { if (o.k !== 'mush' || o.gone) return; if (Math.hypot(o.tx * CT + 8 - m.x, o.ty * CT + 10 - m.y) < 9) { o.gone = true; c.loot.mush++; sfx.coin(); cavePop(m.x, m.y - 26, '+MUSHROOM', '#ff9a8a'); caveHud(); } });
     // the ladder
     const onL = Math.floor(m.x / CT) === c.map.lad[0] && Math.floor((m.y - 2) / CT) === c.map.lad[1];
-    if (onL !== c.onLadder || (c.map.boss && onL && c.bossDown && !c.hatchShown)) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { const show = onL && (!c.map.boss || c.bossDown); if (show && c.map.boss) c.hatchShown = true; lb.hidden = !show; $('cvDown').textContent = c.map.boss ? 'Open the drill site' : c.floor >= c.W.floors ? 'Deepest floor · go up ↑' : `Down to floor ${c.floor + 1} ↓`; } }
+    if (onL !== c.onLadder || (c.map.boss && onL && c.bossDown && !c.hatchShown)) { c.onLadder = onL; const lb = $('cvLadder'); if (lb) { const show = onL && (!c.map.boss || c.bossDown); if (show && c.map.boss) c.hatchShown = true; lb.hidden = !show; $('cvDown').textContent = c.map.boss ? (c.world === 'europa' ? 'Climb into the crack' : 'Open the drill site') : c.floor >= c.W.floors ? 'Deepest floor · go up ↑' : `Down to floor ${c.floor + 1} ↓`; } }
     // creatures
     c.map.foes.forEach(f => { f.hit = Math.max(0, f.hit - dt); f.cd = Math.max(0, f.cd - dt); f.t += dt; (CAVE_AI[f.kind] || CAVE_AI.crab)(f, dt, c, m, Math.hypot(m.x - f.x, m.y - f.y)); });
-    caveShotsStep(dt); caveSurpriseStep(dt); if (c.tut) caveTutStep(dt);
+    caveShotsStep(dt); caveSurpriseStep(dt); if (c.tut) caveTutStep(dt); if (c.world === 'europa') caveEuropaStep(dt);
     c.globs.forEach(gb => { gb.t += dt; if (gb.t >= gb.dur && !gb.done) { gb.done = true; caveBurst(gb.tx, gb.ty - 2, '#ff8a3a', 10); sfx.thud(); if (Math.hypot(m.x - gb.tx, m.y - gb.ty) < 10) caveHurt(gb.tx, gb.ty, 'SPLAT!'); c.splats.push({ x: gb.tx, y: gb.ty, t: 0 }); } });
     c.globs = c.globs.filter(gb => !gb.done); c.splats.forEach(sp => sp.t += dt); c.splats = c.splats.filter(sp => sp.t < 1.2);
     // air and suit
@@ -25724,11 +25742,13 @@ details.act > .limits { margin: 0 0 8px; }
     x.clearRect(0, 0, W, H);
     for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
       if (at(i, j) === '#') continue; const X = i * CT, Y = j * CT;
+      if (at(i, j) === 'w') { P(X, Y, CT, CT, '#061424'); if (j > 0 && at(i, j - 1) !== 'w') { P(X, Y, CT, 2, '#3a7aa8'); P(X, Y + 2, CT, 1, '#1a4a70'); } for (let k = 0; k < 2; k++) P(X + 2 + Math.floor(hash(i * 5 + k, j * 3) * 10), Y + 4 + ((Math.floor(t / 300) + k * 6 + i * 3) % 10), 3, 1, '#0e2a44'); lights.push([X + 8, Y + 8, 9, [60, 140, 220]]); continue; }
       if (at(i, j) === '~') { const fl = 0.8 + 0.2 * Math.sin(t / 400 + i * 1.7 + j); P(X, Y, CT, CT, '#8a2a0a'); P(X + 1, Y + 1, CT - 2, CT - 2, `rgb(${Math.round(230 * fl)},${Math.round(90 * fl)},20)`); for (let k = 0; k < 3; k++) { const bx = X + 2 + Math.floor(hash(i * 7 + k, j * 3) * 11), by = Y + 2 + ((Math.floor(t / 250) + k * 5 + i) % 12); P(bx, by, 2, 1, '#ffd27a'); } P(X + 3, Y + 4, 4, 1, '#5a1a08'); P(X + 9, Y + 10, 5, 1, '#5a1a08'); lights.push([X + 8, Y + 8, 22, [255, 110, 30]]); continue; }
       P(X, Y, CT, CT, (i * 3 + j) % 5 ? pal.f1 : pal.f2);
       for (let k = 0; k < 5; k++) P(X + Math.floor(hash(i * 5 + k, j * 11 + c.floor) * 15), Y + Math.floor(hash(i * 3 + c.floor, j + k * 7) * 15), 1 + (k % 2), 1, k % 2 ? pal.fd : pal.fs);
       if (hash(i + c.floor, j * 3) < 0.18) { P(X + 3, Y + 9, 6, 1, pal.fs); P(X + 8, Y + 10, 4, 1, pal.fs); }
     }
+    if (c.map.slick) c.map.slick.forEach(([i, j]) => { const X = i * CT, Y = j * CT; P(X, Y, CT, CT, 'rgba(200,240,255,.14)'); P(X + 2, Y + 3, 6, 1, 'rgba(255,255,255,.35)'); P(X + 9, Y + 10, 4, 1, 'rgba(255,255,255,.25)'); });
     // lava cracks
     (c.map.cracks || []).forEach(([i, j, v]) => {
       const X = i * CT, Y = j * CT, fl = 0.75 + 0.25 * Math.sin(t / 300 + i * 2 + j), hot = `rgba(255,${Math.round(120 + 60 * fl)},60,1)`;
@@ -25742,10 +25762,11 @@ details.act > .limits { margin: 0 0 8px; }
     c.map.items.forEach(o => {
       if (o.gone) return; const X = o.tx * CT, Y = o.ty * CT;
       if (o.k === 'ore') {
-        const a = o.type === 'amethyst' ? ['#5a3a8a', '#9a7aff', '#d8c8ff'] : o.type === 'opal' ? ['#a03a1a', '#ff8a3a', '#ffe8a0'] : ['#4a4038', '#8a7a6a', '#c8b8a0'];
+        const a = o.type === 'amethyst' ? ['#5a3a8a', '#9a7aff', '#d8c8ff'] : o.type === 'frost' ? ['#2a6a8a', '#7ff0ff', '#e8fbff'] : o.type === 'opal' ? ['#a03a1a', '#ff8a3a', '#ffe8a0'] : ['#4a4038', '#8a7a6a', '#c8b8a0'];
         P(X + 2, Y + 8, 12, 6, '#3a2a22'); P(X + 3, Y + 7, 3, 7, a[0]); P(X + 4, Y + 3, 3, 11, a[1]); P(X + 5, Y + 2, 1, 4, a[2]); P(X + 8, Y + 6, 3, 8, a[1]); P(X + 9, Y + 5, 1, 3, a[2]); P(X + 11, Y + 9, 2, 5, a[0]);
         if (Math.floor(t / 260 + X) % 5 === 0) P(X + 5, Y + 3, 1, 1, '#fff');
         if (o.type === 'amethyst') lights.push([X + 8, Y + 8, 30, [180, 120, 255]]);
+        if (o.type === 'frost') lights.push([X + 8, Y + 8, 26, [120, 230, 255]]);
         if (o.type === 'copper') { P(X + 4, Y + 6, 3, 1, '#5ad08a'); P(X + 8, Y + 9, 3, 1, '#3aa86a'); P(X + 5, Y + 11, 2, 1, '#c8784a'); P(X + 9, Y + 6, 2, 1, '#e8a060'); }
         if (o.type === 'opal') { const fl = 0.7 + 0.3 * Math.sin(t / 300 + X); P(X + 5, Y + 5, 2, 3, `rgba(255,${Math.round(200 * fl)},120,1)`); lights.push([X + 8, Y + 8, 26, [255, 140, 50]]); }
       } else if (o.k === 'mush') { P(X + 6, Y + 9, 2, 5, '#e8e0c8'); P(X + 3, Y + 6, 8, 4, '#ff6a5a'); P(X + 4, Y + 6, 6, 1, '#ff9a8a'); P(X + 5, Y + 7, 1, 1, '#fff'); P(X + 8, Y + 8, 1, 1, '#fff'); P(X + 10, Y + 10, 1, 4, '#e8e0c8'); P(X + 9, Y + 9, 3, 2, '#ff9a7a'); lights.push([X + 7, Y + 8, 12, [255, 120, 100]]); }
@@ -25756,6 +25777,7 @@ details.act > .limits { margin: 0 0 8px; }
       else if (o.k === 'o2') { const b = Math.round(Math.sin(t / 300 + X) * 1); P(X + 5, Y + 3 + b, 6, 1, '#c8ccd8'); P(X + 4, Y + 4 + b, 8, 9, '#2a6aa0'); P(X + 5, Y + 5 + b, 6, 7, '#7fd6ff'); P(X + 5, Y + 5 + b, 1, 7, '#c8f0ff'); P(X + 6, Y + 8 + b, 4, 1, '#2a6aa0'); P(X + 4, Y + 14, 8, 1, 'rgba(0,0,0,.35)'); lights.push([X + 8, Y + 8, 14, [120, 210, 255]]); }
       else if (o.k === 'apexcrate') { P(X + 2, Y + 5, 12, 9, '#c8ccd8'); P(X + 2, Y + 5, 12, 2, '#e8ebf2'); P(X + 2, Y + 13, 12, 1, '#5a6070'); P(X + 6, Y + 7, 4, 5, '#c8502a'); P(X + 7, Y + 8, 2, 1, '#e8ebf2'); P(X + 7, Y + 10, 2, 1, '#e8ebf2'); P(X + 3, Y + 9, 2, 1, '#5a6070'); }
       else if (o.k === 'drill') { P(X - 6, Y - 18, 28, 32, 'rgba(0,0,0,.25)'); P(X - 4, Y - 16, 24, 28, '#5a6070'); P(X - 4, Y - 16, 24, 3, '#8a93ab'); P(X + 2, Y - 10, 12, 10, '#2a3048'); P(X + 4, Y - 8, 8, 2, '#c8502a'); P(X + 4, Y - 5, 3, 1, '#e8ebf2'); P(X + 8, Y - 5, 4, 1, '#e8ebf2'); P(X + 6, Y + 2, 4, 12, '#8a93ab'); P(X + 7, Y + 12, 2, 4, '#c8ccd8'); for (let k = 0; k < 3; k++) P(X - 3, Y - 12 + k * 7, 3, 2, '#c8a070'); const bl = Math.floor(t / 500) % 2; P(X + 16, Y - 14, 2, 2, bl ? '#ff4a3a' : '#5a1a10'); lights.push([X + 8, Y - 4, 20, [255, 90, 70]]); }
+      else if (caveEuropaItem(P, X, Y, o, t, lights, c)) { /* Europa things */ }
       else if (o.k === 'hatch') { const open = c.bossDown; P(X + 2, Y + 3, 12, 11, '#2a3048'); P(X + 3, Y + 4, 10, 9, open ? '#05070f' : '#5a6070'); if (!open) { P(X + 3, Y + 8, 10, 1, '#c8502a'); P(X + 7, Y + 4, 2, 9, '#3a4462'); } else { P(X + 5, Y + 6, 6, 1, '#ffd27a'); lights.push([X + 8, Y + 8, 26, [255, 210, 120]]); } }
       else if (o.k === 'bones') { P(X + 3, Y + 10, 9, 2, '#d8d0b8'); P(X + 2, Y + 9, 2, 4, '#e8e0c8'); P(X + 11, Y + 9, 2, 4, '#e8e0c8'); P(X + 6, Y + 6, 4, 3, '#e8e0c8'); P(X + 7, Y + 7, 1, 1, '#000'); }
     });
@@ -25768,21 +25790,22 @@ details.act > .limits { margin: 0 0 8px; }
       if (j > 0 && at(i, j - 1) !== '#') P(X, Y, CT, 1, pal.wl);
       if (front) {
         P(X, Y + 7, CT, 9, pal.wf); for (let k = 0; k < 3; k++) P(X, Y + 9 + k * 2, CT, 1, k % 2 ? pal.ws : pal.wt); P(X, Y + CT - 1, CT, 1, pal.ws);
-        if (hash(i * 3, j + c.floor) < (c.fp ? c.fp.seam : 0.35)) { P(X + 2, Y + 11, 5, 1, '#ff8a4a'); P(X + 6, Y + 12, 4, 1, '#ff8a4a'); lights.push([X + 6, Y + 12, 12, [255, 120, 60]]); }
+        if (hash(i * 3, j + c.floor) < (c.fp ? c.fp.seam : 0.35)) { P(X + 2, Y + 11, 5, 1, pal.seam || '#ff8a4a'); P(X + 6, Y + 12, 4, 1, pal.seam || '#ff8a4a'); lights.push([X + 6, Y + 12, 12, pal.seamRGB || [255, 120, 60]]); }
       }
     }
     // spit splats and landing rings under everything
     c.splats.forEach(sp => { x.globalAlpha = 1 - sp.t / 1.2; P(sp.x - 4, sp.y - 1, 8, 3, '#c85a2a'); P(sp.x - 6, sp.y, 2, 1, '#c85a2a'); P(sp.x + 4, sp.y, 2, 1, '#c85a2a'); P(sp.x - 1, sp.y - 1, 2, 1, '#ffb060'); x.globalAlpha = 1; });
     c.globs.forEach(gb => { const k = gb.t / gb.dur; x.strokeStyle = `rgba(255,70,50,${0.5 + 0.5 * k})`; x.lineWidth = 1; x.beginPath(); x.ellipse(gb.tx, gb.ty, 10 - 4 * k, 5 - 2 * k, 0, 0, 6.283); x.stroke(); x.beginPath(); x.ellipse(gb.tx, gb.ty, 4, 2, 0, 0, 6.283); x.stroke(); lights.push([gb.tx, gb.ty, 10, [255, 60, 40]]); });
+    if (c.world === 'europa') caveEuropaFloorDraw(P, x, t, lights);
     // creatures
     c.map.foes.forEach(f => {
       const X = f.x - 8, Y = f.y - 14, hit = f.hit > 0, walk = Math.floor(t / 120 + f.x) % 2;
-      if (f.kind !== 'mimic' || f.state !== 'sleep') { x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(f.x, f.y, f.kind === 'plated' ? 7 : 6, 2, 0, 0, 6.283); x.fill(); }
-      (CAVE_DRAW[f.kind] || CAVE_DRAW.crab)(P, X, Y, f, hit, walk, t);
-      if (f.kind !== 'mimic' || f.state !== 'sleep') lights.push([f.x, f.y - 10, f.kind === 'spitter' ? 11 : 8, f.kind === 'spitter' ? [255, 90, 60] : [255, 200, 120]]);   // eyes in the dark
+      if ((f.kind !== 'mimic' || f.state !== 'sleep') && !f.hidden && !f.anchored) { x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(f.x, f.y, f.kind === 'plated' ? 7 : 6, 2, 0, 0, 6.283); x.fill(); }
+      (CAVE_DRAW[f.kind] || CAVE_DRAW.crab)(P, X, Y, f, hit, walk, t, x);
+      if ((f.kind !== 'mimic' || f.state !== 'sleep') && !f.hidden) lights.push([f.x, f.y - 10, f.kind === 'spitter' ? 11 : 8, f.kind === 'spitter' ? [255, 90, 60] : [255, 200, 120]]);   // eyes in the dark
       if (f.kind === 'spitter' && f.state === 'rear') lights.push([f.x, f.y - 6, 10, [255, 140, 60]]);
       if (f.kind === 'plated' && f.state === 'windup') lights.push([f.x, f.y - 6, 18, [255, 255, 255]]);
-      if (f.hp < f.max && f.state !== 'sleep') { P(X + 2, Y - 3, 12, 2, '#2a0e09'); P(X + 2, Y - 3, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
+      if (f.hp < f.max && f.state !== 'sleep' && !f.hidden && !CAVE_BIG[f.kind]) { P(X + 2, Y - 3, 12, 2, '#2a0e09'); P(X + 2, Y - 3, Math.round(12 * f.hp / f.max), 2, '#ff6b7a'); }
     });
     if (c.tut && c.tutRock && !c.tutRock.gone) { const X = c.tutRock.tx * CT + 8, Y = c.tutRock.ty * CT + 8, r0 = 13 + Math.sin(t / 250) * 2; x.save(); x.strokeStyle = '#c8a2ff'; x.setLineDash([3, 2]); x.lineWidth = 1; x.beginPath(); x.arc(X, Y, r0, 0, 6.283); x.stroke(); x.restore(); lights.push([X, Y, 22, [200, 160, 255]]); }
     // falling rocks: a shadow that grows, then the rock
@@ -25807,7 +25830,7 @@ details.act > .limits { margin: 0 0 8px; }
     x.save(); x.translate(m.x + Math.cos(ang) * 6, m.y - 10 + Math.sin(ang) * 4); x.rotate(ang + (sw ? -0.6 + (0.18 - m.swingT) * 8 : 0.9)); P(0, -1, 9, 2, '#d8dce8'); P(8, -2, 3, 4, '#8a93ab'); P(9, -1, 1, 2, '#2a2a36'); x.restore();
     if (sw) { x.strokeStyle = `rgba(255,240,200,${m.swingT * 5})`; x.lineWidth = 2; x.beginPath(); x.arc(m.x, m.y - 8, 15, ang - 1, ang + 1); x.stroke(); }
     // light
-    d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H); d.fillStyle = `rgba(${c.W.pal.dark.join(',')},${c.fp ? c.fp.darkA : 0.9})`; d.fillRect(0, 0, W, H);
+    d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, W, H); d.fillStyle = `rgba(${c.W.pal.dark.join(',')},${(c.fp ? c.fp.darkA : 0.9) * (1 - Math.min(1, c.flashT || 0) * 0.8)})`; d.fillRect(0, 0, W, H);
     d.globalCompositeOperation = 'destination-out';
     const cut = (px0, py0, r, a) => { const gr = d.createRadialGradient(px0, py0, 0, px0, py0, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.beginPath(); d.arc(px0, py0, r, 0, 6.283); d.fill(); };
     cut(m.x, m.y - 10, (c.fp ? c.fp.lampR : 62) * (c.lampMul || 1), 1);
@@ -25866,8 +25889,9 @@ details.act > .limits { margin: 0 0 8px; }
     for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
       if (!c.seen[j][i]) continue;
       const wall = c.map.g[j][i] === '#';
-      if (wall) { const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => c.map.g[j + dy] && c.map.g[j + dy][i + dx] === '.'); if (!edge) continue; q.fillStyle = 'rgba(160,74,48,.85)'; }
+      if (wall) { const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => c.map.g[j + dy] && c.map.g[j + dy][i + dx] === '.'); if (!edge) continue; q.fillStyle = c.world === 'europa' ? 'rgba(120,190,230,.85)' : 'rgba(160,74,48,.85)'; }
       else if (c.map.g[j][i] === '~') q.fillStyle = 'rgba(255,120,40,.85)';
+      else if (c.map.g[j][i] === 'w') q.fillStyle = 'rgba(70,150,240,.8)';
       else q.fillStyle = 'rgba(232,200,170,.28)';
       q.fillRect(i * S, j * S, S, S);
     }
@@ -25960,24 +25984,25 @@ details.act > .limits { margin: 0 0 8px; }
   function caveMouthDraw(time) {
     if (mission && mission.def && mission.def.site === 'city') { citySkyline(time); return; }
     const cm = caveMouthAt(); if (!cm) return;
+    const eu = mission.def.world === 'europa';
     const wx = cm.x, top = surfaceAt(wx), X = sx(wx), s = scale, H = 7.5 * s, Wd = 6.4 * s, Y = sy(top) + H * 0.95;
     ctx.save();
-    ctx.fillStyle = 'rgba(40,12,6,.75)'; ctx.beginPath(); ctx.moveTo(X - Wd * 0.85, Y + 0.6 * s); ctx.lineTo(X - Wd * 0.8, Y - H * 0.55); ctx.quadraticCurveTo(X, Y - H * 1.45, X + Wd * 0.8, Y - H * 0.55); ctx.lineTo(X + Wd * 0.85, Y + 0.6 * s); ctx.fill();
-    const g = ctx.createLinearGradient(0, Y - H, 0, Y); g.addColorStop(0, '#050101'); g.addColorStop(1, '#1a0603');
+    ctx.fillStyle = eu ? 'rgba(10,30,50,.75)' : 'rgba(40,12,6,.75)'; ctx.beginPath(); ctx.moveTo(X - Wd * 0.85, Y + 0.6 * s); ctx.lineTo(X - Wd * 0.8, Y - H * 0.55); ctx.quadraticCurveTo(X, Y - H * 1.45, X + Wd * 0.8, Y - H * 0.55); ctx.lineTo(X + Wd * 0.85, Y + 0.6 * s); ctx.fill();
+    const g = ctx.createLinearGradient(0, Y - H, 0, Y); g.addColorStop(0, eu ? '#01040a' : '#050101'); g.addColorStop(1, eu ? '#062038' : '#1a0603');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X - Wd * 0.6, Y); ctx.lineTo(X - Wd * 0.58, Y - H * 0.5); ctx.quadraticCurveTo(X, Y - H * 1.18, X + Wd * 0.58, Y - H * 0.5); ctx.lineTo(X + Wd * 0.6, Y); ctx.fill();
-    ctx.fillStyle = '#c8a070'; ctx.fillRect(X - Wd * 0.6, Y - H * 0.62, 0.32 * s, H * 0.62); ctx.fillRect(X + Wd * 0.6 - 0.32 * s, Y - H * 0.62, 0.32 * s, H * 0.62); ctx.fillRect(X - Wd * 0.66, Y - H * 0.66, Wd * 1.32, 0.32 * s);
+    ctx.fillStyle = eu ? '#9ad8ff' : '#c8a070'; ctx.fillRect(X - Wd * 0.6, Y - H * 0.62, 0.32 * s, H * 0.62); ctx.fillRect(X + Wd * 0.6 - 0.32 * s, Y - H * 0.62, 0.32 * s, H * 0.62); ctx.fillRect(X - Wd * 0.66, Y - H * 0.66, Wd * 1.32, 0.32 * s);
     const pulse = 0.6 + 0.25 * Math.sin(time / 500);
     ctx.globalCompositeOperation = 'lighter';
-    const gl = ctx.createRadialGradient(X, Y - 0.8 * s, 0, X, Y - 0.8 * s, 6 * s); gl.addColorStop(0, `rgba(255,138,74,${0.5 * pulse})`); gl.addColorStop(1, 'rgba(255,138,74,0)');
+    const gl = ctx.createRadialGradient(X, Y - 0.8 * s, 0, X, Y - 0.8 * s, 6 * s); gl.addColorStop(0, eu ? `rgba(120,230,255,${0.5 * pulse})` : `rgba(255,138,74,${0.5 * pulse})`); gl.addColorStop(1, eu ? 'rgba(120,230,255,0)' : 'rgba(255,138,74,0)');
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X, Y - 0.8 * s, 6 * s, 0, 6.283); ctx.fill();
-    ctx.fillStyle = `rgba(255,170,90,${0.8 * pulse})`; [[-0.9, -0.5], [0.4, -1.4], [1.1, -0.3], [-0.2, -2.2]].forEach(([a, b], k) => { const tt = (time / 900 + k * 0.3) % 1; ctx.fillRect(X + a * s, Y + (b - tt * 2.5) * s, 0.25 * s, 0.25 * s); });
+    ctx.fillStyle = eu ? `rgba(190,246,255,${0.8 * pulse})` : `rgba(255,170,90,${0.8 * pulse})`; [[-0.9, -0.5], [0.4, -1.4], [1.1, -0.3], [-0.2, -2.2]].forEach(([a, b], k) => { const tt = (time / 900 + k * 0.3) % 1; ctx.fillRect(X + a * s, Y + (b - tt * 2.5) * s, 0.25 * s, 0.25 * s); });
     ctx.globalCompositeOperation = 'source-over';
     for (let k = 0; k < 2; k++) { const ph = ((time / 1400) + k / 2) % 1; ctx.strokeStyle = `rgba(255,181,71,${0.85 * (1 - ph)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(X, Y - H * 0.5, (1.5 + ph * 7) * s, (1.2 + ph * 5) * s, 0, 0, 6.283); ctx.stroke(); }
     const fs = 11; ctx.font = `800 ${fs}px monospace`; ctx.textAlign = 'center';
-    const side = cm.x > (pads[0] ? pads[0].x2 : 0) ? 1 : -1, tx0 = X + 30 * side, ty = Y - H - 18, tw = ctx.measureText('CAVE').width + 12;
+    const side = cm.x > (pads[0] ? pads[0].x2 : 0) ? 1 : -1, tx0 = X + 30 * side, ty = Y - H - 18, tw = ctx.measureText(eu ? 'TUNNEL' : 'CAVE').width + 12;
     ctx.strokeStyle = 'rgba(255,181,71,.7)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(tx0, ty + 6); ctx.lineTo(X, Y - H * 0.7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(5,7,15,.88)'; ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 1.5; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(tx0 - tw / 2, ty - fs - 3, tw, fs + 9, 5); else ctx.rect(tx0 - tw / 2, ty - fs - 3, tw, fs + 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffb547'; ctx.fillText('CAVE', tx0, ty);
+    ctx.fillStyle = '#ffb547'; ctx.fillText(eu ? 'TUNNEL' : 'CAVE', tx0, ty);
     ctx.restore();
   }
   function citySkyline(time) {
@@ -25998,6 +26023,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (!mission || !d || !d.site) return;
     if (d.site === 'city') { setTimeout(() => { if (mission && mode === 'flying') radio('J', 'Juno here. You’re cleared for DOCK. Nice and easy, the drones are watching.', 3600, true); }, 2600); return; }
     mission.caveMouth = { x: null };
+    if (d.world === 'europa') { const ok = caveHere(d); setTimeout(() => { if (mission && mission.caveMouth && mode === 'flying') radio('N', ok ? 'See the blue glow in the ice? That’s the crack! Land on TUNNEL, right next to it!' : 'The ice is still settling from this morning. We can look, but no climbing till tomorrow.', 4200); }, 3000); return; }
     if (!caveHere(d)) { setTimeout(() => { if (mission && mode === 'flying') radio('G', 'Cave’s still settling from this morning. We can look, but no climbing till tomorrow.', 3600); }, 2600); return; }
     const first = caveFirstPending();
     setTimeout(() => { if (mission && mission.caveMouth && mode === 'flying') radio('G', first ? 'There it is, see the glow on the ridge? Land clean on RIDGE and I’ll show you something.' : 'Cave’s on the ridge, right by the pad. Land clean and climb down.', 4200); }, 3200);
@@ -26005,11 +26031,12 @@ details.act > .limits { margin: 0 0 8px; }
   // ---- Gus's scanner in the Morning Report ----
   function caveMorningHtml() {
     if (inBase()) return '';
+    const nTile = !caveFirstPending() && eOpen() && !store.get('ds-ecaveIntro', '') ? `<div class="mr-cave"><span class="mr-h">${caveIco('frost')} Nerri</span><div class="said">${faceTag('N', '')}<p>My family’s old tunnels are under the Europa ice camp. Something still sings down there. Will you fly down and look? From the bridge. Please?</p></div></div>` : '';
     if (caveFirstPending()) return `<div class="mr-cave"><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>My scanner found something on Tharsis Ridge. Fly down from the bridge and I’ll show you. Bring a wrench. I mean I’ll bring the wrench.</p></div></div>`;
     const ids = caveSites(); if (!ids.length) return '';
     const used = caveUsed(), rows = ids.map(id => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="mr-cvrow${u ? ' used' : ''}"><i></i><div><b>${esc(d.name)}</b><small>${u ? 'settling overnight' : 'Today’s reading: ' + esc(CAVE_HINTS[caveHint(id)])}</small></div>${u ? '<span class="dn">TOMORROW</span>' : `<button class="mr-cvgo" data-mr="cavego:${i}">FLY DOWN ›</button>`}</div>`; }).join('');
     const top = caveHint(ids[0]), line = used.includes(ids[0]) ? 'The ridge cave’s settling after yesterday. Er, today. New reading in the morning.' : { amethyst: 'The ridge cave smells like amethyst today. Don’t ask how I know what amethyst smells like.', iron: 'Heavy iron readings on the ridge today. Bring me some. I have plans. Big, loud plans.', crowd: 'Something big is moving in the ridge cave today. I’m not saying don’t go. I’m saying go carefully.', nest: 'I can hear clicking on the scanner. Could be a nest. Could be my headphones. Probably a nest.' }[top];
-    return `<div class="mr-cave"><button class="mr-go" data-mr="cavegear">CAVE GEAR ›</button><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>${esc(line)}</p></div>${rows}</div>`;
+    return nTile + `<div class="mr-cave"><button class="mr-go" data-mr="cavegear">CAVE GEAR ›</button><span class="mr-h">${caveIco('lamp')} Gus’s scanner</span><div class="said">${faceTag('G', '')}<p>${esc(line)}</p></div>${rows}</div>`;
   }
   function caveMrGo(k) {
     if (k === 'cavegear') { caveLocker('gear'); return; }
@@ -26035,7 +26062,7 @@ details.act > .limits { margin: 0 0 8px; }
     rocks: { tag: 'ROCKFALL', from: 3, line: ['G', 'The ceiling’s coming down on this floor! Watch for shadows and keep moving.'] }
   };
   function caveSurprise(n, force) {
-    const c = cave, opts = force ? [force] : Object.keys(CAVE_SURPRISE).filter(k => n >= CAVE_SURPRISE[k].from);
+    const c = cave, opts = force ? [force] : Object.keys(CAVE_SURPRISE).filter(k => n >= CAVE_SURPRISE[k].from && !(k === 'nest' && c.W.noNest));
     if (!opts.length) return;
     const kind = opts[Math.floor(Math.random() * opts.length)], g = c.map.g, sx = c.map.spawn[0], sy = c.map.spawn[1];
     const free = []; for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) if (g[j][i] === '.' && !(i === c.map.lad[0] && j === c.map.lad[1]) && !c.map.items.some(o => o.tx === i && o.ty === j && o.k !== 'bones') && !c.map.foes.some(f => Math.floor(f.x / CT) === i && Math.floor((f.y - 6) / CT) === j)) free.push([i, j, Math.hypot(i * CT + 8 - sx, j * CT + 10 - sy)]);
@@ -26044,7 +26071,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (kind === 'treasure') {
       const spot = free.find(([i, j]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => isFree(i + dx, j + dy)).length >= 2); if (!spot) return;
       const [i, j] = spot; c.map.items.push({ k: 'glint', tx: i, ty: j });
-      let put = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { if (put >= 4) break; if (!isFree(i + dx, j + dy)) continue; c.map.items.push(put === 1 ? { k: 'ore', type: 'amethyst', tx: i + dx, ty: j + dy, hp: 3, solid: true } : { k: 'crate', tx: i + dx, ty: j + dy, hp: 1, solid: true }); put++; }
+      let put = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { if (put >= 4) break; if (!isFree(i + dx, j + dy)) continue; c.map.items.push(put === 1 ? { k: 'ore', type: c.W.treasureOre || 'amethyst', tx: i + dx, ty: j + dy, hp: 3, solid: true } : { k: 'crate', tx: i + dx, ty: j + dy, hp: 1, solid: true }); put++; }
     } else if (kind === 'nest') {
       const spot = free[Math.floor(free.length * 0.15)]; if (!spot) return;
       c.map.items.push({ k: 'nest', tx: spot[0], ty: spot[1], hp: 4, solid: true });
@@ -26085,9 +26112,9 @@ details.act > .limits { margin: 0 0 8px; }
     c.shots.forEach(sh => {
       for (let q = 0; q < 3 && !sh.done; q++) {
         sh.x += sh.vx * dt / 3; sh.y += sh.vy * dt / 3;
-        const f = c.map.foes.find(f => !f.dead && Math.hypot(f.x - sh.x, f.y - (f.kind === 'matriarch' ? 10 : 5) - sh.y) < (f.kind === 'matriarch' ? 15 : 7));
+        const f = c.map.foes.find(f => !f.dead && !f.hidden && Math.hypot(f.x - sh.x, f.y - (f.kind === 'wurm' ? 30 : f.kind === 'matriarch' ? 10 : f.kind === 'lamprey' ? 12 : 5) - sh.y) < (CAVE_BIG[f.kind] ? 15 : 7));
         if (f) {
-          sh.done = true; if (f.kind === 'matriarch' && f.state === 'sleep') caveBossWake(f); const dmg = (f.kind === 'plated' && f.state === 'dazed') || (f.kind === 'matriarch' && f.state === 'stunned') ? 4 : 2; f.hp -= dmg; f.hit = 0.15; if (f.kind === 'matriarch') caveBossHud();
+          sh.done = true; if (f.kind === 'matriarch' && f.state === 'sleep') caveBossWake(f); if (caveHitRule(f)) break; const dmg = (f.kind === 'plated' && f.state === 'dazed') || (f.kind === 'matriarch' && f.state === 'stunned') || (f.kind === 'wurm' && (f.state === 'stunned' || f.state === 'tired')) || (f.kind === 'rollshell' && f.state === 'dizzy') ? 4 : 2; f.hp -= dmg; f.hit = 0.15; if (f.kind === 'matriarch' || f.kind === 'wurm') caveBossHud(); if (f.anchored || f.kind === 'jelly') caveEHit(f);
           if (f.kind === 'mimic' && f.state === 'sleep') caveWake(f); else if (f.kind === 'crab' || f.kind === 'spitter') f.state = 'chase';
           cavePop(f.x, f.y - 14, '-' + dmg, '#ffe58a'); caveBurst(sh.x, sh.y, '#e8ebf2', 5); c.freeze = Math.max(c.freeze || 0, 0.04); sfx.thud();
           if (f.hp <= 0) caveKill(f);
@@ -26102,7 +26129,7 @@ details.act > .limits { margin: 0 0 8px; }
     c.map.foes = c.map.foes.filter(f => !f.dead);
   }
   // ---- cave gear: upgrades, the rivet gun, and your records ----
-  const caveUps = () => { try { return Object.assign({ air: 0, plate: 0, lamp: 0, boots: 0, pouch: 0, cellar: 0 }, JSON.parse(store.get('ds-caveUp', '{}'))); } catch (e) { return { air: 0, plate: 0, lamp: 0, boots: 0, pouch: 0, cellar: 0 }; } };
+  const caveUps = () => { try { return Object.assign({ air: 0, plate: 0, lamp: 0, boots: 0, pouch: 0, cellar: 0, liner: 0, crampons: 0, toothw: 0, hlamp2: 0, pick: 0 }, JSON.parse(store.get('ds-caveUp', '{}'))); } catch (e) { return { air: 0, plate: 0, lamp: 0, boots: 0, pouch: 0, cellar: 0, liner: 0, crampons: 0, toothw: 0, hlamp2: 0, pick: 0 }; } };
   const CAVE_UPS = {
     air: { name: 'Air tank', icon: 'tank', what: '+30 seconds of air', steps: [{ iron: 12, amethyst: 1 }, { iron: 20, amethyst: 2 }, { iron: 30, amethyst: 4 }] },
     plate: { name: 'Suit plating', icon: 'plate', what: '+1 suit pip', steps: [{ iron: 15, amethyst: 1 }, { iron: 30, amethyst: 3 }] },
@@ -26131,37 +26158,40 @@ details.act > .limits { margin: 0 0 8px; }
     const rows2 = ['lamp', 'boots', 'pouch'].map(id => upRow(id, CAVE_UPS[id])).join('');
     const decor = CAVE_DECOR.map(dc => { const built = store.get('ds-den-' + dc.id, '') === '1', ok = can(dc.cost);
       return `<div class="cv-up${built ? ' got' : ''}"><span>${caveIco(dc.id, 'ci big')}</span><div><b>${dc.name}</b><small>${dc.what}</small>${built ? '' : `<div class="costs">${costTxt(dc.cost)}</div>`}</div>${built ? '<span class="done">ON YOUR PAD</span>' : `<button class="btn${ok ? '' : ' ghost'}" data-decor="${dc.id}"${ok ? '' : ' disabled'}>Build</button>`}</div>`; }).join('')
-      + `<div class="cv-up${store.get('ds-den-mclaw', '') === '1' ? ' got' : ''}"><span>${caveIco('claw', 'ci big')}</span><div><b>The Matriarch’s claw</b><small>${store.get('ds-den-mclaw', '') === '1' ? 'On your Pad wall. Gus measured it twice.' : 'Only one way to get this. Floor 20.'}</small></div><span class="done">${store.get('ds-den-mclaw', '') === '1' ? 'ON YOUR PAD' : '???'}</span></div>`;
+      + `<div class="cv-up${store.get('ds-den-mclaw', '') === '1' ? ' got' : ''}"><span>${caveIco('claw', 'ci big')}</span><div><b>The Matriarch’s claw</b><small>${store.get('ds-den-mclaw', '') === '1' ? 'On your Pad wall. Gus measured it twice.' : 'Only one way to get this. Floor 20.'}</small></div><span class="done">${store.get('ds-den-mclaw', '') === '1' ? 'ON YOUR PAD' : '???'}</span></div>`
+      + (eOpen() ? `<div class="cv-up${store.get('ds-den-wurmh', '') === '1' ? ' got' : ''}"><span>${caveIco('wurmh', 'ci big')}</span><div><b>The Wurm’s heart-crystal</b><small>${store.get('ds-den-wurmh', '') === '1' ? 'On your Pad wall. It glows when you’re happy.' : 'Only one way to get this. Europa, floor 15.'}</small></div><span class="done">${store.get('ds-den-wurmh', '') === '1' ? 'ON YOUR PAD' : '???'}</span></div>` : '');
     const garden2 = upRow('cellar', CAVE_UPS.cellar);
     const gunRow = rv === 'own' ? `<div class="cv-up got"><span>${caveIco('rivet', 'ci big')}</span><div><b>Rivet gun</b><small>Yours. Ten rivets a run. ${matchMedia('(pointer: coarse)').matches ? 'Small button by the wrench.' : 'Right-click or F.'}</small></div><span class="done">OWNED</span></div>`
       : rv.startsWith('order:') ? `<div class="cv-up"><span>${caveIco('rivet', 'ci big')}</span><div><b>Rivet gun</b><small>Gus is building it. Ready after you sleep.</small></div><span class="done">BUILDING</span></div>`
       : `<div class="cv-up"><span>${caveIco('rivet', 'ci big')}</span><div><b>Rivet gun</b><small>Shoots rivets in a line. ${have('shell') ? 'You have the shell!' : 'Shell from a plated crab, floor 4+.'}</small><div class="costs">${costTxt(RIVET_COST)}</div></div><button class="btn${can(RIVET_COST) ? '' : ' ghost'}" id="cvOrder"${can(RIVET_COST) ? '' : ' disabled'}>Ask Gus</button></div>`;
     const best = +store.get('ds-caveBest', '0');
-    const recs = [['Deepest floor', +store.get('ds-caveDeep', '0') || '–'], ['Trips down', +store.get('ds-caveRuns', '0')], ['Cracked', +store.get('ds-caveKills', '0')], ['Best haul', best ? fmt(best) : '–']];
+    const recs = [['Deepest floor', +store.get('ds-caveDeep', '0') || '–'], ...(eOpen() ? [['Deepest · Europa', +store.get('ds-caveDeep-europa', '0') || '–']] : []), ['Trips down', +store.get('ds-caveRuns', '0')], ['Cracked', +store.get('ds-caveKills', '0')], ['Best haul', best ? fmt(best) : '–']];
     const sites = caveSites(), used = caveUsed(), tomorrow = caveSites(shipDay + 1).length;
-    const tabs = [['scanner', 'Scanner'], ['gear', 'Gear'], ['records', 'Records']];
-    const gusLine = caveTab === 'scanner' ? (caveFirstPending() ? 'Fly down to Tharsis Ridge and I’ll show you your first cave. I’ve been practising my tour-guide voice.' : sites.length ? 'That’s the ridge cave. The reading changes every morning, and so does what’s down there.' : 'Nothing pinging right now. The scanner only reaches Mars from here.')
+    const tabs = [['scanner', 'Scanner'], ['gear', 'Gear'], ['records', 'Records']].concat(eOpen() ? [['nerri', 'Nerri']] : []);
+    const gusLine = caveTab === 'nerri' ? 'Nerri’s family sends something back every few gifts. She won’t tell me what. She just giggles.' : caveTab === 'scanner' ? (caveFirstPending() ? 'Fly down to Tharsis Ridge and I’ll show you your first cave. I’ve been practising my tour-guide voice.' : sites.length ? 'That’s the ridge cave. The reading changes every morning, and so does what’s down there.' : 'Nothing pinging right now. The scanner only reaches Mars from here.')
       : caveTab === 'records' ? 'I keep a chart of your best runs on the fridge. Next to my chart of my best sandwiches.'
       : (rv === 'own' ? 'Rivet gun’s yours. Point it away from your face. That’s the whole manual.' : rv ? 'Working on it! It’ll be ready in the morning. Don’t look in the workshop. There was a small fire.' : have('shell') ? 'You got a shell! Bring me forty iron and three amethyst and I’ll build the gun overnight.' : 'Bigger tank, thicker suit, or save up for the rivet gun. I need a plated-crab shell for that one: floor four or deeper.');
     const scanner = `<canvas id="cvScan" class="cv-scan" width="256" height="112"></canvas>
       <div class="cv-haul">${sites.length ? sites.map((id, k) => { const i = ALL.findIndex(d => d.id === id), d = ALL[i], u = used.includes(id); return `<div class="cv-up${u ? ' got' : ''}"><span>${caveIco('lamp', 'ci big')}</span><div><b>${esc(d.name)}</b><small>Mars · the ridge cave</small><div class="costs"><span class="cost hint">${u ? 'Settling overnight · back tomorrow' : 'Today: ' + esc(CAVE_HINTS[caveHint(id)])}</span></div></div>${u ? '<span class="done">TOMORROW</span>' : `<button class="btn" data-fly="${i}">Fly down</button>`}</div>`; }).join('') : '<p class="cv-note">No pings today.</p>'}</div>
       <div class="cv-stash"><span class="lab">TOMORROW</span><span>A new reading</span><span>Deepest: ${+store.get('ds-caveDeep', '0') ? 'floor ' + store.get('ds-caveDeep', '0') : '–'}</span></div>`;
-    const gear = `<div class="cv-stash"><span class="lab">IN THE HOLD</span>${['iron', 'amethyst', 'copper', 'shell', 'glow', 'meat', 'tag'].filter(k => k === 'iron' || k === 'amethyst' || have(k)).map(k => `<span>${caveIco(k)}${have(k)}</span>`).join('')}${garden.basket.opal ? `<span>${caveIco('opal')}${garden.basket.opal}</span>` : ''}</div>
+    const gear = `<div class="cv-stash"><span class="lab">IN THE HOLD</span>${['iron', 'amethyst', 'copper', 'shell', 'glow', 'meat', 'tag', 'frost', 'iceplate', 'teeth', 'gel', 'gheart'].filter(k => k === 'iron' || k === 'amethyst' || have(k)).map(k => `<span>${caveIco(k)}${have(k)}</span>`).join('')}${garden.basket.opal ? `<span>${caveIco('opal')}${garden.basket.opal}</span>` : ''}</div>
       <span class="cv-sub">Suit</span><div class="cv-haul">${rows}${gunRow}${rows2}</div>
+      ${eOpen() ? `<span class="cv-sub">Europa gear</span><div class="cv-haul">${['liner', 'crampons', 'toothw', 'hlamp2', 'pick'].map(id => upRow(id, CAVE_UPS[id])).join('')}</div>` : ''}
       <span class="cv-sub">For your Pad</span><div class="cv-haul">${decor}</div>
       <span class="cv-sub">Garden</span><div class="cv-haul">${garden2}</div>
       <p class="cv-note">${(caveInv.meat || 0) ? `Crab meat: ${caveInv.meat}/6 for Bao’s Crab Boil. ` : ''}${garden.basket.opal ? 'Fire opals are in your gift bag (Friends). ' : ''}Bev buys spare ore at her stall on Mars.</p>`;
-    const badges = ACH.filter(a => a.id.startsWith('cave-')).map(a => { const [n0, mx] = a.prog(); return `<div class="cv-up${got[a.id] ? ' got' : ''}"><span>${caveIco(a.id === 'cave-bottom' ? 'lamp' : a.id === 'cave-crack' ? 'shell' : a.id === 'cave-matriarch' ? 'claw' : 'mush', 'ci big')}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><div class="cv-bar"><i style="width:${Math.round(100 * n0 / mx)}%"></i></div></div><span class="done">${got[a.id] ? 'EARNED' : n0 + '/' + mx}</span></div>`; }).join('');
+    const badges = ACH.filter(a => a.id.startsWith('cave-')).map(a => { const [n0, mx] = a.prog(); return `<div class="cv-up${got[a.id] ? ' got' : ''}"><span>${caveIco(a.id === 'cave-bottom' ? 'lamp' : a.id === 'cave-crack' ? 'shell' : a.id === 'cave-matriarch' ? 'claw' : a.id === 'cave-wurm' ? 'wurmh' : a.id === 'cave-ebottom' ? 'frost' : a.id === 'cave-songs' ? 'song' : 'mush', 'ci big')}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><div class="cv-bar"><i style="width:${Math.round(100 * n0 / mx)}%"></i></div></div><span class="done">${got[a.id] ? 'EARNED' : n0 + '/' + mx}</span></div>`; }).join('');
     const records = `<div class="cv-recs">${recs.map(([a, b]) => `<div><b>${b}</b><small>${a.toUpperCase()}</small></div>`).join('')}</div><div class="cv-haul">${badges}</div>`;
-    el.innerHTML = `<div class="cv-in"><div class="cv-top" style="color:#ff8a4a"><div><span class="eb">Hangar · Gus’s cave screen</span><h2>${caveTab === 'scanner' ? 'Cave scanner' : caveTab === 'records' ? 'Cave records' : 'Cave gear'}</h2></div></div>
+    el.innerHTML = `<div class="cv-in"><div class="cv-top" style="color:#ff8a4a"><div><span class="eb">Hangar · Gus’s cave screen</span><h2>${caveTab === 'nerri' ? 'Nerri’s songs' : caveTab === 'scanner' ? 'Cave scanner' : caveTab === 'records' ? 'Cave records' : 'Cave gear'}</h2></div></div>
       <div class="cv-tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${caveTab === k}"${caveTab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>
-      ${caveTab === 'scanner' ? scanner : caveTab === 'records' ? records : gear}
+      ${caveTab === 'nerri' ? caveNerriTab() : caveTab === 'scanner' ? scanner : caveTab === 'records' ? records : gear}
       <div class="cv-say">${faceTag('G', '')}<p><b>GUS:</b> ${esc(gusLine)}</p></div>
       <div class="cv-btns"><button class="btn" id="cvLockBye">Done</button></div></div>`;
     el.hidden = false; paintFaces(el);
     el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { sfx.click(); caveLocker(b.dataset.tab); }));
     el.querySelectorAll('[data-fly]').forEach(b => b.addEventListener('click', () => { sfx.click(); el.hidden = true; const cr = $('caveRun'); if (cr && !cave) cr.remove(); openMission(+b.dataset.fly); }));
     if (caveTab === 'scanner') { store.set('ds-scanSeen', String(shipDay)); caveScanDraw($('cvScan'), sites); }
+    if (caveTab === 'nerri') caveNerriWire(el);
     const pay = cost => { Object.entries(cost).forEach(([k, n]) => { caveInv[k] = (caveInv[k] || 0) - n; }); caveInvSave(); };
     el.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.up, u = CAVE_UPS[id], lv = caveUps()[id], st = u.steps[lv]; if (!st || !can(st) || (u.needs && !u.needs())) return; pay(st); const nu = caveUps(); nu[id]++; store.set('ds-caveUp', JSON.stringify(nu)); if (id === 'cellar') store.set('ds-glowCellar', '1'); sfx.coin(); showToast(`${u.name}: ${u.what}.`, 2400); caveLocker(); }));
     el.querySelectorAll('[data-decor]').forEach(b => b.addEventListener('click', () => { const dc = CAVE_DECOR.find(x => x.id === b.dataset.decor); if (!dc || !can(dc.cost)) return; pay(dc.cost); store.set('ds-den-' + dc.id, '1'); sfx.coin(); showToast(`New for your Pad: ${dc.name}. Place it from your Pad.`, 2800); caveLocker(); }));
@@ -26194,9 +26224,9 @@ details.act > .limits { margin: 0 0 8px; }
   function caveBossBar() {
     const st = $('cvStage'); if (!st || $('cvBoss')) return;
     const b = document.createElement('div'); b.className = 'cv-boss'; b.id = 'cvBoss'; b.hidden = true;
-    b.innerHTML = '<span>THE RUST MATRIARCH</span><div class="bar"><i id="cvBossHp"></i></div>'; st.appendChild(b);
+    b.innerHTML = `<span>${esc(cave.W.bossName || 'THE RUST MATRIARCH')}</span><div class="bar"><i id="cvBossHp"></i></div>`; st.appendChild(b);
   }
-  function caveBossHud() { const f = cave && cave.map.foes.find(f => f.kind === 'matriarch'), i = $('cvBossHp'); if (f && i) i.style.width = `${Math.max(0, f.hp / f.max * 100)}%`; }
+  function caveBossHud() { const f = cave && cave.map.foes.find(f => f.kind === cave.W.boss), i = $('cvBossHp'); if (f && i) i.style.width = `${Math.max(0, f.hp / f.max * 100)}%`; }
   function caveBossWake(f) {
     if (f.state !== 'sleep') return;
     f.state = 'roar'; f.wind = 1.2; cave.shake = 0.5; sfx.thud(); cavePop(f.x, f.y - 36, 'SKREEEE!', '#ff6a5a');
@@ -26268,9 +26298,9 @@ details.act > .limits { margin: 0 0 8px; }
     const el = document.createElement('div'); el.className = 'cv-first cv-scene'; el.id = 'caveScene';
     let k = 0;
     const paint = () => {
-      const [w, tx] = lines[k], who = w === 'P' ? 'You' : w === 'C' ? 'Kit' : SIGN[w] || w;
-      el.querySelector('.said').innerHTML = `${w === 'N' ? '' : faceTag(w === 'N' ? 'G' : w, '')}<p>${w === 'N' ? `<i>${esc(tx)}</i>` : `<b>${esc(who.toUpperCase())}:</b> ${esc(tx)}`}</p>`;
-      el.querySelector('.said').classList.toggle('narr', w === 'N'); paintFaces(el);
+      const [w, tx] = lines[k], who = w === 'P' ? 'You' : w === 'C' ? 'Kit' : w === 'N' ? 'Nerri' : SIGN[w] || w;
+      el.querySelector('.said').innerHTML = `${w === '*' ? '' : faceTag(w, '')}<p>${w === '*' ? `<i>${esc(tx)}</i>` : `<b>${esc(who.toUpperCase())}:</b> ${esc(tx)}`}</p>`;
+      el.querySelector('.said').classList.toggle('narr', w === '*'); paintFaces(el);
       $('csNext').textContent = k >= lines.length - 1 ? last : 'Next';
     };
     el.innerHTML = `<div class="box"><canvas id="csArt" width="256" height="128"></canvas><div class="in"><span class="h">${esc(title)}</span><div class="said"></div><button class="btn" id="csNext">Next</button><span class="foot" id="csStep"></span></div></div>`;
@@ -26302,7 +26332,7 @@ details.act > .limits { margin: 0 0 8px; }
     c.paused = true;
     const first = store.get('ds-caveBoss', '') !== '1';
     const lines = first ? [
-      ['N', 'Behind the hatch: an Apex drill rig, still humming. Pipes run up through the rock, toward the surface.'],
+      ['*', 'Behind the hatch: an Apex drill rig, still humming. Pipes run up through the rock, toward the surface.'],
       ['G', 'Pilot… look at the size of that thing. And the pipes. They go straight up. Toward the Rust Market.'],
       ['F', 'Read me the plate on the side.'],
       ['P', '“APEX LANDINGS · PROJECT UNDERTOW · AQUIFER EXTRACTION · MARS SITE 4.”'],
@@ -26312,7 +26342,7 @@ details.act > .limits { margin: 0 0 8px; }
       undertowLine(),
       ['G', 'Grab the survey core for Dottie. And that giant claw. For the hangar. For science. Mostly for the hangar.']
     ] : [
-      ['N', 'The drill rig is still humming. Apex hasn’t been back. The Matriarch has, apparently.'],
+      ['*', 'The drill rig is still humming. Apex hasn’t been back. The Matriarch has, apparently.'],
       ['G', 'She keeps coming back! I respect that. Grab what you can and come home.']
     ];
     caveScene(first ? 'The bottom of the Mars cave' : 'The drill site, again', caveDrillArt, lines, 'Climb back up', () => {
@@ -26371,12 +26401,12 @@ details.act > .limits { margin: 0 0 8px; }
     document.removeEventListener('visibilitychange', c.visFn); removeEventListener('blur', c.blurFn); removeEventListener('resize', c.fitFn); clearTimeout(c.sayT);
     caveCollectAll();
     const L = c.loot, lost = {};
-    if (fainted) for (const k of Object.keys(L)) { if (k === 'badge' || k === 'tag' || k === 'claw' || k === 'hullwin') continue; const keep = Math.floor(L[k] / 2); lost[k] = L[k] - keep; L[k] = keep; }
+    if (fainted) for (const k of Object.keys(L)) { if (['badge', 'tag', 'claw', 'hullwin', 'song', 'wheart', 'hullwin2'].includes(k)) continue; const keep = Math.floor(L[k] / 2); lost[k] = L[k] - keep; L[k] = keep; }
     const meals = L.mush ? pantryAdd('mushroom', L.mush * 2) : 0;
     caveInv.iron = (caveInv.iron || 0) + L.iron; caveInv.amethyst = (caveInv.amethyst || 0) + L.amethyst; caveInv.shell = (caveInv.shell || 0) + (L.shell || 0);
-    for (const k of ['copper', 'glow', 'meat']) caveInv[k] = (caveInv[k] || 0) + (L[k] || 0); caveInv.tags = (caveInv.tags || 0) + (L.tag || 0); caveInv.tag = caveInv.tags; caveInvSave();
+    for (const k of ['copper', 'glow', 'meat', 'frost', 'iceplate', 'teeth', 'gel', 'gheart', 'song']) caveInv[k] = (caveInv[k] || 0) + (L[k] || 0); caveInv.tags = (caveInv.tags || 0) + (L.tag || 0); caveInv.tag = caveInv.tags; caveInvSave();
     if (L.opal) { garden.basket.opal = (garden.basket.opal || 0) + L.opal; saveGarden(); }
-    const haulCr = L.iron * CAVE_ITEMS.iron.sell + L.amethyst * CAVE_ITEMS.amethyst.sell + (L.copper || 0) * CAVE_ITEMS.copper.sell + (L.opal || 0) * CAVE_ITEMS.opal.sell + (L.meat || 0) * CAVE_ITEMS.meat.sell + L.cr + L.mush * 10 + L.cell * 40, bestBefore = +store.get('ds-caveBest', '0');
+    const haulCr = L.iron * CAVE_ITEMS.iron.sell + L.amethyst * CAVE_ITEMS.amethyst.sell + (L.copper || 0) * CAVE_ITEMS.copper.sell + (L.opal || 0) * CAVE_ITEMS.opal.sell + (L.meat || 0) * CAVE_ITEMS.meat.sell + ['frost', 'iceplate', 'teeth', 'gel', 'gheart'].reduce((n, k) => n + (L[k] || 0) * CAVE_ITEMS[k].sell, 0) + L.cr + L.mush * 10 + L.cell * 40, bestBefore = +store.get('ds-caveBest', '0');
     store.set('ds-caveKills', String((+store.get('ds-caveKills', '0')) + c.kills)); if (haulCr > bestBefore) store.set('ds-caveBest', String(haulCr));
     if (L.cell) store.set('ds-fuelCells', String((+store.get('ds-fuelCells', '0')) + L.cell));
     if (L.cr) credits += L.cr;
@@ -26385,7 +26415,7 @@ details.act > .limits { margin: 0 0 8px; }
     const wasGate = caveGate(caveGateIdx());
     store.set('ds-caveRuns', String((+store.get('ds-caveRuns', '0')) + 1));
     if (wasGate) caveGateCleared();
-    store.set('ds-caveDeep', String(Math.max(+store.get('ds-caveDeep', '0'), c.deepest)));
+    store.set(caveDeepKey(c.world), String(Math.max(+store.get(caveDeepKey(c.world), '0'), c.deepest)));
     if (mission) mission.caveDone = true;
     const row = (icon, title, sub, to, rare) => `<div class="cv-row${rare ? ' rare' : ''}">${caveIco(icon, 'ci big')}<div><b>${title}</b><small>${sub}</small></div><span class="to">${to}</span></div>`;
     const rows = [
@@ -26399,15 +26429,23 @@ details.act > .limits { margin: 0 0 8px; }
       L.meat ? row('meat', `${L.meat} crab meat`, `Bao’s Crab Boil at 6 · you have ${caveInv.meat}`, caveInv.meat >= 6 ? 'Crab Boil<br>tonight!' : '→ galley') : '',
       L.opal ? row('opal', `${L.opal} fire opal${L.opal === 1 ? '' : 's'}`, 'everyone loves getting one', '→ gift bag', true) : '',
       L.tag ? row('tag', 'An Apex survey tag', `“DEPTH SURVEY” · ${caveInv.tags}/5 found`, '→ Dottie’s<br>board', true) : '',
+      L.frost ? row('frost', `${L.frost} frost crystal${L.frost === 1 ? '' : 's'}`, 'sells well · Nerri’s family loves them', `≈ ${fmt(L.frost * priceOn('frost', CAVE_ITEMS.frost.sell, shipDay))} cr`) : '',
+      L.iceplate ? row('iceplate', `${L.iceplate} ice plate${L.iceplate === 1 ? '' : 's'}`, 'Gus builds crampons and picks from these', '→ cave gear') : '',
+      L.teeth ? row('teeth', `${L.teeth} lamprey teeth`, 'for a tooth-edged wrench', '→ cave gear') : '',
+      L.gel ? row('gel', `${L.gel} glimmer gel`, 'for a thermal liner', '→ cave gear') : '',
+      L.gheart ? row('gheart', `${L.gheart} glass heart${L.gheart === 1 ? '' : 's'}`, 'rare · lamp, decor, or a gift home', '→ cave gear', true) : '',
+      L.song ? row('song', 'A song shell', `an old Europan story · ${songsTotal()}/5 found`, '→ listen<br>with Nerri', true) : '',
+      L.wheart ? row('wurmh', 'The Wurm’s heart-crystal', 'a glowing trophy for your Pad wall', '→ your Pad', true) : '',
+      L.hullwin2 ? row('frost', 'Glacier hull paint', 'see-through ice-blue with a pink glow', '→ hangar', true) : '',
       L.claw ? row('claw', 'The Matriarch’s claw', 'a trophy for your Pad wall', '→ your Pad', true) : '',
       L.hullwin ? row('plate', 'Matriarch hull paint', 'crimson plating with amethyst seams', '→ hangar', true) : '',
       L.shell ? row('shell', 'A plated-crab shell', 'Gus needs one for the rivet gun', '→ cave gear', true) : '',
       L.badge ? row('badge', 'A rusted Apex badge', `found on floor ${c.deepest}. Why was Apex down here?`, '→ Dottie’s<br>Apex file', true) : ''
     ].join('');
     const el = $('caveRun'); if (!el) return;
-    const ln = fainted ? (crewIn('C') ? ['C', `I dragged you back to the lander! You were very heavy! You dropped some of the haul on the way. Sorry. Not sorry, you’re alive.`] : ['G', `I hauled you out on the winch line. You dropped half the haul on the way, but you’re breathing, so I’m calling it a win.`]) : L.badge ? ['F', 'An Apex badge. In a cave. On Mars. I’m pinning that to the board right now.'] : (caveInv.iron || 0) >= 10 ? ['G', 'That’s ten iron in the hold! Give me a bit and I could build you a rivet gun. Shoots from across the room. What could go wrong.'] : ['G', 'Bring me ten iron and I’ll build you a rivet gun. Shoots from across the room. What could go wrong.'];
+    const ln = fainted ? (crewIn('C') ? ['C', `I dragged you back to the lander! You were very heavy! You dropped some of the haul on the way. Sorry. Not sorry, you’re alive.`] : ['G', `I hauled you out on the winch line. You dropped half the haul on the way, but you’re breathing, so I’m calling it a win.`]) : c.world === 'europa' ? (L.song ? ['N', 'You found a song shell! Come and listen with me. Gus’s cave screen, the Nerri tab!'] : ['N', 'You came back! And you’re not even frozen. Much. Frost crystals sell well on Mars, and Gus can build ice gear.']) : L.badge ? ['F', 'An Apex badge. In a cave. On Mars. I’m pinning that to the board right now.'] : (caveInv.iron || 0) >= 10 ? ['G', 'That’s ten iron in the hold! Give me a bit and I could build you a rivet gun. Shoots from across the room. What could go wrong.'] : ['G', 'Bring me ten iron and I’ll build you a rivet gun. Shoots from across the room. What could go wrong.'];
     el.innerHTML = `<div class="cv-in"><div class="cv-top" style="color:${c.W.col}"><div><span class="eb">${fainted ? (crewIn('C') ? 'Kit dragged you out' : 'Gus winched you out') : 'Back at the lander'}</span><h2>The haul</h2></div><span class="fl">DEEPEST: ${c.deepest}</span></div>
-      <div class="cv-stats"><div><b>${c.deepest}</b><small>FLOORS</small></div><div><b>${c.kills}</b><small>CRABS</small></div><div><b>${Math.floor(Math.max(0, c.o2) / 60)}:${String(Math.floor(Math.max(0, c.o2) % 60)).padStart(2, '0')}</b><small>O2 LEFT</small></div></div>
+      <div class="cv-stats"><div><b>${c.deepest}</b><small>FLOORS</small></div><div><b>${c.kills}</b><small>${c.world === 'europa' ? 'CRITTERS' : 'CRABS'}</small></div><div><b>${Math.floor(Math.max(0, c.o2) / 60)}:${String(Math.floor(Math.max(0, c.o2) % 60)).padStart(2, '0')}</b><small>O2 LEFT</small></div></div>
       ${c.deepest > c.prevDeep && c.prevDeep > 0 ? `<div class="cv-rec"><b>NEW RECORD</b><span>Deepest floor: ${c.deepest} (was ${c.prevDeep})</span></div>` : ''}${haulCr > bestBefore && bestBefore > 0 && !fainted ? `<div class="cv-rec"><b>BEST HAUL</b><span>Worth about ${fmt(haulCr)} cr</span></div>` : ''}
       ${fainted ? `<p class="cv-lost">${c.hp <= 0 ? 'Your suit gave out.' : 'You ran out of air.'} Half the haul stayed in the cave.</p>` : ''}
       <div class="cv-haul">${rows || '<p class="cv-lost">Empty pockets. The cave wins this one.</p>'}</div>
@@ -26435,9 +26473,468 @@ details.act > .limits { margin: 0 0 8px; }
   function caveSellWire(el) {
     el.querySelectorAll('[data-ore]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.ore, it = CAVE_ITEMS[id], p = priceOn(id, it.sell, shipDay);
       if (it.bag) { if (!(garden.basket[id] > 0)) return; garden.basket[id]--; if (!garden.basket[id]) delete garden.basket[id]; saveGarden(); } else { if (!(caveInv[id] > 0)) return; caveInv[id]--; caveInvSave(); }
-      credits += p; saveCosmetics(); sfx.coin(); openFoodStall({ amethyst: `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.`, copper: `Bev bites it. “Copper. Real copper.” +${p} cr.`, meat: `Bev sniffs it. “Rust crab? Bao’s gonna be jealous.” +${p} cr.`, opal: `Bev goes very quiet. “Where did you GET this?” +${p} cr.` }[id] || `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
+      credits += p; saveCosmetics(); sfx.coin(); openFoodStall({ frost: `Bev holds it up and shivers. “Europa ice crystal. Cold enough to sting.” +${p} cr.`, gheart: `Bev stares at it beating in her palm. “Is this… alive?” +${p} cr.`, teeth: `Bev counts the teeth. Twice. “Lovely. Horrible. Lovely.” +${p} cr.`, gel: `Bev pokes it. It glows. “Bao could put this in a dessert.” +${p} cr.`, iceplate: `Bev knocks on it. “Tough as a hull plate.” +${p} cr.`, amethyst: `Bev holds it up to the light. “Now THAT’s pretty.” +${p} cr.`, copper: `Bev bites it. “Copper. Real copper.” +${p} cr.`, meat: `Bev sniffs it. “Rust crab? Bao’s gonna be jealous.” +${p} cr.`, opal: `Bev goes very quiet. “Where did you GET this?” +${p} cr.` }[id] || `Bev weighs it in her hand. “Good iron. Heavy.” +${p} cr.`); }));
   }
   GUIDE.push({ id: 'caves', name: 'Explore a cave', where: 'Bridge → Fly down → Tharsis Ridge (also from the Morning Report and the hangar wall screen)', lock: 'Finish Overdue (Act 2), then fly down to Tharsis Ridge from the bridge', what: 'Fly down to Tharsis Ridge, land by the cave mouth, and climb down into the rust caves: ore, mushrooms, fuel cells and crabs. Your suit has three minutes of air.', open: () => +store.get('ds-caveRuns', '0') > 0 || (!inBase() && junoMet()), tried: () => +store.get('ds-caveRuns', '0') > 0, hi: ['G', 'My scanner keeps pinging caves near the Mars pads. Ore! Probably ore. Possibly crabs.'] });
+  // ==== Europa: the ice tunnels under Nerri's family's old home ====
+  const eOpen = () => !inBase() && storyDone('under-the-ice');
+  const caveDeepKey = w => w === 'mars' ? 'ds-caveDeep' : 'ds-caveDeep-' + w;
+  // ---- the finds ----
+  Object.assign(CAVE_ITEMS, { frost: { name: 'Frost crystal', sell: 40 }, iceplate: { name: 'Ice plate', sell: 30 }, teeth: { name: 'Lamprey teeth', sell: 24 }, gel: { name: 'Glimmer gel', sell: 20 }, gheart: { name: 'Glass heart', sell: 160 } });
+  Object.assign(CAVE_ORE_HP, { frost: 3 });
+  Object.assign(CAVE_HP, { lamprey: f => 4 + Math.floor(f / 5), rollshell: f => 5 + Math.floor(f / 5), jelly: () => 2, glassworm: f => 3 + Math.floor(f / 6), wurm: () => 46 });
+  Object.assign(CAVE_FOE_COL, { lamprey: ['#d8e4ee', '#ffffff', '#8898a8'], rollshell: ['#5a7898', '#8aa8c8', '#2a3a58'], jelly: ['#c8a2ff', '#f0e0ff', '#6a4ab8'], glassworm: ['#9ad8ff', '#e8fbff', '#ff6aa8'] });
+  Object.assign(DROP_COL, { frost: '#7ff0ff', iceplate: '#c8dcf0', teeth: '#f4f4f8', gel: '#c8a2ff', gheart: '#ff6aa8', song: '#f2e2c8' });
+  CAVE_HINTS.frost = 'Strong frost-crystal reading';
+  // little icons for the new finds and gear
+  {
+    const draw = {
+      frost: P => { P(5, 1, 2, 10, '#7ff0ff'); P(5, 1, 1, 6, '#e8fbff'); P(2, 4, 2, 7, '#3ac8e8'); P(8, 3, 2, 8, '#5ad8f0'); P(1, 10, 10, 1, '#1a3a60'); },
+      iceplate: P => { P(1, 3, 10, 6, '#8aa8c8'); for (let k = 0; k < 4; k++) P(2 + k * 2, 3, 1, 6, '#5a7898'); P(1, 3, 10, 1, '#c8dcf0'); P(1, 9, 10, 1, '#2a3a58'); },
+      teeth: P => { for (let k = 0; k < 4; k++) { P(2 + k * 2, 3 + (k % 2), 1, 4, '#f4f4f8'); P(2 + k * 2, 7 + (k % 2), 1, 1, '#c87a8a'); } P(1, 9, 10, 1, '#c87a8a'); },
+      gel: P => { P(3, 3, 6, 6, '#c8a2ff'); P(4, 2, 4, 1, '#c8a2ff'); P(4, 4, 2, 2, '#f0e0ff'); P(2, 9, 8, 1, '#8a6ad8'); },
+      gheart: P => { P(3, 3, 2, 2, '#ff6aa8'); P(7, 3, 2, 2, '#ff6aa8'); P(2, 4, 8, 3, '#ff6aa8'); P(3, 7, 6, 1, '#ff6aa8'); P(4, 8, 4, 1, '#ff6aa8'); P(5, 9, 2, 1, '#ff6aa8'); P(3, 4, 1, 1, '#ffe0ee'); },
+      song: P => { P(2, 4, 8, 6, '#f2e2c8'); P(3, 3, 6, 1, '#f2e2c8'); for (let k = 0; k < 4; k++) P(3 + k * 2, 4, 1, 6, '#c8b08a'); P(5, 1, 2, 2, '#7ff0ff'); },
+      liner: P => { P(2, 2, 8, 9, '#6a4ab8'); P(3, 3, 6, 7, '#c8a2ff'); P(3, 3, 1, 7, '#f0e0ff'); P(5, 1, 2, 2, '#8a93ab'); },
+      crampons: P => { P(2, 5, 8, 3, '#5a6070'); P(2, 5, 8, 1, '#c8ccd8'); for (let k = 0; k < 4; k++) P(2 + k * 2, 8, 1, 3, '#e8ebf2'); },
+      toothw: P => { for (let k = 0; k < 6; k++) P(2 + k, 8 - k, 2, 2, '#e8ebf2'); P(7, 1, 4, 2, '#e8ebf2'); P(9, 3, 2, 2, '#e8ebf2'); P(3, 9, 1, 1, '#f4f4f8'); P(5, 7, 1, 1, '#c87a8a'); P(1, 9, 3, 2, '#8a93ab'); },
+      hlamp2: P => { P(3, 4, 6, 4, '#ff6aa8'); P(2, 5, 1, 2, '#8a93ab'); P(9, 5, 1, 2, '#8a93ab'); P(4, 5, 2, 2, '#ffe0ee'); P(1, 7, 10, 2, '#5a6070'); },
+      pick: P => { P(2, 2, 8, 2, '#c8ecff'); P(1, 3, 2, 2, '#c8ecff'); P(9, 3, 2, 3, '#c8ecff'); P(5, 4, 2, 7, '#8a6a46'); P(5, 10, 2, 1, '#5a4636'); },
+      flant: P => { P(4, 0, 4, 1, '#8a93ab'); P(3, 1, 6, 1, '#8a93ab'); P(4, 2, 4, 6, '#7ff0ff'); P(5, 3, 2, 3, '#e8fbff'); P(3, 8, 6, 2, '#8a93ab'); },
+      ghjar: P => { P(3, 2, 6, 1, '#8a93ab'); P(3, 3, 6, 7, 'rgba(160,220,255,.35)'); P(4, 5, 4, 3, '#ff6aa8'); P(5, 4, 2, 1, '#ff6aa8'); P(5, 5, 1, 1, '#ffe0ee'); P(3, 10, 6, 1, '#5a6070'); },
+      wurmh: P => { P(1, 2, 10, 8, '#4a5a7a'); P(2, 3, 8, 6, '#9ad8ff'); P(4, 4, 4, 4, '#ff6aa8'); P(5, 5, 1, 1, '#ffe0ee'); },
+      iceb: P => { P(5, 6, 2, 5, '#5a7898'); P(3, 2, 2, 4, '#c8ecff'); P(7, 2, 2, 4, '#c8ecff'); P(5, 1, 2, 5, '#e8fbff'); P(3, 10, 6, 1, '#2a3a58'); },
+      chime: P => { P(1, 1, 10, 1, '#8a6a46'); for (let k = 0; k < 4; k++) { P(2 + k * 2 + 1, 2, 1, 2 + k, '#c8b08a'); P(2 + k * 2, 4 + k, 3, 3, '#f2e2c8'); } }
+    };
+    const base = caveIco;
+    for (const [k, f] of Object.entries(draw)) {
+      const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d');
+      f((a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }); CV_ICO[k] = c.toDataURL();
+    }
+    void base;
+  }
+  // ---- the world ----
+  CAVE_WORLDS.europa = { id: 'europa', title: 'Ice tunnels', where: 'Europa', col: '#7ff0ff', floors: 15, boss: 'wurm', bossName: 'THE GLACIER WURM', creatures: 'LAMPREYS · GLASS WORMS',
+    foes: [['rollshell', 1, 1], ['glassworm', 3, 0.7], ['jelly', 4, 0.7]],   // lampreys live in the pools, placed separately
+    waterFrom: 1, slickFrom: 2, noMush: true, noNest: true, treasureOre: 'frost', songFrom: 2, cacheFrom: 3,
+    ore: f => [['frost', 1], ['iron', 0.35], ['copper', f >= 4 ? 0.2 : 0]],
+    lines: {
+      start: ['N', 'These are my family’s old tunnels! Mind the pools. Something lives in them now. Something with a LOT of teeth.'],
+      rope: n => ['N', `Rope’s tied! Floor ${n}. It gets colder down there. I love it. You might not.`],
+      big: ['G', 'Big ice hall! More crystals, more… everything. Keep your back to a wall.'], bigDeep: ['G', 'Big hall. Big halls mean big trouble. Ice trouble.'],
+      2: ['G', 'Shiny floor means slick ice. You’ll slide. I could build you crampons. I’m just saying.'],
+      3: ['N', 'If the floor starts glowing at you, MOVE. Glass worms come up through the ice!'],
+      4: ['N', 'See the faint purple blinks? Glimmer jellies. Don’t touch them. They’re cold. Colder than me!'],
+      5: ['G', 'Floors get bigger from here. Map’s in the corner, and grab every blue air canister.'],
+      8: ['N', 'Grandma said never go past the fifth bend. We passed the fifth bend a while ago.'],
+      10: ['N', 'Can you hear that? The ice is humming. That’s the Hollow Song. It’s louder than I remember.'],
+      12: ['G', 'My scanner’s picking up something huge moving under the ice. Ship-sized. I hope it’s friendly.'],
+      14: ['N', 'The singing is right under us now. Pilot… be gentle with it. Whatever it is.'],
+      deepest: ['N', 'This is the bottom. Something huge is singing in here…'],
+      boss: ['N', 'It’s the Hollow Song! It’s a WORM! A giant glass worm! Dodge so it comes up into the crystal pillars!'],
+      firstKill: ['G', 'Got it! Europa, zero. My good wrench, one.']
+    },
+    pal: { f1: '#1c3a56', f2: '#203f5c', fd: '#2e5a80', fs: '#122a42', wt: '#3e6a90', wf: '#24486a', wl: '#8ac8ec', ws: '#10243a', dark: [2, 5, 14], lamp: [190, 225, 255], mote: '#d8f4ff', seam: '#7ff0ff', seamRGB: [120, 230, 255] },
+    deep: { f1: '#14283e', f2: '#162c44', fd: '#22466a', fs: '#0a1a2c', wt: '#2c5070', wf: '#183452', wl: '#6aa8d8', ws: '#08182a' },
+    // after a floor is carved: slick patches, lampreys in the pools, a song shell, frozen caches
+    post(map, floor) {
+      const g = map.g, keyOf = (i, j) => i + ',' + j, busy = new Set(map.items.map(o => keyOf(o.tx, o.ty)));
+      busy.add(keyOf(map.lad[0], map.lad[1])); const sx = Math.floor(map.spawn[0] / CT), sy = Math.floor(map.spawn[1] / CT); busy.add(keyOf(sx, sy));
+      const floorAt = (i, j) => g[j] && g[j][i] === '.';
+      map.slick = []; map.slickSet = new Set();
+      if (floor >= 2) {
+        const blobs = 1 + Math.floor(floor / 4) + (CW * CH > 400 ? 1 : 0);
+        for (let b = 0; b < blobs; b++) {
+          let i = 1 + Math.floor(Math.random() * (CW - 2)), j = 1 + Math.floor(Math.random() * (CH - 2)), n = 0, guard = 0;
+          while (n < 5 + Math.floor(Math.random() * 6) && guard++ < 60) { if (floorAt(i, j) && !map.slickSet.has(keyOf(i, j))) { map.slick.push([i, j]); map.slickSet.add(keyOf(i, j)); n++; } const d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)]; i = Math.max(1, Math.min(CW - 2, i + d[0])); j = Math.max(1, Math.min(CH - 2, j + d[1])); }
+        }
+      }
+      // lampreys: one in some of the pool tiles next to the floor
+      const edge = []; for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) if (g[j][i] === 'w' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => floorAt(i + dx, j + dy))) edge.push([i, j]);
+      edge.sort(() => Math.random() - 0.5);
+      const nL = Math.min(edge.length, cave.tut ? 0 : 1 + Math.floor(floor / 3)), used = [];
+      for (const [i, j] of edge) { if (used.length >= nL) break; if (used.some(([a, b]) => Math.abs(a - i) + Math.abs(b - j) < 3)) continue; if (Math.hypot(i - sx, j - sy) < 3) continue; used.push([i, j]); const hp = CAVE_HP.lamprey(floor); map.foes.push({ kind: 'lamprey', hx: i * CT + 8, hy: j * CT + 9, x: i * CT + 8, y: j * CT + 9, hp, max: hp, state: 'lurk', hidden: true, t: Math.random() * 2, cd: 1, hit: 0, wind: 0, anchored: true }); }
+      // a song shell, now and then, until all five are found
+      const free = []; for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) if (floorAt(i, j) && !busy.has(keyOf(i, j)) && Math.hypot(i - sx, j - sy) > 4) free.push([i, j]);
+      const take = () => { if (!free.length) return null; const k = Math.floor(Math.random() * free.length), p = free[k]; free.splice(k, 1); busy.add(keyOf(p[0], p[1])); return p; };
+      if (floor >= 2 && songsTotal() + (cave.loot.song || 0) < 5 && !cave.songThisRun && Math.random() < 0.34) { const p = take(); if (p) map.items.push({ k: 'song', tx: p[0], ty: p[1] }); }
+      if (floor >= 3 && Math.random() < 0.55) { const p = take(); if (p) map.items.push({ k: 'icecache', tx: p[0], ty: p[1], hp: 3, solid: true }); }
+    }
+  };
+  // ---- the landing site ----
+  SITE_DEFS.ecave = { id: 'site-ecave', name: 'The ice tunnels', site: 'cave', side: true, giver: 'N', world: 'europa', kind: 'land', label: 'Cave run', noSurprise: true,
+    fuel: 240, credits: 0, stars: { fuel: 0, time: 999 }, spawn: { x: 30, y: 104, vx: 0 },
+    ground: [[0, 34], [30, 38], [56, 40], [80, 34], [100, 30], [118, 30], [134, 36], [160, 44], [186, 40], [212, 34], [240, 38]],
+    pads: [{ id: 'TUNNEL', x1: 100, x2: 118, y: 30 }],
+    legs: [{ name: 'Land on TUNNEL, by the crack in the ice', goals: [{ type: 'land', pad: 'TUNNEL' }] }],
+    brief: 'Nerri’s family’s old tunnels, under the ice camp. Land on TUNNEL by the crack in the ice, then climb down. One trip a day.', pitch: '' };
+  ALL.push(SITE_DEFS.ecave); SITE_IDX.ecave = ALL.length - 1;
+  // ---- slick ice, latching, chills and flashes: the per-frame extras ----
+  const caveOnSlick = m => { const c = cave; if (!c.map.slickSet || !c.map.slickSet.size || c.gear.crampons) return false; return c.map.slickSet.has(Math.floor(m.x / CT) + ',' + Math.floor((m.y - 2) / CT)); };
+  const caveSpeedMod = () => { const c = cave; return (c.chillT > 0 ? 0.55 : 1) * (c.latch ? 0.35 : 1); };
+  function caveEuropaStep(dt) {
+    const c = cave, m = c.me; if (!c.trail) c.trail = []; if (!c.rings) c.rings = [];
+    c.trail.forEach(tr => tr.t += dt); c.trail = c.trail.filter(tr => tr.t < 1.6);
+    c.chillT = Math.max(0, (c.chillT || 0) - dt); c.flashT = Math.max(0, (c.flashT || 0) - dt);
+    // shockwaves from the Wurm
+    c.rings.forEach(r0 => { r0.t += dt; const rad = r0.t / r0.dur * r0.max, d = Math.hypot(m.x - r0.x, m.y - r0.y); if (!r0.hit && Math.abs(d - rad) < 6 && r0.t > 0.1) { r0.hit = true; caveHurt(r0.x, r0.y, 'WHUMP!'); } });
+    c.rings = c.rings.filter(r0 => r0.t < r0.dur);
+    // a lamprey hanging on to you
+    if (c.latch) { const f = c.latch; if (f.dead || f.state !== 'latch') c.latch = null; else { c.latchT = (c.latchT || 0) + dt; f.x = m.x + 6; f.y = m.y - 6; if (c.latchT >= 1.2) { c.latchT = 0; c.hp--; c.shake = 0.15; sfx.thud(); cavePop(m.x, m.y - 28, 'GNASH!', '#ff6b7a'); caveHud(); } if ((f.latchFor = (f.latchFor || 0) + dt) > 5) caveLampFree(f); } }
+    // song shells: walk over them
+    c.map.items.forEach(o => { if (o.k !== 'song' || o.gone) return; if (Math.hypot(o.tx * CT + 8 - m.x, o.ty * CT + 10 - m.y) < 10) { o.gone = true; c.loot.song = (c.loot.song || 0) + 1; c.songThisRun = true; sfx.coin(); cavePop(m.x, m.y - 26, '+SONG SHELL', '#f2e2c8'); caveSay(['N', 'A song shell! That’s one of ours! Bring it home, I want to hear it!']); caveHud(); } });
+  }
+  // ---- creatures ----
+  const caveTrail = (f, x, y) => { const c = cave; f.trT = (f.trT || 0) - 1; if (f.trT <= 0) { f.trT = 3; c.trail.push({ x, y, t: 0 }); } };
+  function caveLampFree(f) { const c = cave; if (c.latch === f) c.latch = null; f.state = 'sink'; f.wind = 0.6; f.latchFor = 0; f.x = f.hx; f.y = f.hy; cavePop(f.hx, f.hy - 14, 'SHAKEN OFF', '#ffe58a'); }
+  // which creatures can't be hit right now (and what happens if you try)
+  const CAVE_SHIELD = {
+    lamprey: f => ['lurk', 'rise', 'sink'].includes(f.state),
+    glassworm: f => !['up', 'crack'].includes(f.state) || f.state === 'crack',
+    wurm: f => !['erupt', 'stunned', 'tired', 'roar'].includes(f.state),
+    rollshell: f => { if (f.state === 'roll' || f.state === 'curl') { if (f.state === 'roll') { f.vx = -f.vx; f.vy = -f.vy; } cavePop(f.x, f.y - 14, 'TINK!', '#c8dcf0'); sfx.click(); if (!cave.saidTink) { cave.saidTink = true; caveSay(['G', 'It bounces right off while it’s rolling! Wait till it stops and gets dizzy.']); } return true; } return false; }
+  };
+  const CAVE_BIG = { matriarch: 1, wurm: 1 };
+  function caveHitRule(f) { const sh = CAVE_SHIELD[f.kind]; return sh ? sh(f) : false; }
+  // knocks and drops
+  function caveEHit(f) {
+    if (f.kind === 'lamprey' && f.state === 'latch') { f.latchHp = (f.latchHp || 2) - (cave.gear.toothw ? 2 : 1); if (f.latchHp <= 0) caveLampFree(f); }
+    if (f.kind === 'jelly') { f.vis = 1; }
+  }
+  const CAVE_KILLDROP = {
+    lamprey: f => { if (cave.latch === f) cave.latch = null; if (Math.random() < 0.6) caveDrop('teeth', 1, f.x, f.y - 4, '+TEETH'); },
+    rollshell: f => { if (Math.random() < 0.55) caveDrop('iceplate', 1, f.x, f.y - 4, '+ICE PLATE'); else if (Math.random() < 0.5) caveDrop('frost', 1, f.x, f.y - 4); },
+    jelly: f => { cave.flashT = 1.5; cavePop(f.x, f.y - 22, 'FLASH!', '#f0e0ff'); if (Math.random() < 0.7) caveDrop('gel', 1, f.x, f.y - 4, '+GLIMMER GEL'); if (!cave.saidFlash) { cave.saidFlash = true; caveSay(['N', 'Ooh! When they pop they light up the whole room. Look around while it lasts!']); } },
+    glassworm: f => { if (Math.random() < 0.15) { caveDrop('gheart', 1, f.x, f.y - 4, '+GLASS HEART'); caveSay(['N', 'A glass heart! They’re SO rare. My family would cry. Happy crying!']); } else if (Math.random() < 0.5) caveDrop('frost', 1, f.x, f.y - 4); }
+  };
+  Object.assign(CAVE_AI, {
+    // ice lamprey: lurks in a pool, rears up, lunges and latches on
+    lamprey(f, dt, c, m, d) {
+      const dh = Math.hypot(m.x - f.hx, m.y - f.hy);
+      if (f.state === 'lurk') { f.hidden = true; if (f.cd <= 0 && dh < 42 && caveLOS(f.hx, f.hy - 4, m.x, m.y - 4)) { f.state = 'rise'; f.wind = 0.8; if (!c.saidLamp) { c.saidLamp = true; caveSay(['N', 'Bubbles! Something’s coming up! Step back from the edge!']); } } return; }
+      if (f.state === 'rise') { f.wind -= dt; if (f.wind <= 0) { f.state = 'out'; f.hidden = false; f.wind = 0.45; sfx.thud(); } return; }
+      if (f.state === 'out') { f.wind -= dt; if (f.wind <= 0) { f.state = 'lunge'; f.wind = 0.28; const a = Math.atan2(m.y - 6 - f.hy, m.x - f.hx); f.lx = Math.cos(a); f.ly = Math.sin(a); } return; }
+      if (f.state === 'lunge') {
+        f.wind -= dt; const reach = Math.min(34, (0.28 - f.wind) / 0.28 * 34); f.x = f.hx + f.lx * reach; f.y = f.hy + f.ly * reach;
+        if (Math.hypot(m.x - f.x, m.y - 6 - f.y) < 10 && m.inv <= 0 && !c.latch) { f.state = 'latch'; c.latch = f; c.latchT = 0.6; f.latchHp = 2; f.latchFor = 0; cavePop(m.x, m.y - 30, 'LATCHED!', '#ff6b7a'); c.shake = 0.2; sfx.thud(); if (!c.saidLatch) { c.saidLatch = true; caveSay(['G', 'It’s ON you! Hit it, hit it, hit it! Two good whacks!']); } return; }
+        if (f.wind <= 0) { f.state = 'tired'; f.wind = 0.9; }
+        return;
+      }
+      if (f.state === 'latch') return;
+      if (f.state === 'tired') { f.wind -= dt; if (f.wind <= 0) { f.state = 'sink'; f.wind = 0.5; } return; }
+      if (f.state === 'sink') { f.x += (f.hx - f.x) * Math.min(1, dt * 8); f.y += (f.hy - f.y) * Math.min(1, dt * 8); f.wind -= dt; if (f.wind <= 0) { f.state = 'lurk'; f.hidden = true; f.cd = 2.2; f.x = f.hx; f.y = f.hy; } }
+    },
+    // rollshell: walks, curls up, rolls and ricochets, then it's dizzy
+    rollshell(f, dt, c, m, d) {
+      if (f.state === 'dizzy') { f.wind -= dt; if (f.wind <= 0) { f.state = 'chase'; f.cd = 1.6; } return; }
+      if (f.state === 'curl') { f.wind -= dt; if (f.wind <= 0) { f.state = 'roll'; f.run = 0; f.bounce = 0; sfx.thud(); } return; }
+      if (f.state === 'roll') {
+        const sp = 135, ox = f.x, oy = f.y; f.run += dt; f.spin = (f.spin || 0) + dt * 14;
+        caveMove(f, f.vx * sp * dt, 0); if (Math.abs(f.x - ox) < Math.abs(f.vx * sp * dt) * 0.4) { f.vx = -f.vx; f.bounce++; c.shake = Math.max(c.shake, 0.08); sfx.thud(); }
+        const oy2 = f.y; caveMove(f, 0, f.vy * sp * dt); if (Math.abs(f.y - oy2) < Math.abs(f.vy * sp * dt) * 0.4) { f.vy = -f.vy; f.bounce++; c.shake = Math.max(c.shake, 0.08); sfx.thud(); }
+        if (d < 12 && caveSees(f, m)) caveHurt(f.x, f.y, 'BONK!');
+        if (f.bounce >= 4 || f.run > 2.4) { f.state = 'dizzy'; f.wind = 2.2; cavePop(f.x, f.y - 20, 'DIZZY', '#ffe58a'); if (!c.saidDizzy) { c.saidDizzy = true; caveSay(['G', 'It’s dizzy! Double damage while it wobbles!']); } }
+        void ox; void oy; return;
+      }
+      if (d < 90 && f.state !== 'chase' && caveSees(f, m)) f.state = 'chase';
+      if (f.state === 'chase' && d > 130) f.state = 'wander';
+      if (f.state === 'chase') {
+        if (f.cd <= 0 && d < 95 && d > 20 && caveSees(f, m)) { f.state = 'curl'; f.wind = 0.55; const n = d || 1; f.vx = (m.x - f.x) / n; f.vy = (m.y - f.y) / n; const s = Math.hypot(f.vx, f.vy) || 1; f.vx /= s; f.vy /= s; return; }
+        const sp = 16 + c.floor; if (d > 4) caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - f.y) / d * sp * dt);
+        if (d < 12 && f.cd <= 0 && caveSees(f, m)) { caveHurt(f.x, f.y, 'NIP!'); f.cd = 1.4; }
+      } else caveWander(f, dt, 8);
+    },
+    // glimmer jelly: drifts after you, only visible when it pulses; touching it chills you
+    jelly(f, dt, c, m, d) {
+      f.ph = (f.ph == null ? Math.random() * 2.6 : f.ph) + dt; const cyc = f.ph % 2.6; f.vis = Math.max(f.vis ? f.vis - dt * 2 : 0, cyc < 0.8 ? 1 - Math.abs(cyc - 0.4) / 0.4 * 0.4 : 0); f.hidden = f.vis < 0.2;
+      const sp = d < 130 ? 14 : 6; if (d > 6) { if (d < 130) caveMove(f, (m.x - f.x) / d * sp * dt, (m.y - 6 - f.y) / d * sp * dt); else caveWander(f, dt, sp); }
+      if (d < 11 && f.cd <= 0) { f.cd = 1.6; if (c.gear.liner) { cavePop(m.x, m.y - 28, 'LINER HOLDS', '#c8a2ff'); } else { caveHurt(f.x, f.y, 'CHILLED'); c.chillT = 3; if (!c.saidChill) { c.saidChill = true; caveSay(['N', 'Brr! It chilled you. You’ll be slow for a bit. Gus can make you a liner for that.']); } } }
+    },
+    // glass worm: tunnels through the ice, a glowing crack races at you, then it bursts up and lashes
+    glassworm(f, dt, c, m, d) {
+      const early = c.gear.hlamp2 ? 1.25 : 1;
+      if (f.state === 'up') { f.hidden = false; f.wind -= dt; if (!f.lash2 && f.wind < 0.7) { f.lash2 = true; if (d < 15) caveHurt(f.x, f.y, 'LASH!'); } if (f.wind <= 0) { f.state = 'dive'; f.wind = 0.35; } return; }
+      if (f.state === 'dive') { f.wind -= dt; if (f.wind <= 0) { f.state = 'roam'; f.hidden = true; f.cd = 1.4; } return; }
+      if (f.state === 'crack') { f.hidden = true; f.wind -= dt; if (f.wind <= 0) { f.state = 'up'; f.wind = 1.3; f.lash2 = false; f.hidden = false; c.shake = 0.15; sfx.thud(); caveBurst(f.x, f.y - 2, '#bff6ff', 12); if (d < 17) caveHurt(f.x, f.y, 'LASH!'); if (!c.saidWorm) { c.saidWorm = true; caveSay(['G', 'There it is! Hit it while it’s up, before it dives!']); } } return; }
+      f.hidden = true; if (!f.state || f.state === 'wander' || f.state === 'chase') f.state = 'roam';
+      const W2 = CW * CT, H2 = CH * CT, clamp = () => { f.x = Math.max(10, Math.min(W2 - 10, f.x)); f.y = Math.max(12, Math.min(H2 - 6, f.y)); };
+      if (f.state === 'roam') {
+        if (f.t > 1.6) { f.t = 0; f.dir = Math.random() * 6.28; }
+        f.x += Math.cos(f.dir) * 12 * dt; f.y += Math.sin(f.dir) * 12 * dt; clamp(); caveTrail(f, f.x, f.y);
+        if (f.cd <= 0 && d < 110) { f.state = 'hunt'; f.hunt = 0; }
+        return;
+      }
+      if (f.state === 'hunt') {
+        f.hunt += dt; const sp = 62 + c.floor * 1.5; if (d > 2) { f.x += (m.x - f.x) / d * Math.min(d, sp * dt); f.y += (m.y - f.y) / d * Math.min(d, sp * dt); } clamp(); caveTrail(f, f.x, f.y); caveTrail(f, f.x, f.y);
+        if (d < 9 || f.hunt > 1.8) { if (caveSolidAt(f.x, f.y - 2)) { f.x = m.x; f.y = m.y; } f.state = 'crack'; f.wind = 0.8 * early; }
+      }
+    }
+  });
+  // glowing trails under the floor, shockwave rings, and the pools' lampreys before they show
+  function caveEuropaFloorDraw(P, x, t, lights) {
+    const c = cave, bright = c.gear.hlamp2 ? 1 : 0.75;
+    (c.trail || []).forEach(tr => { const a = (1 - tr.t / 1.6) * bright; P(tr.x - 2, tr.y, 4, 1, `rgba(127,240,255,${a})`); P(tr.x - 1, tr.y - 1, 1, 1, `rgba(220,255,255,${a})`); });
+    c.map.foes.forEach(f => {
+      if ((f.kind === 'glassworm' || f.kind === 'wurm') && f.state === 'crack') { const k = 1 - f.wind / (f.kind === 'wurm' ? 0.85 : 0.8), r0 = (f.kind === 'wurm' ? 18 : 9) * (0.5 + k * 0.6); x.strokeStyle = `rgba(127,240,255,${0.5 + 0.5 * Math.sin(t / 60)})`; x.lineWidth = 1; x.beginPath(); x.ellipse(f.x, f.y, r0, r0 * 0.5, 0, 0, 6.283); x.stroke(); for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3; P(f.x + Math.cos(a) * r0 * 0.7, f.y + Math.sin(a) * r0 * 0.35, 3, 1, '#7ff0ff'); } lights.push([f.x, f.y, r0 + 8, [120, 230, 255]]); }
+      if (f.kind === 'lamprey' && (f.state === 'lurk' || f.state === 'rise')) { const n = f.state === 'rise' ? 5 : 2; for (let q = 0; q < n; q++) P(f.hx - 5 + ((q * 5 + Math.floor(t / 180)) % 11), f.hy - 2 - ((t / 90 + q * 7) % 9), f.state === 'rise' ? 2 : 1, f.state === 'rise' ? 2 : 1, '#bff6ff'); if (f.state === 'rise') { x.strokeStyle = 'rgba(191,246,255,.7)'; x.beginPath(); x.ellipse(f.hx, f.hy, 7, 3, 0, 0, 6.283); x.stroke(); } }
+    });
+    (c.rings || []).forEach(r0 => { const rad = r0.t / r0.dur * r0.max; x.strokeStyle = `rgba(191,246,255,${1 - r0.t / r0.dur})`; x.lineWidth = 2; x.beginPath(); x.ellipse(r0.x, r0.y, rad, rad * 0.55, 0, 0, 6.283); x.stroke(); });
+  }
+  const disc2 = (P, cx, cy, r, col) => { for (let y = -r; y <= r; y++) for (let xx = -r; xx <= r; xx++) if (xx * xx + y * y <= r * r + 0.5) P(cx + xx, cy + y, 1, 1, col); };
+  Object.assign(CAVE_DRAW, {
+    lamprey(P, X, Y, f, hit, walk, t) {
+      if (['lurk', 'rise'].includes(f.state)) return;
+      const hx = f.hx, hy = f.hy, n = 7;
+      for (let k = 0; k <= n; k++) { const q = k / n, bx = hx + (f.x - hx) * q, by = hy + (f.y - 10 - hy) * q - Math.sin(q * Math.PI) * 6, r = Math.round(3.4 - q); disc2(P, Math.round(bx), Math.round(by), r, hit ? '#fff' : k % 2 ? '#b8c8d8' : '#d8e4ee'); }
+      const mx = Math.round(f.x), my = Math.round(f.y - 12), open = ['lunge', 'latch'].includes(f.state);
+      disc2(P, mx, my, 5, hit ? '#fff' : '#e8eef4'); disc2(P, mx, my, 4, '#c87a8a'); disc2(P, mx, my, 3, '#5a1a2a');
+      if (open) { for (let a = 0; a < 10; a++) P(mx + Math.round(Math.cos(a / 10 * 6.283) * 3), my + Math.round(Math.sin(a / 10 * 6.283) * 3), 1, 1, '#ffffff'); disc2(P, mx, my, 1, '#1a0610'); }
+      P(hx - 7, hy - 1, 14, 1, 'rgba(191,246,255,.8)');
+    },
+    rollshell(P, X, Y, f, hit, walk, t) {
+      const fl = hit || (f.state === 'curl' && Math.floor(t / 80) % 2);
+      if (f.state === 'roll' || f.state === 'curl') { const cx = X + 8, cy = Y + 9; disc2(P, cx, cy, 6, fl ? '#fff' : '#5a7898'); disc2(P, cx - 1, cy - 1, 4, fl ? '#fff' : '#8aa8c8'); const a = f.spin || 0; for (let q = 0; q < 3; q++) { const aa = a + q * 2.09; P(cx + Math.round(Math.cos(aa) * 4), cy + Math.round(Math.sin(aa) * 4), 2, 1, '#2a3a58'); } P(cx - 2, cy - 4, 2, 1, '#c8dcf0'); return; }
+      const sh = fl ? '#fff' : '#5a7898', sh2 = fl ? '#fff' : '#8aa8c8', dk = '#2a3a58';
+      P(X + 2, Y + 5, 12, 7, sh); P(X + 3, Y + 4, 10, 1, sh2); for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 5, 1, 7, dk); P(X + 2, Y + 11, 12, 1, dk);
+      for (let k = 0; k < 4; k++) P(X + 3 + k * 3, Y + 12 + ((k + walk) % 2), 1, 2, dk);
+      P(X + 12, Y + 6, 3, 3, '#3ac8e8'); P(X + 13, Y + 6, 1, 1, '#fff');
+      if (f.state === 'dizzy') for (let k = 0; k < 3; k++) { const a = t / 200 + k * 2.1; P(X + 8 + Math.cos(a) * 6, Y + 1 + Math.sin(a) * 2, 1, 1, '#ffe58a'); }
+    },
+    jelly(P, X, Y, f, hit, walk, t, x) {
+      const a = Math.max(0.12, f.vis || 0), bob = Math.round(Math.sin(t / 400 + f.x) * 2), cx = X + 8, cy = Y + 4 + bob;
+      x.globalAlpha = hit ? 1 : a; disc2(P, cx, cy, 5, hit ? '#fff' : '#c8a2ff'); P(cx - 5, cy, 11, 3, hit ? '#fff' : '#c8a2ff'); disc2(P, cx - 1, cy - 1, 2, '#f0e0ff');
+      for (let k = 0; k < 4; k++) P(cx - 4 + k * 3, cy + 3, 1, 4 + ((k + Math.floor(t / 200)) % 2), '#a882ff'); x.globalAlpha = 1;
+    },
+    glassworm(P, X, Y, f, hit, walk, t) {
+      if (f.hidden) return;
+      const rise = f.state === 'dive' ? Math.max(0, f.wind / 0.35) : 1, hx = Math.round(f.x), base = Math.round(f.y);
+      P(hx - 5, base - 1, 10, 3, '#0a1a2c');
+      const top = base - Math.round(16 * rise); for (let y = base - 1; y > top; y -= 2) { const r = 3; disc2(P, hx, y, r, hit ? 'rgba(255,255,255,.9)' : 'rgba(170,230,255,.35)'); P(hx - r, y, 1, 1, '#bff6ff'); P(hx + r, y, 1, 1, '#bff6ff'); P(hx, y, 1, 1, '#ff9ad5'); }
+      disc2(P, hx, top - 2, 4, hit ? '#fff' : 'rgba(190,240,255,.5)'); disc2(P, hx, top - 1, 1, '#ff6aa8'); for (const [a, b] of [[-5, -5], [4, -5], [-2, -7], [1, -7]]) P(hx + a, top + b, 1, 2, '#e8fbff');
+    }
+  });
+  // ---- things on the floor ----
+  function caveEuropaItem(P, X, Y, o, t, lights, c) {
+    if (o.k === 'song') { const b = Math.round(Math.sin(t / 350 + X) * 1); P(X + 4, Y + 8 + b, 8, 6, '#f2e2c8'); P(X + 5, Y + 7 + b, 6, 1, '#f2e2c8'); for (let k = 0; k < 4; k++) P(X + 5 + k * 2, Y + 8 + b, 1, 6, '#c8b08a'); P(X + 7, Y + 4 + b, 2, 2, '#7ff0ff'); lights.push([X + 8, Y + 8, 16, [240, 220, 180]]); return true; }
+    if (o.k === 'icecache') { P(X + 1, Y + 3, 14, 12, '#7fb8d8'); P(X + 2, Y + 4, 12, 10, 'rgba(200,240,255,.6)'); P(X + 2, Y + 4, 12, 2, '#e8fbff'); P(X + 5, Y + 8, 6, 4, '#c8a050'); P(X + 6, Y + 9, 4, 1, '#ffd27a'); if (o.hp < 3) P(X + 4, Y + 5, 1, 6, '#2a5478'); if (o.hp < 2) P(X + 10, Y + 6, 1, 6, '#2a5478'); lights.push([X + 8, Y + 8, 12, [160, 220, 255]]); return true; }
+    if (o.k === 'pillar') { if (o.gone) return true; P(X + 4, Y - 10, 8, 24, '#5ac8e8'); P(X + 5, Y - 10, 3, 24, '#bff6ff'); P(X + 3, Y + 12, 10, 3, '#2e5a80'); P(X + 6, Y - 14, 3, 4, '#bff6ff'); if (o.cracked) { P(X + 7, Y - 6, 1, 8, '#1a3a5a'); P(X + 8, Y + 2, 1, 6, '#1a3a5a'); } lights.push([X + 8, Y, 20, [120, 230, 255]]); return true; }
+    if (o.k === 'hatch' && c.world === 'europa') { const open = c.bossDown; P(X + 1, Y + 4, 14, 9, '#0a1a2c'); P(X + 2, Y + 5, 12, 7, open ? '#02060c' : '#3e6a90'); if (open) { P(X + 4, Y + 7, 8, 1, '#7ff0ff'); lights.push([X + 8, Y + 8, 24, [120, 230, 255]]); } else { P(X + 2, Y + 8, 12, 1, '#8ac8ec'); } return true; }
+    return false;
+  }
+  // swinging at ice caches: they need the ice pick
+  function caveEuropaSwingItem(o, c, ox, oy) {
+    if (o.k === 'pillar') return 'skip';
+    if (o.k !== 'icecache') return null;
+    if (!c.gear.pick) { cavePop(ox, oy - 8, 'TOO HARD', '#c8dcf0'); if (!c.saidCache) { c.saidCache = true; caveSay(['G', 'A frozen cache! Something’s stuck in there. You need an ice pick. I can build one!']); } return 'skip'; }
+    return null;
+  }
+  function caveEuropaCacheBreak(o, c, ox, oy) {
+    caveDrop('frost', 2, ox, oy, '+2 FROST'); caveBurst(ox, oy, '#bff6ff', 14);
+    if (songsTotal() + (c.loot.song || 0) < 5 && !c.songThisRun && Math.random() < 0.5) { c.loot.song = (c.loot.song || 0) + 1; c.songThisRun = true; cavePop(ox, oy - 20, '+SONG SHELL', '#f2e2c8'); caveSay(['N', 'There was a song shell frozen in there! Keep it safe!']); }
+    else { const cr = 20 + Math.floor(Math.random() * 25); caveDrop('cr', cr, ox, oy - 4, `+${cr} CR`); }
+  }
+  // ---- the Glacier Wurm's chamber ----
+  CAVE_WORLDS.europa.genBoss = function (floor) {
+    const g = Array.from({ length: CH }, () => Array(CW).fill('#')), cx = (CW - 1) / 2, cy = (CH - 1) / 2, rx = CW / 2 - 1.6, ry = CH / 2 - 1.6;
+    for (let j = 1; j < CH - 1; j++) for (let i = 1; i < CW - 1; i++) { const d = ((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2; if (d < 1 + (Math.random() - 0.5) * 0.1) g[j][i] = '.'; }
+    const tall = CH > CW, items = [];
+    const spawn = tall ? [Math.round(cx), CH - 3] : [2, Math.round(cy)], site = tall ? [Math.round(cx), 2] : [CW - 3, Math.round(cy)];
+    g[spawn[1]][spawn[0]] = '.'; g[site[1]][site[0]] = '.';
+    const pil = tall ? [[-4, -4], [4, -3], [-3, 2], [4, 4], [0, -1], [-4, 6]] : [[-6, -2], [-2, 3], [3, -3], [7, 2], [0, -4], [-7, 4]];
+    pil.forEach(([dx, dy]) => { const i = Math.round(cx + dx), j = Math.round(cy + dy); if (g[j] && g[j][i] === '.') items.push({ k: 'pillar', tx: i, ty: j, solid: true }); });
+    items.push({ k: 'hatch', tx: site[0], ty: site[1] });
+    const bx = (spawn[0] + site[0]) / 2 * CT + 8, by = (spawn[1] + site[1]) / 2 * CT + 12;
+    const foes = [{ kind: 'wurm', x: bx, y: by, hp: CAVE_HP.wurm(), max: CAVE_HP.wurm(), t: 0, state: 'sleep', hidden: true, cd: 1, hit: 0, wind: 0, phase: 1, anchored: true }];
+    return { g, items, foes, spawn: [spawn[0] * CT + 8, spawn[1] * CT + 10], lad: site, big: false, cracks: [], boss: true, slick: [], slickSet: new Set() };
+  };
+  CAVE_AI.wurm = (f, dt, c, m, d) => {
+    if (f.state === 'sleep') { c.bossT = (c.bossT || 0) + dt; f.hidden = true; if (Math.floor(c.bossT * 2) !== Math.floor((c.bossT - dt) * 2)) c.trail.push({ x: f.x + (Math.random() - 0.5) * 30, y: f.y + (Math.random() - 0.5) * 20, t: 0 }); if (d < 100 || c.bossT > 3) { f.state = 'roar'; f.wind = 1.4; f.hidden = false; c.shake = 0.5; sfx.thud(); cavePop(f.x, f.y - 50, '♪ HOOOOOM ♪', '#bff6ff'); const b = $('cvBoss'); if (b) b.hidden = false; caveBossHud(); caveSay(c.W.lines.boss); } return; }
+    const ph = f.hp <= f.max * 0.33 ? 3 : f.hp <= f.max * 0.66 ? 2 : 1, pillars = c.map.items.filter(o => o.k === 'pillar' && !o.gone);
+    if (ph > f.phase && ['erupt', 'tired', 'stunned', 'roar'].includes(f.state)) {
+      f.phase = ph; f.state = 'roar'; f.wind = 1.2; c.shake = 0.5; sfx.thud(); cavePop(f.x, f.y - 50, '♪ HOOOOOM ♪', '#bff6ff');
+      if (ph === 2) { let n = 0; for (const [dx, dy] of [[-40, 10], [40, -10], [0, 36], [0, -36]]) { if (n >= 2) break; const hp = CAVE_HP.glassworm(c.floor); c.map.foes.push({ kind: 'glassworm', x: Math.max(20, Math.min(CW * CT - 20, f.x + dx)), y: Math.max(20, Math.min(CH * CT - 10, f.y + dy)), hp, max: hp, t: 0, state: 'roam', hidden: true, cd: 1.5, hit: 0, wind: 0, anchored: true, dir: Math.random() * 6 }); n++; } caveSay(['N', 'Little worms are breaking off it! They’re its babies! Watch the floor!']); }
+      else caveSay(['G', 'It’s thrashing! Watch for the rings and keep moving! Make those last pillars count!']);
+      return;
+    }
+    if (f.state === 'roar') { f.wind -= dt; if (f.wind <= 0) { f.state = 'dive'; f.wind = 0.5; } return; }
+    if (f.state === 'stunned' || f.state === 'tired') { f.wind -= dt; if (f.wind <= 0) { f.state = 'dive'; f.wind = 0.5; } return; }
+    if (f.state === 'dive') { f.wind -= dt; if (f.wind <= 0) { f.state = 'burrow'; f.hidden = true; f.run = 0; f.cd = 1.6 + Math.random() * 0.8 - ph * 0.25; } return; }
+    if (f.state === 'burrow') {
+      f.hidden = true; f.run += dt; const sp = 64 + ph * 10;
+      if (d > 2) { f.x += (m.x - f.x) / d * Math.min(d, sp * dt); f.y += (m.y - f.y) / d * Math.min(d, sp * dt); }
+      caveTrail(f, f.x + (Math.random() - 0.5) * 8, f.y); caveTrail(f, f.x, f.y + (Math.random() - 0.5) * 6);
+      if (f.run > f.cd || d < 8) { f.state = 'crack'; f.wind = 0.85 * (c.gear.hlamp2 ? 1.2 : 1); f.x = m.x; f.y = m.y; if (caveSolidAt(f.x, f.y - 2)) { f.x = Math.round(f.x / CT) * CT + 8; } }
+      return;
+    }
+    if (f.state === 'crack') {
+      f.wind -= dt;
+      if (f.wind <= 0) {
+        f.hidden = false; c.shake = 0.4; sfx.thud(); caveBurst(f.x, f.y - 4, '#bff6ff', 20);
+        if (d < 20) caveHurt(f.x, f.y, 'CRUNCH!');
+        const hitP = pillars.find(o => Math.hypot(o.tx * CT + 8 - f.x, o.ty * CT + 8 - f.y) < 26);
+        if (hitP) { hitP.gone = true; hitP.solid = false; caveBurst(hitP.tx * CT + 8, hitP.ty * CT, '#7ff0ff', 24); f.state = 'stunned'; f.wind = 3; cavePop(f.x, f.y - 52, 'STUNNED', '#ffe58a'); if (!c.saidStun) { c.saidStun = true; caveSay(['G', 'It hit a pillar! Its heart’s showing! Hit it NOW, it takes double!']); } return; }
+        f.state = 'erupt'; f.wind = ph === 3 ? 2 : 1.4; f.ringed = false;
+      }
+      return;
+    }
+    if (f.state === 'erupt') {
+      f.wind -= dt;
+      if (ph === 3 && !f.ringed && f.wind < 1.2) { f.ringed = true; c.rings.push({ x: f.x, y: f.y, t: 0, dur: 1.1, max: 70 }); c.shake = 0.3; }
+      if (f.wind <= 0) { if (!pillars.length) { f.state = 'tired'; f.wind = 1.8; cavePop(f.x, f.y - 52, 'WORN OUT', '#ffe58a'); } else { f.state = 'dive'; f.wind = 0.5; } }
+    }
+  };
+  CAVE_DRAW.wurm = (P, X0, Y0, f, hit, walk, t, x) => {
+    if (f.hidden || f.state === 'sleep') return;
+    const up = f.state === 'dive' ? Math.max(0, f.wind / 0.5) : f.state === 'roar' ? 1 : 1, hx = Math.round(f.x), base = Math.round(f.y), st = f.state === 'stunned' || f.state === 'tired';
+    P(hx - 12, base - 2, 24, 5, '#0a1a2c'); P(hx - 10, base - 3, 20, 1, '#7ff0ff');
+    const H = Math.round(46 * up), sway = f.state === 'erupt' ? Math.sin(t / 160) * 6 : st ? Math.sin(t / 500) * 2 : 0;
+    for (let k = 0; k < 14; k++) { const q = k / 13, y = base - 2 - q * H, xx = hx + Math.sin(q * 2.4) * sway, r = Math.round(10 - q * 3); disc2(P, Math.round(xx), Math.round(y), r, hit ? 'rgba(255,255,255,.9)' : 'rgba(170,230,255,.32)'); P(Math.round(xx) - r, Math.round(y), 1, 1, '#bff6ff'); P(Math.round(xx) + r, Math.round(y), 1, 1, '#bff6ff'); if (k % 2) { P(Math.round(xx) - r - 2, Math.round(y) + 1, 2, 1, '#7fc8e8'); P(Math.round(xx) + r + 1, Math.round(y) + 1, 2, 1, '#7fc8e8'); } P(Math.round(xx), Math.round(y), 1, 1, '#ff9ad5'); }
+    const topX = Math.round(hx + Math.sin(2.4) * sway), topY = base - 2 - H - 8;
+    disc2(P, topX, topY, 13, hit ? '#fff' : 'rgba(190,240,255,.42)');
+    const beat = st ? 1 + Math.round((Math.sin(t / 120) + 1) * 1.5) : 0; disc2(P, topX, topY + 2, 5 + beat, '#ff6aa8'); disc2(P, topX - 1, topY + 1, 1 + Math.floor(beat / 2), '#ffe0ee');
+    for (const [a, b, w, h] of [[-14, -9, 2, 7], [13, -9, 2, 7], [-7, -15, 2, 6], [6, -15, 2, 6]]) P(topX + a, topY + b, w, h, '#e8fbff');
+    if (st) for (let k = 0; k < 4; k++) { const a = t / 200 + k * 1.57; P(topX + Math.cos(a) * 14, topY - 14 + Math.sin(a) * 3, 2, 2, '#ffe58a'); }
+    void x; void X0; void Y0; void walk;
+  };
+  CAVE_WORLDS.europa.bossDown = function (f) {
+    const c = cave; c.bossDown = true; c.freeze = 0.45; c.shake = 0.8; c.rings = [];
+    for (let k = 0; k < 4; k++) caveBurst(f.x + (Math.random() - 0.5) * 30, f.y - 20 + (Math.random() - 0.5) * 20, k % 2 ? '#ff6aa8' : '#bff6ff', 18);
+    cavePop(f.x, f.y - 56, 'THE WURM SINKS INTO THE ICE', '#ffd27a');
+    caveDrop('frost', 8, f.x, f.y - 8, '+8 FROST'); caveDrop('gel', 2, f.x - 8, f.y - 6); caveDrop('teeth', 2, f.x + 8, f.y - 6);
+    c.map.foes.forEach(o => { if (o.kind === 'glassworm') { o.dead = true; caveBurst(o.x, o.y - 4, '#bff6ff', 8); } });
+    const b = $('cvBoss'); if (b) b.hidden = true;
+    store.set('ds-ecaveBossKills', String((+store.get('ds-ecaveBossKills', '0')) + 1));
+    caveSay(['N', 'It’s… curling up. Going to sleep, deep in the ice. And it stopped singing. Pilot, the crack behind it opened up. Go look!']);
+    c.hatchShown = false; c.onLadder = false;
+  };
+  function caveHallArt(cv) {
+    const x = cv.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; x.imageSmoothingEnabled = false;
+    P(0, 0, 256, 128, '#081828'); for (let k = 0; k < 50; k++) P((k * 47) % 256, (k * 19) % 100, 2, 2, '#0e2438');
+    P(0, 104, 256, 24, '#163050'); for (let i = 0; i < 256; i += 16) P(i, 102, 16, 2, '#2e5a80');
+    // carved round doorways, one with a spiral
+    for (const [dx, sp] of [[30, 0], [92, 1], [154, 0], [206, 0]]) { x.fillStyle = '#2e5a80'; x.beginPath(); x.ellipse(dx + 16, 82, 16, 22, 0, Math.PI, 0); x.fill(); P(dx, 82, 32, 22, '#2e5a80'); x.fillStyle = '#040c16'; x.beginPath(); x.ellipse(dx + 16, 84, 11, 17, 0, Math.PI, 0); x.fill(); P(dx + 5, 84, 22, 20, '#040c16'); if (sp) { x.strokeStyle = '#7ff0ff'; x.lineWidth = 1; x.beginPath(); for (let a = 0; a < 12; a += 0.3) x.lineTo(dx + 16 + Math.cos(a) * a * 1.2, 70 + Math.sin(a) * a * 0.9); x.stroke(); } }
+    // the mural: little finned people and a big worm
+    P(60, 12, 140, 40, '#123050'); x.strokeStyle = '#bff6ff'; x.beginPath(); x.moveTo(70, 44); x.quadraticCurveTo(110, 4, 150, 34); x.stroke(); x.fillStyle = '#ff6aa8'; x.fillRect(148, 30, 4, 4);
+    for (let k = 0; k < 5; k++) { P(160 + k * 7, 38, 3, 6, '#7ff0ff'); P(159 + k * 7, 36, 5, 2, '#7ff0ff'); } for (let k = 0; k < 3; k++) P(118 + k * 8, 44, 3, 3, '#bff6ff');
+    // shelves of song shells
+    for (let k = 0; k < 7; k++) { P(8 + k * 4, 60, 3, 3, '#f2e2c8'); P(222 + k * 4, 60, 3, 3, '#f2e2c8'); } P(6, 63, 32, 1, '#2e5a80'); P(220, 63, 32, 1, '#2e5a80');
+    x.globalCompositeOperation = 'lighter'; const gg = x.createRadialGradient(128, 70, 0, 128, 70, 110); gg.addColorStop(0, 'rgba(120,230,255,.18)'); gg.addColorStop(1, 'rgba(120,230,255,0)'); x.fillStyle = gg; x.fillRect(0, 0, 256, 128); x.globalCompositeOperation = 'source-over';
+    try { drawPerson(x, 'P', 120, 80, 3, 0, 0); } catch (e) {}
+  }
+  CAVE_WORLDS.europa.reveal = function () {
+    const c = cave; if (!c || c.ended || $('caveScene')) return;
+    c.paused = true;
+    const first = store.get('ds-ecaveBoss', '') !== '1';
+    const lines = first ? [
+      ['*', 'Behind the Wurm’s nest: a great hall carved into the ice. Round doorways, shelves of shells, and a mural of little people with fins.'],
+      ['N', 'This is it. This is where my family LIVED. Grandma’s house was the one with the spiral door. It’s still there!'],
+      ['G', 'And the mural. Is that… the Wurm? With a bunch of little worms around it?'],
+      ['N', 'It wasn’t angry. It was singing to its babies. And when they grew up and left, it just… kept singing. To nobody.'],
+      ['P', 'It’s asleep now. The singing’s stopped.'],
+      ['N', 'Then my family can come home. Just to visit. I’ll tell them it’s safe. And I’ll tell them who made it safe.'],
+      ['G', 'Take that big glowing heart-crystal it left behind. For the Pad. For science. Mostly for the Pad.']
+    ] : [
+      ['N', 'The hall is quiet. Someone’s left fresh shells on Grandma’s shelf. My family’s been visiting!'],
+      ['G', 'And the Wurm keeps waking up for a stretch. Like Bao on a Sunday. Grab what you can and come home.']
+    ];
+    caveScene(first ? 'The bottom of the ice tunnels' : 'The old hall, again', caveHallArt, lines.map(l => l[0] === 'N' && l === lines[0] && first ? ['N', l[1]] : l), 'Climb back up', () => {
+      if (first) { store.set('ds-ecaveBoss', '1'); owned.add('hull:glacier'); saveCosmetics(); store.set('ds-den-wurmh', '1'); c.loot.wheart = 1; c.loot.hullwin2 = 1; try { award('cave-wurm'); } catch (e) {} }
+      c.paused = false; caveEnd(false);
+    });
+  };
+  // ---- the first trip down: Nerri explains ----
+  function caveEurArt(cv) {
+    const x = cv.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; x.imageSmoothingEnabled = false;
+    const sky = x.createLinearGradient(0, 0, 0, 128); sky.addColorStop(0, '#02040c'); sky.addColorStop(1, '#0e2238'); x.fillStyle = sky; x.fillRect(0, 0, 256, 128);
+    for (let k = 0; k < 40; k++) P((k * 73) % 256, (k * 31) % 60, 1, 1, 'rgba(220,240,255,.6)');
+    x.fillStyle = '#c87a3a'; x.beginPath(); x.arc(210, 26, 18, 0, 6.283); x.fill(); x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(216, 28, 16, 0, 6.283); x.fill();   // Jupiter
+    P(0, 92, 256, 36, '#bcd8ea'); P(0, 92, 256, 2, '#e8fbff'); for (let k = 0; k < 30; k++) P((k * 37) % 256, 96 + (k * 7) % 28, 6, 1, '#9ec0d8');
+    x.fillStyle = '#040c16'; x.beginPath(); x.moveTo(150, 92); x.lineTo(176, 92); x.lineTo(170, 110); x.lineTo(156, 110); x.fill(); P(158, 92, 10, 2, '#7ff0ff');
+    x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(163, 100, 0, 163, 100, 30); g.addColorStop(0, 'rgba(120,230,255,.5)'); g.addColorStop(1, 'rgba(120,230,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(163, 100, 30, 0, 6.283); x.fill(); x.globalCompositeOperation = 'source-over';
+    P(30, 90, 52, 3, '#8a93ab'); x.strokeStyle = '#e8ebf2'; x.beginPath(); x.moveTo(42, 89); x.lineTo(48, 78); x.moveTo(70, 89); x.lineTo(64, 78); x.stroke(); P(46, 66, 20, 13, '#ffb547'); P(48, 68, 16, 8, '#0b1020');
+    try { drawPerson(x, 'P', 120, 74, 2, 1, 0); } catch (e) {}
+  }
+  function caveEurFirst() {
+    caveScene('Europa · the ice camp', caveEurArt, [
+      ['N', 'Pilot, you came! Under the ice camp are the tunnels my family lived in, before the Hollow Song drove them out to the open sea.'],
+      ['G', 'The Hollow… what now?'],
+      ['N', 'Something deep down sings. So loud the ice cracks. Grandma said never go past the fifth bend. There are a LOT more than five bends now.'],
+      ['G', 'Ice caves! New rocks, new creatures, new gear to build. I polished your wrench for the occasion.'],
+      ['N', 'Frost crystals sell well. My family would love some too. And if you find any song shells, those are ours. Old stories. Please bring them home.']
+    ], 'Climb down', () => { store.set('ds-ecaveIntro', '1'); caveUse(mission.def.id); caveStart('europa', 1); });
+  }
+  // ---- song shells and gifts home: Nerri's tab on the cave screen ----
+  const songsHeard = () => +store.get('ds-songHeard', '0');
+  const songsTotal = () => songsHeard() + (caveInv.song || 0);
+  const SONGS = [
+    { t: 'A lullaby', lines: [['N', 'This one’s a lullaby! Every Europan baby hears it. It goes: “Dark is warm, cold is kind, the sea will keep you.”'], ['N', '…It sounds better sung. And wetter.']] },
+    { t: 'The diggers', lines: [['N', 'This is Great-grandpa Oru, telling how they dug the tunnels. With their tails! It took two hundred years.'], ['G', 'Two hundred years of digging with a tail. I need to sit down.'], ['N', 'He says the ice “argued a lot”.']] },
+    { t: 'The humming', lines: [['N', 'This one’s scary. It’s my grandma, when she was little. One night the ice started to hum. Low. Like something very big was very lonely.'], ['N', 'Every night it got louder.']] },
+    { t: 'Leaving home', lines: [['N', 'Here they’re leaving. Everyone packed up their shells and swam out to the open sea.'], ['N', 'Grandma says she looked back, and the whole tunnel was glowing. And singing.']] },
+    { t: 'For whoever finds this', lines: [['N', 'It’s a message. For whoever finds it. “If you hear the Hollow Song, don’t be afraid of it. It only wants an answer.”'], ['G', 'Pilot. I think we know what’s at the bottom of those tunnels.'], ['N', 'Be gentle with it. Please.']] }
+  ];
+  const NFAV_LINES = ['They’ll put it right in the middle of the house. Everyone will swim past it ALL day.', 'My mum says thank you! She says it in a song, so it takes about an hour.', 'My little cousins are fighting over who gets to hold it. That means they love it.', 'Grandma says it’s the nicest thing anyone’s brought from the old tunnels. She’s crying. Happy crying!'];
+  function caveNerriTab() {
+    const have = k => caveInv[k] || 0, fav = +store.get('ds-nfavor', '0'), heard = songsHeard(), unheard = have('song');
+    const row = (ico, name, sub, btn) => `<div class="cv-up">${caveIco(ico, 'ci big')}<div><b>${name}</b><small>${sub}</small></div>${btn}</div>`;
+    const songs = SONGS.map((s, k) => `<div class="cv-up${k < heard ? ' got' : ''}">${caveIco('song', 'ci big')}<div><b>${k < heard ? esc(s.t) : 'Song shell ' + (k + 1)}</b><small>${k < heard ? 'You listened to this one with Nerri.' : k < heard + unheard ? 'Ready to hear!' : 'Still somewhere in the ice tunnels.'}</small></div>${k === heard && unheard ? '<button class="btn" id="cvSong">Listen with Nerri</button>' : `<span class="done">${k < heard ? 'HEARD' : '???'}</span>`}</div>`).join('');
+    const gifts = row('frost', 'Send 4 frost crystals home', `Her family loves them · you have ${have('frost')}`, `<button class="btn${have('frost') >= 4 ? '' : ' ghost'}" data-nfav="frost"${have('frost') >= 4 ? '' : ' disabled'}>Send</button>`)
+      + row('gheart', 'Send a glass heart home', `Counts double · you have ${have('gheart')}`, `<button class="btn${have('gheart') >= 1 ? '' : ' ghost'}" data-nfav="gheart"${have('gheart') >= 1 ? '' : ' disabled'}>Send</button>`);
+    const prog = `<div class="cv-up"><span>${caveIco('iceb', 'ci big')}</span><div><b>Thank-you gifts from Europa</b><small>${fav >= 6 ? 'Both sent: an ice bloom and a song-shell wind chime, for your Pad.' : fav >= 3 ? `Ice bloom sent! ${6 - fav} more gifts for something special.` : `${3 - fav} more gift${3 - fav === 1 ? '' : 's'} and her family sends you something.`}</small><div class="cv-bar"><i style="width:${Math.min(100, Math.round(fav / 6 * 100))}%"></i></div></div><span class="done">${Math.min(fav, 6)}/6</span></div>`;
+    return `<span class="cv-sub">Song shells · ${heard + unheard}/5 found</span><div class="cv-haul">${songs}</div><span class="cv-sub">Gifts home to Europa</span><div class="cv-haul">${gifts}${prog}</div>`;
+  }
+  function caveNerriWire(el) {
+    const s = $('cvSong'); if (s) s.addEventListener('click', () => { sfx.click(); const k = songsHeard(), S = SONGS[k]; if (!S || !(caveInv.song > 0)) return; el.hidden = true;
+      caveScene(`Song shell ${k + 1} · ${S.t}`, cv => { const x = cv.getContext('2d'), P = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; P(0, 0, 256, 128, '#0a1a2c'); for (let q = 0; q < 30; q++) P((q * 53) % 256, (q * 29) % 128, 2, 2, '#122a42'); x.save(); x.translate(128, 66); x.scale(5, 5); P(-6, -4, 12, 9, '#f2e2c8'); P(-5, -5, 10, 1, '#f2e2c8'); for (let q = 0; q < 5; q++) P(-5 + q * 2, -4, 1, 9, '#c8b08a'); x.restore(); for (let q = 0; q < 6; q++) { x.fillStyle = 'rgba(127,240,255,.7)'; x.font = 'bold 12px monospace'; x.fillText('♪', 40 + q * 34, 30 + Math.sin(q) * 10); } }, S.lines, 'Put it on the shelf', () => {
+        caveInv.song = Math.max(0, (caveInv.song || 0) - 1); caveInvSave(); store.set('ds-songHeard', String(k + 1)); try { addHearts && addHearts('N', 30); } catch (e) {}
+        if (k + 1 >= 5) try { award('cave-songs'); } catch (e) {}
+        caveLocker('nerri');
+      }); });
+    el.querySelectorAll('[data-nfav]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.nfav; if (k === 'frost' ? (caveInv.frost || 0) < 4 : (caveInv.gheart || 0) < 1) return;
+      if (k === 'frost') caveInv.frost -= 4; else caveInv.gheart -= 1; caveInvSave();
+      const before = +store.get('ds-nfavor', '0'), after = before + (k === 'gheart' ? 2 : 1); store.set('ds-nfavor', String(after)); sfx.coin();
+      showToast(`Nerri: “${NFAV_LINES[Math.floor(Math.random() * NFAV_LINES.length)]}”`, 3600);
+      if (before < 3 && after >= 3) { store.set('ds-den-iceb', '1'); setTimeout(() => showToast('Her family sent a thank-you: an ice bloom for your Pad shelf!', 3400), 1800); }
+      if (before < 6 && after >= 6) { store.set('ds-den-chime', '1'); setTimeout(() => showToast('Her family sent a song-shell wind chime for your Pad! It plays their lullaby.', 3600), 1800); }
+      caveLocker('nerri');
+    }));
+  }
+  // ---- gear, decor, a hull, badges ----
+  Object.assign(CAVE_UPS, {
+    liner: { name: 'Thermal liner', icon: 'liner', what: 'Glimmer jellies can’t chill you', steps: [{ gel: 3, iceplate: 1 }] },
+    crampons: { name: 'Crampons', icon: 'crampons', what: 'No sliding on slick ice', steps: [{ iceplate: 4, iron: 6 }] },
+    toothw: { name: 'Tooth-edged wrench', icon: 'toothw', what: 'One hit shakes off a latched lamprey', steps: [{ teeth: 6, copper: 4 }] },
+    hlamp2: { name: 'Heart lamp', icon: 'hlamp2', what: 'Light reaches 30% further, and worm cracks show early', steps: [{ gheart: 1, frost: 5 }] },
+    pick: { name: 'Ice pick', icon: 'pick', what: 'Breaks open frozen caches in the ice', steps: [{ frost: 8, iceplate: 2 }] }
+  });
+  CAVE_DECOR.push(
+    { id: 'flant', name: 'Frost lantern', what: 'Cold blue light for your Pad shelf', cost: { frost: 6 } },
+    { id: 'ghjar', name: 'Glass heart jar', what: 'A glass heart in a jar. It still glows.', cost: { gheart: 1, frost: 2 } }
+  );
+  DEN_ITEMS.shelf.push({ id: 'flant', flag: 'ds-den-flant', how: 'Build it at Gus’s cave workbench (6 frost crystals)', name: 'Frost lantern', price: 0, blurb: 'Frost crystals from the Europa tunnels in a brass cage. Cold to the touch, forever.',
+    lines: ['It makes the whole Pad feel like the bottom of a swimming pool. In a good way.', 'Nerri sits next to it when she’s homesick.'],
+    draw(c, x, y, t) { const g = reduceMotion ? 0.5 : (Math.sin((t || 0) / 800) + 1) / 2; c.fillStyle = `rgba(127,240,255,${0.12 + g * 0.18})`; c.beginPath(); c.arc(x + 8, y + 2, 10, 0, Math.PI * 2); c.fill(); px(c, x + 5, y - 7, 7, 1, '#8a93ab'); px(c, x + 5, y - 6, 1, 12, '#8a93ab'); px(c, x + 11, y - 6, 1, 12, '#8a93ab'); px(c, x + 7, y - 4, 3, 9, '#7ff0ff'); px(c, x + 7, y - 4, 1, 5, '#e8fbff'); px(c, x + 4, y + 6, 9, 2, '#c8a050'); px(c, x + 4, y + 10, 9, 1, '#5a4636'); } });
+  DEN_ITEMS.shelf.push({ id: 'ghjar', flag: 'ds-den-ghjar', how: 'Build it at Gus’s cave workbench (a glass heart and 2 frost crystals)', name: 'Glass heart jar', price: 0, blurb: 'A glass worm’s heart in a jar. It glows pink, and sometimes it beats.',
+    lines: ['It beats about once a minute. Gus timed it. Then he stopped timing it because it was creepy.', 'Kit says goodnight to it.'],
+    draw(c, x, y, t) { const g = reduceMotion ? 0.5 : (Math.sin((t || 0) / 600) + 1) / 2; c.fillStyle = `rgba(255,106,168,${0.12 + g * 0.2})`; c.beginPath(); c.arc(x + 8, y + 3, 9, 0, Math.PI * 2); c.fill(); px(c, x + 4, y - 4, 9, 1, '#8a93ab'); c.fillStyle = 'rgba(160,220,255,.35)'; c.fillRect(x + 4, y - 3, 9, 13); px(c, x + 6, y + 2, 5, 4, '#ff6aa8'); px(c, x + 7, y + 1, 3, 1, '#ff6aa8'); px(c, x + 7, y + 2, 1, 1, '#ffe0ee'); px(c, x + 4, y + 10, 9, 1, '#5a4636'); } });
+  DEN_ITEMS.shelf.push({ id: 'iceb', flag: 'ds-den-iceb', how: 'A thank-you from Nerri’s family (send 3 gifts home)', name: 'Ice bloom', price: 0, blurb: 'A flower made of Europa ice, grown by Nerri’s mum. It never melts.',
+    lines: ['It grows one new petal a month. Nobody knows how.', 'Nerri says it means “thank you for the crystals” in flower.'],
+    draw(c, x, y) { px(c, x + 7, y + 2, 2, 8, '#5a7898'); px(c, x + 4, y - 3, 3, 5, '#c8ecff'); px(c, x + 10, y - 3, 3, 5, '#c8ecff'); px(c, x + 7, y - 6, 3, 7, '#e8fbff'); px(c, x + 5, y + 9, 7, 2, '#8a6a46'); px(c, x + 4, y + 11, 9, 1, '#5a4636'); } });
+  DEN_ITEMS.wallL.push({ id: 'chime', flag: 'ds-den-chime', how: 'A thank-you from Nerri’s family (send 6 gifts home)', name: 'Song-shell wind chime', price: 0, blurb: 'Old song shells on a string. When the air vents kick in, it plays the Europan lullaby.',
+    lines: ['“Dark is warm, cold is kind.” It plays it every morning at six.', 'Bao hums along now. He doesn’t know the words. He makes them up. They’re about soup.'],
+    draw(c, x, y) { px(c, x + 2, y + 2, 24, 2, '#8a6a46'); for (let k = 0; k < 5; k++) { px(c, x + 5 + k * 4, y + 4, 1, 3 + k, '#c8b08a'); px(c, x + 4 + k * 4, y + 7 + k, 3, 3, '#f2e2c8'); } } });
+  DEN_ITEMS.wallR.push({ id: 'wurmh', flag: 'ds-den-wurmh', how: 'Reach the bottom of the Europa ice tunnels', name: 'The Wurm’s heart-crystal', price: 0, blurb: 'A pink heart-crystal the Glacier Wurm left behind when it went to sleep. It glows when someone in the room is happy.',
+    lines: ['It’s glowing right now. That’s nice.', 'Nerri visits it every evening. She sings to it, very quietly.'],
+    draw(c, x, y, t) { const g = reduceMotion ? 0.5 : (Math.sin((t || 0) / 700) + 1) / 2; px(c, x + 3, y + 2, 24, 18, '#4a5a7a'); px(c, x + 3, y + 2, 24, 2, '#6a7a9a'); c.fillStyle = `rgba(255,106,168,${0.15 + g * 0.25})`; c.beginPath(); c.arc(x + 15, y + 11, 9, 0, 6.283); c.fill(); px(c, x + 11, y + 7, 8, 7, '#ff6aa8'); px(c, x + 12, y + 6, 6, 1, '#ff6aa8'); px(c, x + 12, y + 8, 2, 2, '#ffe0ee'); px(c, x + 13, y + 14, 4, 2, '#ff6aa8'); px(c, x + 9, y + 18, 12, 2, '#c8a050'); } });
+  HULLS.push({ id: 'glacier', name: 'Glacier', price: 0, unlock: 'cave:wurm', blurb: 'See-through ice-blue plating with a pink glow in the middle. From the bottom of the Europa tunnels.',
+    fill: '#2e5a80', stroke: '#bff6ff', legs: '#7ff0ff', detail: '#ff6aa8', swatch: 'linear-gradient(90deg, #2e5a80, #7ff0ff, #ff6aa8)' });
+  ACH.push(
+    { id: 'cave-ebottom', name: 'Under the ice', desc: 'Reach floor 15 of the Europa ice tunnels.', prog: () => [Math.min(+store.get('ds-caveDeep-europa', '0'), 15), 15] },
+    { id: 'cave-wurm', name: 'Hollow Song', desc: 'Calm the Glacier Wurm at the bottom of the Europa tunnels.', prog: () => [Math.min(+store.get('ds-ecaveBossKills', '0'), 1), 1] },
+    { id: 'cave-songs', name: 'Every song', desc: 'Find all five song shells and hear them with Nerri.', prog: () => [Math.min(songsHeard(), 5), 5] }
+  );
+  GUIDE.push({ id: 'ecaves', name: 'The Europa ice tunnels', where: 'Bridge → Fly down → The ice tunnels', lock: 'Finish Under the Ice (Act 3)', what: 'Fly down to Europa and climb into Nerri’s family’s old tunnels: frost crystals, lampreys in the pools, glass worms in the ice, and something singing at the bottom.', open: () => eOpen(), tried: () => !!store.get('ds-ecaveIntro', ''), hi: ['N', 'My family’s old tunnels are under the ice camp. Will you go and look? Please?'] });
   function shoreHello(kind) {
     if (deck.scene) return;
     if (shopHello(kind)) return;
