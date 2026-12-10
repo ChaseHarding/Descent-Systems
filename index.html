@@ -140,6 +140,10 @@ kbd {
 }
 .btn.ghost { background: transparent; color: var(--regolith); border: 1px solid var(--regolith-dim); }
 .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn.nextjob { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; }
+.nj-tag { font: normal 700 9.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; margin-bottom: 2px; background: rgba(0,0,0,.22); color: #1a1208; }
+.nj-tag.nj-story { background: #1a1208; color: #ffd27a; } .nj-tag.nj-side { background: #0f3a3a; color: #7ff0d0; } .nj-tag.nj-trip { background: #1a2a4a; color: #9ad8ff; } .nj-tag.nj-quest { background: #3a1430; color: #ff9ad5; }
+.btn.nextjob small { font: 500 11px var(--f-mono); letter-spacing: .02em; text-transform: none; opacity: .8; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn:focus-visible, .pad button:focus-visible, .world:focus-visible { outline: 2px solid var(--regolith); outline-offset: 3px; }
 
 /* World picker */
@@ -4307,7 +4311,7 @@ details.act > .limits { margin: 0 0 8px; }
   const ALL = MISSIONS.concat(SIDES);
   const RING_R = 7;
   const sideStars = () => SIDES.reduce((n, d) => n + (missionStars[d.id] || 0), 0);
-  const missionLabel = i => i < MISSIONS.length ? `Mission ${i + 1}` : ALL[i] && ALL[i].site ? 'Fly down' : 'Side mission';
+  const missionLabel = i => i < MISSIONS.length ? `Mission ${i + 1}` : ALL[i] && ALL[i].site ? 'Fly down' : ALL[i] && ALL[i].kind === 'trip' ? 'Rover trip' : ALL[i] && ALL[i].quest ? 'Crew quest' : 'Side job';
   const afterName = d => (ALL.find(m => m.id === d.after) || {}).name || (STORY_PLAN.find(p => p[0] === d.after) || [])[1];
 
   const KIND_LABEL = { land: 'Precision', canyon: 'Canyon', cargo: 'Cargo', rescue: 'Rescue', route: 'Survey route', hop: 'Pad hopping', sling: 'Sling load', trip: 'Round trip' };
@@ -7237,6 +7241,7 @@ details.act > .limits { margin: 0 0 8px; }
       const r = mission.result, d = mission.def;
       const resting = r.ok && !d.side && missionSel + 1 < MISSIONS.length && restLocked(missionSel + 1);
       const hasNext = r.ok && !d.side && missionSel + 1 < MISSIONS.length && !resting;
+      const nj = r.ok && !hasNext && !EPILOGUES[d.id] && !d.foodRun ? nextJobFor(missionSel) : null;
       if (d.foodRun) { html = frEndHtml(r); } else if (r.ok) {
         const fresh = r.stars - r.prev;
         html = `<span class="eyebrow">${missionLabel(missionSel)} · ${d.name}</span>
@@ -7269,8 +7274,8 @@ details.act > .limits { margin: 0 0 8px; }
           ${betEndHtml(true)}
           ${caveOfferHtml()}${cityOfferHtml()}
           <div class="btns">
-            ${EPILOGUES[d.id] ? '<button class="btn" id="epilogue">Epilogue</button>' : hasNext ? '<button class="btn" id="next">Next mission</button>' : ''}
-            <button class="btn${hasNext || EPILOGUES[d.id] ? ' ghost' : ''}" id="go">Fly again</button>
+            ${EPILOGUES[d.id] ? '<button class="btn" id="epilogue">Epilogue</button>' : hasNext ? '<button class="btn" id="next">Next mission</button>' : nextJobBtn(nj)}
+            <button class="btn${hasNext || EPILOGUES[d.id] || nj ? ' ghost' : ''}" id="go">Fly again</button>
             ${replayBtn()}
             ${d.smuggle ? '<button class="btn ghost" id="toAlley">Back to Sprocket’s alley</button>' : d.race != null ? '<button class="btn ghost" id="toTrack">Back to the Speedway</button>' : '<button class="btn ghost" id="toMissions">All missions</button>'}
           </div>`;
@@ -7419,6 +7424,8 @@ details.act > .limits { margin: 0 0 8px; }
     if (m === 'missionEnd') { try { caveWire(card); } catch (e) { console.error(e); } }
     const nx = $('next');
     if (nx) nx.addEventListener('click', () => openMission(missionSel + 1));
+    const njb = $('nextJob');
+    if (njb) njb.addEventListener('click', () => { sfx.click(); openMission(+njb.dataset.i); });
     const ep = $('epilogue');
     if (ep) ep.addEventListener('click', () => { const [lines, ch] = EPILOGUES[ALL[missionSel].id]; apEpPending = { id: ALL[missionSel].id, lines }; playStory(lines, ch, () => setMode('missions')); });
     card.querySelectorAll('[data-perk]').forEach(b => b.addEventListener('click', () => runChoose(b.dataset.perk)));
@@ -8117,6 +8124,26 @@ details.act > .limits { margin: 0 0 8px; }
   ];
   // the next story mission to fly: the first one that's open and not done yet
   const nextStory = () => { for (let i = 0; i < MISSIONS.length; i++) if (missionOpen(i) && !storyDone(MISSIONS[i].id)) return i; return -1; };
+  // after a job: the story if it's ready, otherwise the next job you haven't flown (or haven't three-starred), same tab first
+  function nextJobFor(cur) {
+    const d = ALL[cur]; if (!d || d.site || d.foodRun || d.race != null || d.smuggle || d.daily) return null;
+    const ns = nextStory();
+    if (ns >= 0 && ns !== cur && !restLocked(ns)) return { i: ns, story: true, gate: typeof caveGate === 'function' && caveGate(ns) };
+    const ok = i => { const e = ALL[i]; return e && i !== cur && !e.site && !e.foodRun && e.race == null && !e.smuggle && missionOpen(i); };
+    const tab = cur >= MISSIONS.length ? tabOf(cur) : 'side', pool = [];
+    for (let i = MISSIONS.length; i < ALL.length; i++) if (ok(i)) pool.push(i);
+    const order = pool.filter(i => tabOf(i) === tab && i > cur).concat(pool.filter(i => tabOf(i) === tab && i < cur), pool.filter(i => tabOf(i) !== tab));
+    const st = i => missionStars[ALL[i].id] || 0;
+    const pick = order.find(i => !st(i)) ?? order.find(i => st(i) < 3);
+    return pick == null ? null : { i: pick, story: false, stars: st(pick) };
+  }
+  function nextJobBtn(nj) {
+    if (!nj) return '';
+    const d = ALL[nj.i];
+    const [cls, tag] = nj.gate ? ['story', 'Story · interlude'] : nj.story ? ['story', `Story · ${missionLabel(nj.i)}`] : tabOf(nj.i) === 'trip' ? ['trip', 'Rover trip'] : d.quest ? ['quest', 'Crew quest'] : ['side', 'Side job'];
+    const what = nj.gate ? 'A Small Miracle' : nj.story ? d.name : `${d.name} · ${nj.stars ? '★'.repeat(nj.stars) + '☆'.repeat(3 - nj.stars) : 'new'}`;
+    return `<button class="btn nextjob" id="nextJob" data-i="${nj.i}"><i class="nj-tag nj-${cls}">${esc(tag)}</i><span>${nj.story ? 'Next mission' : 'Next job'}</span><small>${esc(what)}</small></button>`;
+  }
   // shown under the newest act once it's finished, until the next act arrives
   let freshM = new Set();
   const newChip = d => freshM.has(d.id) ? '<i class="mnew">New</i>' : '';
@@ -24267,7 +24294,7 @@ details.act > .limits { margin: 0 0 8px; }
     setTimeout(hide, 5200);
   }
   // ---- the Ship's log: what's new since a returning player last opened the game ----
-  const BUILD = 209;
+  const BUILD = 211;
   const SHIPLOG = [
     { v: 192, who: 'G', tag: 'NEW', sec: 'ship', big: true, t: 'Caves on Mars', s: 'Look for “Cave today” on Mars missions. Three minutes of air, a wrench, ore, mushrooms and rust crabs.' },
     { v: 195, who: 'C', tag: 'NEW', sec: 'ship', t: 'New things in the caves', s: 'Spitter crabs from floor 2, ore mimics from floor 3, plated crabs that charge from floor 4.' },
@@ -24284,6 +24311,8 @@ details.act > .limits { margin: 0 0 8px; }
     { v: 207, who: 'F', tag: 'STORY', sec: 'cave', t: 'The cave joins the story', s: 'After Overdue, the crew is broke and Gus finds the ridge: your first cave trip is now part of Act 2. Look out for what Apex left down there, and what it changes at Eris.' },
     { v: 208, who: 'N', tag: 'NEW', sec: 'cave', t: 'The Europa ice tunnels', s: 'After Under the Ice, fly down to Europa and explore Nerri’s family’s old tunnels: lampreys in the pools, glass worms in the ice, rollshells and glimmer jellies, new ice gear, song shells, and the Glacier Wurm at the bottom of floor 15.' },
     { v: 209, who: 'A', tag: 'FIX', sec: 'ship', t: 'Only one Apogee', s: 'At Apogee’s birthday party there were two of her: one on the shelf and one walking in. The shelf one is now her birthday box.' },
+    { v: 210, who: 'F', tag: 'NEW', sec: 'flight', t: 'Next job', s: 'After a side job, the results screen offers the next one: the story if it’s ready, otherwise a job you haven’t flown or haven’t three-starred yet. Enter works too.' },
+    { v: 211, who: 'F', tag: 'NEW', sec: 'flight', t: 'Job tags', s: 'The Next button says what kind of job it is: Story, Side job, Rover trip or Crew quest. So does the line over “Mission complete”.' },
     { v: 184, who: 'G', tag: 'CHANGED', sec: 'fly', big: true, t: 'Gus’s Overdrive kick', s: 'His co-pilot perk is new. Falling too fast? He kills your fall and gives you three seconds of boost.' },
     { v: 188, who: 'F', tag: 'NEW', sec: 'fly', t: 'Landing streaks', s: 'Clean landings in a row: +5% credits each, up to +50%.' },
     { v: 188, who: 'R', tag: 'NEW', sec: 'fly', t: 'Crew bets', s: 'Someone bets you can’t pull it off. Take the bet.' },
@@ -28324,6 +28353,7 @@ details.act > .limits { margin: 0 0 8px; }
     if (mode === 'tutFail') { startTutorial(true); return; }
     if (mode === 'tutDone') { if (intro) { intro.step = 'lounge'; intro.tour = 0; setMode('lounge'); return; } openSetup('solo'); return; }
     if (mode === 'missionEnd' && mission && mission.result && !mission.result.ok && mission.cp) { retryFromStop(); return; }
+    if (mode === 'missionEnd' && mission && mission.result && mission.result.ok && $('nextJob')) { openMission(+$('nextJob').dataset.i); return; }
     if (mode === 'missionEnd') { startMission(lastRun ? { ...lastRun, label: 'Last try', tint: col.reg } : null); return; }
     if (mode === 'setup' || mode === 'over' || mode === 'matchEnd' || mode === 'dailyEnd') {
       if (playMode === 'daily') { startDaily(); return; }
